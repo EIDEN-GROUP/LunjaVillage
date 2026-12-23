@@ -316,6 +316,12 @@ export const SEED_LISTINGS: { channelCode: string; unitTypeCode: string; externa
   { channelCode: 'booking_com', unitTypeCode: 'BUNG-SEA', externalListingId: 'lunja-village', externalRoomName: 'Bungalow-Sea View', externalRateName: 'Room Only / Breakfast', notes: 'Public room name on Booking.com.' },
   { channelCode: 'booking_com', unitTypeCode: 'APT-GDN', externalListingId: 'lunja-village', externalRoomName: 'Apartment-Garden View', externalRateName: 'Room Only / Breakfast', notes: 'Public room name on Booking.com.' },
   { channelCode: 'booking_com', unitTypeCode: 'APT-SEA', externalListingId: 'lunja-village', externalRoomName: 'Apartment-Sea View', externalRateName: 'Room Only / Breakfast', notes: 'Public room name on Booking.com.' },
+  // Expedia — 5 room types (same canonical names; adjust in Partner Central if different)
+  { channelCode: 'expedia', unitTypeCode: 'BUNG-GDN', externalListingId: 'lunja-village', externalRoomName: 'Bungalow-Garden View', externalRateName: 'Room Only', notes: 'Expedia room name.' },
+  { channelCode: 'expedia', unitTypeCode: 'BUNG-POOL', externalListingId: 'lunja-village', externalRoomName: 'Bungalow-Pool View', externalRateName: 'Room Only', notes: 'Expedia room name.' },
+  { channelCode: 'expedia', unitTypeCode: 'BUNG-SEA', externalListingId: 'lunja-village', externalRoomName: 'Bungalow-Sea View', externalRateName: 'Room Only', notes: 'Expedia room name.' },
+  { channelCode: 'expedia', unitTypeCode: 'APT-GDN', externalListingId: 'lunja-village', externalRoomName: 'Apartment-Garden View', externalRateName: 'Room Only', notes: 'Expedia room name.' },
+  { channelCode: 'expedia', unitTypeCode: 'APT-SEA', externalListingId: 'lunja-village', externalRoomName: 'Apartment-Sea View', externalRateName: 'Room Only', notes: 'Expedia room name.' },
   // Accor C477 — 5 room types
   { channelCode: 'accor', unitTypeCode: 'BUNG-GDN', externalListingId: 'C477', externalRoomName: '2-bedroom bungalow', externalRateName: null, notes: 'Accor C477 room type.' },
   { channelCode: 'accor', unitTypeCode: 'BUNG-POOL', externalListingId: 'C477', externalRoomName: 'Bungalow pool view', externalRateName: null, notes: 'Accor C477 room type.' },

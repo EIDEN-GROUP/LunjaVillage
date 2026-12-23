@@ -686,7 +686,9 @@ audit `system.alert` + optional alert email, de-duplicated per title for 12 h; p
 uses `PgRateLimitStore` (table `rate_limit_counters(key, count, expires_at)`, atomic fixed-window upsert, per-route
 child namespaces) so multiple API instances share counters; default `memory`. Per-route limits: auth login/MFA 30/15 min,
 public holds 30/10 min, bookings 20/10 min, lookup 20/15 min, cancel 20/10 min, contact 5/h, quote 60/min, availability
-240/min, iCal 60/min, automation 600/min. Responses include `x-ratelimit-limit/remaining/reset` and `retry-after`.
+240/min, iCal 60/min, automation 600/min; imports: CSV preview 60/min, CSV commit 30/min, email preview 120/min,
+email commit 60/min, email log 240/min. Complete OTA/mailbox limits and the account-suspension risk analysis:
+`docs/OTA_LIMITS_AND_BAN_RISK.md`. Responses include `x-ratelimit-limit/remaining/reset` and `retry-after`.
 
 **Auth across subdomains** — `COOKIE_DOMAIN` adds the `Domain` attribute to the session cookie (e.g. `.lunjavillage.com`);
 `LOGIN_URL` is added to allowed CORS/CSRF origins. Dashboard build vars `VITE_LOGIN_URL` / `VITE_DASHBOARD_URL` switch

@@ -77,6 +77,7 @@ Bar: **OWASP ASVS 5.0 Level 2** for a staff-only operations dashboard and a publ
 - **Metrics/health**: `/metrics` exposes only operational counters (no guest data); protect with `METRICS_TOKEN` and/or localhost-only scraping. `/healthz` exposes DB/worker status only.
 - **Login subdomain**: the session cookie uses `HttpOnly; SameSite=Lax; Secure` in production and optional `Domain=COOKIE_DOMAIN` (parent domain); CORS/CSRF allow-list includes `LOGIN_URL` only; post-login `returnTo` is validated against an allow-list (no open redirect); MFA unchanged on the portal.
 - **CI/CD**: workflow templates are inactive under `ci/`; the CD template uses repository secrets + protected environment and runs the same `scripts/deploy.sh` a human would.
+- **OTA account safety**: the platform never automates the Booking.com / Expedia extranets, never stores OTA credentials and never calls OTA APIs — manual report uploads and own-mailbox email capture only. Import endpoints carry tighter per-route rate limits (CSV preview 60/min, commit 30/min, email preview 120/min, commit 60/min, log 240/min). Limits, terms quotes and ban-risk checklist: `docs/OTA_LIMITS_AND_BAN_RISK.md`.
 
 ### Automation & channel imports
 - Automation endpoints (`/api/v1/automation/*`) accept **only** `Authorization: Bearer <AUTOMATION_TOKEN>`; comparison is timing-safe, cookies and staff sessions are ignored, and the token is never logged. Rotate `AUTOMATION_TOKEN` in `.env` and in the n8n HTTP Request header together.

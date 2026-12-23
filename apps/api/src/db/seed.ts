@@ -514,7 +514,7 @@ export async function seedDatabase(): Promise<SeedSummary> {
         external_hotel_id: ch.code === 'booking_com' ? 'lunja-village' : ch.code === 'accor' ? 'C477' : ch.code === 'yanolja_ezee' ? '46558' : null,
         last_sync_at: ch.code === 'mock_ota' ? new Date(now.getTime() - 6 * 60_000).toISOString() : null,
         last_error: ch.lastError,
-        settings: ch.code === 'mock_ota' ? { mode: 'mock', intervalMinutes: 15 } : ch.code === 'booking_com' ? { manualImport: true } : {},
+        settings: ch.code === 'mock_ota' ? { mode: 'mock', intervalMinutes: 15 } : ch.code === 'booking_com' || ch.code === 'expedia' ? { manualImport: true } : {},
       });
       channelByCode.set(ch.code, ch);
     }

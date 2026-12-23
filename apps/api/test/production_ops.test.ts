@@ -11,6 +11,8 @@ import { flushEmailOutbox, runScheduledTick } from '../src/worker-lib.js';
 import { runOpsMonitor } from '../src/lib/ops-monitor.js';
 import { pollImapInbox } from '../src/lib/bookingcom-email-import.js';
 import { PgRateLimitStore } from '../src/lib/rate-limit-store.js';
+import { OTA_LABELS } from '../src/lib/bookingcom-import.js';
+import { PROD_CHANNELS, PROD_LISTINGS } from '../src/db/bootstrap-data.js';
 import {
   FIXTURE,
   call,
@@ -564,3 +566,22 @@ describe('ops monitoring, metrics, heartbeat and distributed rate limiting', () 
   });
 });
 
+/* ───────────────────────── production bootstrap: OTA parity ───────────────────────── */
+
+describe('production bootstrap — Booking.com and Expedia configured the same way', () => {
+  it('ships 5 room-name mappings per OTA, manual-import channel settings for both and no mock OTA channel', () => {
+    expect(PROD_LISTINGS.filter((l) => l.channelCode === 'booking_com')).toHaveLength(5);
+    expect(PROD_LISTINGS.filter((l) => l.channelCode === 'expedia')).toHaveLength(5);
+    expect(new Set(PROD_LISTINGS.map((l) => `${l.channelCode}:${l.unitTypeCode}`)).size).toBe(10);
+    const codes = PROD_CHANNELS.map((c) => c.code);
+    expect(codes).toEqual(expect.arrayContaining(['website', 'front_desk', 'phone', 'booking_com', 'expedia']));
+    expect(codes).not.toContain('mock_ota');
+    for (const code of ['booking_com', 'expedia'] as const) {
+      const ch = PROD_CHANNELS.find((c) => c.code === code)!;
+      expect(ch.kind).toBe('ota');
+      expect(ch.accountStatus).toBe('pending_approval');
+      expect(ch.lastError).toMatch(/Manual mode/i);
+      expect(OTA_LABELS[code]).toBeTruthy();
+    }
+  });
+});

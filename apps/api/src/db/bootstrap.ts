@@ -379,9 +379,14 @@ export async function bootstrapDatabase(opts: BootstrapOptions = {}): Promise<Bo
         property_id: propertyId,
         channel_id: ch.id,
         status: ch.accountStatus,
-        external_hotel_id: ch.code === 'booking_com' ? envText('BOOKING_COM_HOTEL_ID', 'lunja-village') : null,
+        external_hotel_id:
+          ch.code === 'booking_com'
+            ? envText('BOOKING_COM_HOTEL_ID', 'lunja-village')
+            : ch.code === 'expedia'
+              ? envText('EXPEDIA_HOTEL_ID', '') || null
+              : null,
         last_error: ch.lastError,
-        settings: ch.code === 'booking_com' ? { manualImport: true } : {},
+        settings: ch.code === 'booking_com' || ch.code === 'expedia' ? { manualImport: true } : {},
       });
       channelByCode.set(ch.code, ch);
     }
@@ -436,7 +441,7 @@ async function main(): Promise<void> {
   const reset = process.argv.includes('--reset');
   try {
     const s = await bootstrapDatabase({ reset });
-    console.log(`[bootstrap] ${s.propertyName} (${s.propertyCode}) initialised in ${s.timezone} · ${s.units} units in ${s.unitTypes} categories · ${s.ratePlans} rate plans · ${s.rateCalendarRows} rate calendar rows · ${s.channels} channels · ${s.listings} Booking.com listings`);
+    console.log(`[bootstrap] ${s.propertyName} (${s.propertyCode}) initialised in ${s.timezone} · ${s.units} units in ${s.unitTypes} categories · ${s.ratePlans} rate plans · ${s.rateCalendarRows} rate calendar rows · ${s.channels} channels · ${s.listings} channel listings (Booking.com + Expedia)`);
     console.log(`[bootstrap] outbound webhook endpoint: ${s.webhookEndpoint ? 'created (N8N_WEBHOOK_URL)' : 'not created (N8N_WEBHOOK_URL empty)'}`);
     console.log(`[bootstrap] administrator: ${s.adminEmail}${s.generatedPassword ? ` · generated password (shown once): ${s.generatedPassword}` : ' · password from ADMIN_PASSWORD'}`);
     console.log('[bootstrap] start the app with `pnpm dev` and sign in at the dashboard (/login). Add staff accounts from Settings → Users.');

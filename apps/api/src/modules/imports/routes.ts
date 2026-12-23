@@ -24,14 +24,14 @@ export async function importsRoutes(app: FastifyInstance): Promise<void> {
     const label = OTA_LABELS[channelCode];
 
     // Per-route 4 MB limit: a 2 MB CSV plus JSON escaping must fit (the global JSON body limit is 1 MB).
-    app.post(`/imports/${slug}/preview`, { bodyLimit: 4_000_000, preHandler: [requireAuth, requirePermission('reservations:write')] }, async (request) => {
+    app.post(`/imports/${slug}/preview`, { bodyLimit: 4_000_000, config: { rateLimit: { max: 60, timeWindow: '1 minute' } }, preHandler: [requireAuth, requirePermission('reservations:write')] }, async (request) => {
       const user = sessionOf(request);
       const input = parse(bookingComPreviewSchema, request.body);
       const preview = await previewBookingComImport(getPool(), user.property.id, { ...input, channelCode });
       return ok(preview);
     });
 
-    app.post(`/imports/${slug}/commit`, { bodyLimit: 4_000_000, preHandler: [requireAuth, requirePermission('reservations:write')] }, async (request) => {
+    app.post(`/imports/${slug}/commit`, { bodyLimit: 4_000_000, config: { rateLimit: { max: 30, timeWindow: '1 minute' } }, preHandler: [requireAuth, requirePermission('reservations:write')] }, async (request) => {
       const user = sessionOf(request);
       const input = parse(bookingComCommitSchema, request.body);
       const result = await commitBookingComImport(getPool(), user.property.id, { id: user.id, email: user.email }, { ...input, channelCode });
@@ -39,14 +39,14 @@ export async function importsRoutes(app: FastifyInstance): Promise<void> {
     });
 
     /** OTA email tracking — parse a pasted / uploaded notification email (no writes). Channel is detected from the email. */
-    app.post(`/imports/${slug}/email/preview`, { bodyLimit: 2_000_000, preHandler: [requireAuth, requirePermission('reservations:write')] }, async (request) => {
+    app.post(`/imports/${slug}/email/preview`, { bodyLimit: 2_000_000, config: { rateLimit: { max: 120, timeWindow: '1 minute' } }, preHandler: [requireAuth, requirePermission('reservations:write')] }, async (request) => {
       const user = sessionOf(request);
       const input = parse(bookingComEmailSchema, request.body);
       return ok(await previewBookingComEmail(getPool(), user.property.id, input));
     });
 
     /** OTA email tracking — import the booking / apply the cancellation from a notification email. */
-    app.post(`/imports/${slug}/email/commit`, { bodyLimit: 2_000_000, preHandler: [requireAuth, requirePermission('reservations:write')] }, async (request) => {
+    app.post(`/imports/${slug}/email/commit`, { bodyLimit: 2_000_000, config: { rateLimit: { max: 60, timeWindow: '1 minute' } }, preHandler: [requireAuth, requirePermission('reservations:write')] }, async (request) => {
       const user = sessionOf(request);
       const input = parse(bookingComEmailSchema, request.body);
       const outcome = await importBookingComEmail(getPool(), user.property.id, { id: user.id, email: user.email }, { ...input, source: 'api' });
@@ -54,7 +54,7 @@ export async function importsRoutes(app: FastifyInstance): Promise<void> {
     });
 
     /** Log of every notification email handled for this channel (dashboard/API, inbox folder, IMAP, automation). */
-    app.get(`/imports/${slug}/emails`, { preHandler: [requireAuth, requirePermission('reservations:read')] }, async (request) => {
+    app.get(`/imports/${slug}/emails`, { config: { rateLimit: { max: 240, timeWindow: '1 minute' } }, preHandler: [requireAuth, requirePermission('reservations:read')] }, async (request) => {
       const user = sessionOf(request);
       const q = (request.query ?? {}) as { limit?: string };
       const limit = Math.min(Math.max(Number(q.limit) || 25, 1), 100);

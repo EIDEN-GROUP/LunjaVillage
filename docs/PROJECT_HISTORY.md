@@ -26,7 +26,7 @@ phase was verified. It is written to be read on its own: no prior conversation i
 | 9 | Booking.com email tracking | Inbound Booking.com confirmation/cancellation emails parsed and imported (dashboard, inbox folder, automation endpoint) |
 | 10 | Enterprise operations | SMTP delivery with retries, IMAP automated capture, Expedia import parity, separate login subdomain, Prometheus metrics + worker heartbeat + ops-monitor alerts, Postgres rate-limit store, CI/CD templates (inactive) + deploy script |
 
-Test growth across the phases: **54 → 65 → 73 → 81 → 90 → 99 API integration tests** (6 → 12 files) and
+Test growth across the phases: **54 → 65 → 73 → 81 → 90 → 99 → 100 API integration tests** (6 → 12 files) and
 **12 → 13 → 14 → 15 → 16 Playwright E2E tests**.
 
 ---
@@ -471,6 +471,12 @@ transient failures unseen. The folder (`data/inbox`) and bearer automation endpo
   `/imports/bookingcom/emails`), Expedia cancellation wording.
 - Dashboard: Distribution tab renamed **Channel imports**, Booking.com / Expedia channel selector, Expedia channel card
   button, channel-aware sample CSV generator, email panel parameterised per channel.
+- **Setup parity completed in the follow-up**: 5 Expedia room-name mappings seeded by the bootstrap (and demo seed) like
+  Booking.com, `manualImport` setting + optional `EXPEDIA_HOTEL_ID` on both channel accounts, `samples/expedia-reservations-sample.csv`,
+  and explicit import rate limits (CSV preview 60/min, commit 30/min, email preview 120/min, commit 60/min, log 240/min).
+- **Limits and ban-risk analysis** written up in `docs/OTA_LIMITS_AND_BAN_RISK.md` (terms quotes, risk matrix, safe-use
+  checklist, Gmail/Outlook IMAP limits — Gmail 2,500 MB IMAP/day, 15 simultaneous connections, app password or OAuth;
+  Outlook.com/365 requires OAuth2 and rejects password LOGIN). The platform never logs in to or scrapes the OTAs.
 - Limits researched and documented (`API_CONTRACT.md` §19g): Booking.com Connectivity API quotas (10,000 req/min total,
   700/min reservation summary, 200/min RtB, 10/min Report API, 250 req/day Historical Reservations) and Expedia Lodging
   Supply GraphQL (50 TPS + operation limits) / Rapid shopping API (per-minute + daily capacity, 429 + rate-limit
@@ -561,7 +567,7 @@ and an E2E test for the Expedia channel selector + sample CSV import. Full `pnpm
 **Running locally** (`pnpm dev`): API :4000, worker, website :5173, dashboard :5174, n8n :5678.
 Database `lunja_village` is the **production baseline**: 1 administrator (`admin@lunjavillage.com`, General
 Manager), 284 units in 5 categories, 4 rate plans, 8,220 rate-calendar rows, 9 channels (Booking.com, Expedia, …),
-5 Booking.com listings, 1 outbound webhook endpoint, **0 guests, 0 reservations, 0 payments**. The synthetic demo dataset exists only in
+10 channel listings (5 Booking.com + 5 Expedia), 1 outbound webhook endpoint, **0 guests, 0 reservations, 0 payments**. The synthetic demo dataset exists only in
 the dedicated `lunja_village_e2e` database and via the explicit `pnpm db:seed:demo` command.
 
 **n8n (local instance)**: two active workflows — “Lunja Village — Booking webhooks → event log”
@@ -570,10 +576,10 @@ tables `lunja_booking_events` and `lunja_daily_briefings`.
 
 **Verification (`pnpm verify` → exit 0)**
 - TypeScript typecheck: api, website, dashboard — 0 errors.
-- API integration tests: **99 / 99 in 12 files** against `lunja_village_test`: `booking`, `inventory_rates`,
+- API integration tests: **100 / 100 in 12 files** against `lunja_village_test`: `booking`, `inventory_rates`,
   `operations`, `finance_reports`, `auth_hardening`, `webhooks` (8), `hardening` (6), `bookingcom_import` (6),
-  `automation` (5), `allocations` (8), `bookingcom_email` (9), `production_ops` (9: SMTP, IMAP, Expedia, monitoring,
-  rate-limit store).
+  `automation` (5), `allocations` (8), `bookingcom_email` (9), `production_ops` (10: SMTP, IMAP, Expedia CSV/email,
+  monitoring, rate-limit store, production bootstrap OTA parity).
 - Playwright E2E: **16 / 16** on `lunja_village_e2e` with production preview builds (:4100 / :5273 / :5274).
 - Production builds: `apps/website/dist`, `apps/dashboard/dist`.
 - Backup → reset → restore drill on the production baseline: backup `lunja-20261223-133725.sql.gz` (272 KB,
