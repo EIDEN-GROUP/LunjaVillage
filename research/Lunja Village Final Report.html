@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lunja Village: final report on the reservations dashboard</title>
+<style>
+:root{--sea:#0f4c5c;--foam:#e6f0f1;--ink:#1d2b30;--mute:#55666c;--line:#c9d6d9;--sun:#b4540a;--ok:#1f6b45}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font:17px/1.6 "Avenir Next",Avenir,"Segoe UI",sans-serif;color:var(--ink);background:#fff}
+header{background:var(--sea);color:#fff;padding:56px 24px 48px}
+header>div,main{max-width:900px;margin:0 auto}main{padding:8px 24px 72px}
+h1{font-size:clamp(1.9rem,5vw,3rem);line-height:1.12;margin:0 0 14px;max-width:20ch}header p{margin:0;max-width:62ch}
+h2{font-size:1.6rem;line-height:1.25;color:var(--sea);margin:56px 0 12px}h3{margin:28px 0 6px;font-size:1.12rem}
+p,li{max-width:72ch}a{color:#0b6478}a:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+nav{background:var(--foam);padding:14px 24px;font-size:.95rem}nav div{max-width:900px;margin:auto;display:flex;flex-wrap:wrap;gap:6px 20px}
+.t{overflow-x:auto;margin:16px 0}table{border-collapse:collapse;width:100%;font-size:.94rem;min-width:600px}
+th,td{text-align:left;vertical-align:top;padding:10px 14px 10px 0;border-bottom:1px solid var(--line)}th{color:var(--sea)}
+.key{border-left:6px solid var(--sun);padding:4px 0 4px 20px;margin:24px 0}
+.ok{color:var(--ok);font-weight:600}.bad{color:var(--sun);font-weight:600}.m{color:var(--mute);font-size:.92rem}
+.calc{background:var(--foam);padding:22px;margin:18px 0}.calc label{display:inline-block;margin:0 18px 12px 0;font-weight:600}
+input[type=number]{display:block;width:120px;font:inherit;padding:7px;border:1px solid var(--mute);background:#fff}output{display:block;font-size:1.1rem}
+@media print{nav,.calc{display:none}header{background:none;color:#000;padding:0}}
+</style></head><body>
+<header><div><h1>Build the dashboard. Rent the connection to Booking.com and Airbnb.</h1>
+<p>Final report for Lunja Village, 22 December 2026. It combines the EIDEN project specification, the teammate's reservation report and calculator, and our own checks against live sources.</p></div></header>
+<nav aria-label="Sections"><div><a href="#answer">Answer</a><a href="#accor">Accor</a><a href="#property">Property</a><a href="#reports">Two reports checked</a><a href="#options">Options and cost</a><a href="#dashboard">Dashboard</a><a href="#security">Security</a><a href="#law">Morocco</a><a href="#plan">Plan</a><a href="#open">Not verified</a></div></nav>
+<main>
+<h2 id="answer">The answer</h2>
+<ol>
+<li><strong>Get permission first.</strong> Accor reportedly took over management of Lunja in summer 2026. Neither report mentions this. Do not choose a system or change a connection until Madaëf (owner) and Accor agree.</li>
+<li><strong>Do not build your own channel manager.</strong> Booking.com has paused new connectivity providers and does not accept direct connections from individual properties. The live sync must come from a company that is already connected.</li>
+<li><strong>Build your own dashboard on top of that company's API.</strong> This keeps the best part of the EIDEN specification: your own screens, roles, reports and audit log.</li>
+<li><strong>Check Lunja's existing Yanolja (eZee) account before buying anything.</strong> It already runs the website's booking page, and the company sells an API. If that account does not include the hotel system, Beds24 is the fallback.</li>
+</ol>
+<div class="key"><p><strong>The decision you must make:</strong> the EIDEN specification forbids every paid service. With that rule, live Booking.com and Airbnb sync is not possible today. Either accept a channel manager subscription, or accept manual updates with a real risk of double bookings.</p></div>
+
+<h2 id="accor">Accor changes the project</h2>
+<p><a href="https://leseco.ma/business/agadir-accor-decroche-la-gestion-du-lunja-village.html">LesEco (October 2026)</a> reports that Lunja moved from Continental Bay, operator since June 2014, into Accor's distribution and management network this summer. Accor sells the property as <a href="https://all.accor.com/hotel/C477/index.en.shtml">C477</a>, and Booking.com shows Accor as the chain.</p>
+<p>This is one press source. We found no official announcement and do not know the contract type. If Accor requires its own reservation system, that system becomes the source of truth. The dashboard would then read from it, and Beds24 or Yanolja may not be allowed.</p>
+
+<h2 id="property">What Lunja sells today</h2>
+<p><strong>284 units: 104 chalets and 180 apartments.</strong> Accor and Booking.com agree. The owner's site also lists 210 hotel suites, which gives the 494 rooms shown on Expedia. We found no channel selling those suites. Plan for 284 and ask about the 210.</p>
+<div class="t"><table><thead><tr><th>Channel</th><th>What we found</th><th>Rating</th></tr></thead><tbody>
+<tr><td><a href="https://www.booking.com/hotel/ma/lunja-village.en-gb.html">Booking.com</a></td><td>Resort listing, 5 room types</td><td>6.4/10, 753 reviews</td></tr>
+<tr><td><a href="https://www.expedia.com/Tamri-Hotels-Lunja-Village.h10027493.Hotel-Information">Expedia</a></td><td>Resort listing</td><td>6.8/10, 158 reviews</td></tr>
+<tr><td><a href="https://us.trip.com/hotels/imi-ouaddar-hotel-detail-3457543/lunja-village-taghazout/">Trip.com</a></td><td>Resort listing</td><td>5.9/10, 56 reviews</td></tr>
+<tr><td>Accor</td><td>C477, 5 room types</td><td>None shown</td></tr>
+<tr><td>Agoda</td><td>Page exists, no rates shown, wrong location</td><td>None shown</td></tr>
+<tr><td>Airbnb</td><td><strong>No resort listing found</strong> (first results page only)</td><td>Ask Lunja</td></tr>
+<tr><td><a href="https://live.ipms247.com/booking/book-rooms-lunjavillagemadaef">Own website (Yanolja)</a></td><td>3 room types; no rooms offered on the 3 dates tested</td><td>Not applicable</td></tr>
+</tbody></table></div>
+<p>The direct booking page looks closed: on one of those dates, Booking.com and Accor were both selling. Ask why, because Lunja may be losing commission-free bookings. Some Vrbo and Booking.com listings appear to belong to individual apartments. Keep them out of the resort's inventory.</p>
+
+<h2 id="reports">The two reports, checked</h2>
+<div class="t"><table><thead><tr><th>Claim</th><th>Verdict</th><th>What we found</th></tr></thead><tbody>
+<tr><td>EIDEN: Booking.com onboarding is paused</td><td class="ok">Correct</td><td>Stated on the <a href="https://connect.booking.com/">connectivity portal</a>.</td></tr>
+<tr><td>EIDEN: 104 + 180 + 210 conflicts with 284</td><td class="ok">Resolved</td><td>284 leaves out the 210 suites. Their status is still unknown.</td></tr>
+<tr><td>EIDEN: Yanolja API is a paid add-on</td><td class="ok">Correct</td><td><a href="https://yanoljacloudsolution.com/pricing">Listed at $100 "per package"</a>. We assume monthly.</td></tr>
+<tr><td>EIDEN: whole stack is free and open source</td><td class="bad">Needs changes</td><td><a href="https://github.com/minio/minio">MinIO</a> was archived in April 2026. Self-hosted Sentry is source-available, not open source.</td></tr>
+<tr><td>Teammate: Beds24 price formula and table</td><td class="ok">Correct</td><td>All nine rows recalculated. Prices match <a href="https://beds24.com/pricing.html">Beds24's page</a>.</td></tr>
+<tr><td>Teammate: Cloudbeds $4.38 to $11 per room</td><td class="bad">Weak</td><td>We could not find $4.38 on the pages checked. Third parties show about $9 to $11 at 100 rooms. Get a quote.</td></tr>
+<tr><td>Teammate: Cloudbeds 2026 terms are archived</td><td class="bad">Wrong</td><td>The 2026 page is live. The older terms it links to are the archived ones.</td></tr>
+<tr><td>Teammate: Channex $137 a month</td><td class="ok">Correct</td><td><a href="https://channex.io/pricing.md">$130 + $7</a>, before VAT. Messages and reviews add $7.</td></tr>
+<tr><td>Teammate: CMI barred from new merchants</td><td class="ok">Correct, but outdated</td><td>CMI also had to sell its merchant contracts by <a href="https://www.bkam.ma/fr/content/download/847294/9161367/CdP_Conjoint_BAM_CC.pdf">January and April 2026</a>.</td></tr>
+<tr><td>Teammate: Stripe is unavailable in Morocco</td><td class="ok">Correct</td><td>Morocco is not on <a href="https://stripe.com/global">Stripe's list</a>.</td></tr>
+<tr><td>Both: Airbnb is closed to new API partners</td><td>Likely</td><td>A <a href="https://repull.dev/airbnb-api-access">third party quotes Airbnb</a> saying so. We could not confirm that wording on Airbnb's own pages. We found no open application route.</td></tr>
+<tr><td>Both: Airbnb calendars sync every 3 hours</td><td class="ok">Correct</td><td><a href="https://www.airbnb.com/help/article/99">Airbnb help</a>. Too slow for shared inventory.</td></tr>
+</tbody></table></div>
+
+<h2 id="options">Options and cost</h2>
+<div class="t"><table><thead><tr><th>Option</th><th>104 units, monthly</th><th>284 units, monthly</th><th>Our view</th></tr></thead><tbody>
+<tr><td><strong>Yanolja Essential + API</strong></td><td>$484</td><td>$678</td><td>Check first. It may avoid a migration. Requires their hotel system, certification, and key renewal every 30 days.</td></tr>
+<tr><td><strong>Beds24</strong></td><td>€333.40</td><td>€873.40</td><td>Fallback. No contract and API included, but no test environment and no public security certificate found.</td></tr>
+<tr><td><strong>Channex + messages</strong></td><td>$144</td><td>$144</td><td>Cheapest fee, most work. You must build the whole hotel system and pass certification.</td></tr>
+<tr><td><strong>Cloudbeds</strong></td><td>Quote</td><td>Quote</td><td>Possible if the owner wants a managed product. Fees are non-cancelable during the term.</td></tr>
+</tbody></table></div>
+<p>Yanolja lists Booking.com, Airbnb, Expedia and Agoda. Beds24 covers those plus Trip.com and Vrbo. We found Accor on neither list. Airbnb's <a href="https://www.airbnb.com/software-partners">partner page</a> names Yanolja, Beds24, Channex and Cloudbeds.</p>
+<p><strong>Beds24 limit to clear up:</strong> its <a href="https://beds24.com/api/v2/apiV2.yaml">API definition</a> allows at most 99 units per room type. Lunja has 180 apartments, so one type could exceed this and need splitting.</p>
+<div class="calc"><h3 style="margin-top:0">Compare for your numbers</h3>
+<label>Units<input id="u" type="number" min="1" max="500" value="284"></label><label>Room types<input id="r" type="number" min="1" max="50" value="5"></label><label>Channels<input id="c" type="number" min="1" max="20" value="2"></label>
+<output id="o" for="u r c" aria-live="polite"></output><p class="m">Software only, before tax. Currencies are not converted. Yanolja assumes its $100 API fee is monthly. If each unit becomes its own Airbnb listing, Beds24 may cost about €7.80 more per unit per year.</p></div>
+<p>Hosting adds roughly €25 to €100 a month before VAT. Development, maintenance, email and card fees are extra.</p>
+
+<h3>Rules on the booking sites</h3>
+<ul><li><strong>Booking.com</strong> allows one provider per connection type, such as rates or reservations, when the provider marks it mandatory (<a href="https://developers.booking.com/connectivity/docs">developer documentation</a>). A second channel manager could break Lunja's current connection. Ask who controls it first.</li><li><strong>Airbnb</strong> lets one listing cover several near-identical rooms through connected software, but <a href="https://www.airbnb.com/help/article/2350">not for houses</a>. Chalets may need one listing each. The <a href="https://www.airbnb.com/help/article/1857">fee is 15.5% for most hosts</a>.</li><li><strong>Agoda and Expedia</strong> review software partners individually. <a href="https://developers.expediagroup.com/supply/lodging">Expedia</a> does not connect single properties directly.</li><li><strong>Accor</strong> runs its inventory through its own central reservation system. Its developer portal needs a contract for production use.</li><li><strong>Google</strong> booking links are free, but <a href="https://support.google.com/hotelprices/answer/11946931?hl=en">need a connected partner</a>.</li><li><strong>No bots.</strong> Airbnb <a href="https://www.airbnb.com/help/article/2908">bans automated access</a> outside its approved routes.</li></ul>
+
+<h2 id="dashboard">What the dashboard should do</h2>
+<h3>First release: read only</h3>
+<ul><li>All bookings in one list and calendar, with channel, status, dates and price.</li><li>Arrivals, departures, occupancy, average daily rate, and revenue by channel.</li><li>A visible "last synced" time and an alert when sync stops.</li><li>A mapping table between room names: 3 types in Yanolja, 5 on Booking.com and Accor.</li><li>Staff roles and an audit log.</li></ul>
+<h3>Second release</h3>
+<ul><li>Change rates and availability, tested on one room type first.</li><li>Housekeeping, maintenance and the daily police declaration file.</li><li>Direct booking with payment on the bank provider's page.</li></ul>
+<h3>Leave out for now</h3><p>Restaurant till, events, automatic pricing and support for other hotels. They delay the useful part.</p>
+<h3>How the data stays correct</h3>
+<ul><li>The channel manager holds the true availability. The dashboard keeps a copy.</li><li>Treat each notification as a hint: store it, then read the booking again through the API.</li><li>Poll for changes every 5 minutes and compare all future stays each night.</li><li>Never reject an incoming booking because of a local conflict. Save it and alert staff.</li><li>Yanolja has no protection against repeated requests. Check before retrying, or you may create a duplicate booking.</li></ul>
+
+<h2 id="security">Security for production</h2>
+<p>This is a live threat. On 7 December 2026 intruders entered the <a href="https://itdaily.com/blogs/security/lighthouse-data-breach-hotels-reservations/">Lighthouse channel manager</a>, affecting up to 1,200 hotels. <a href="https://shorttermrentalz.com/news/booking-software-data-breaches-guest-phishing/">At least 13 booking software providers</a> have reported incidents since September. That article does not name Beds24 or Yanolja, which does not prove they were unaffected.</p>
+<ul><li><strong>Sign-in:</strong> one account per person, passkeys or an authenticator app, no shared reception login.</li><li><strong>Cards:</strong> never receive, show or store card numbers. Use the payment provider's own page.</li><li><strong>Guest data:</strong> mask contacts by role, log exports, encrypt ID numbers separately.</li><li><strong>API keys:</strong> smallest permissions, limited by IP address, never in the browser.</li><li><strong>Backups:</strong> encrypted, held by a second provider, with a restore test every quarter.</li><li><strong>Standard:</strong> <a href="https://github.com/OWASP/ASVS">OWASP ASVS 5.0</a> Level 2, plus an outside penetration test before launch.</li><li><strong>Vendor:</strong> ask in writing about 2026 incidents, breach notice time and certificates.</li></ul>
+<h3>Smallest sensible stack</h3>
+<p>React, one Fastify service, PostgreSQL 18, pg-boss for background jobs, Better Auth, and Caddy. Skip Redis, MinIO, NestJS and Grafana at launch. Next.js also works, but it had several critical flaws in 2026, so someone must patch it within days. Minimum safe versions today include Next.js 16.5.2, React 19.3.1 and Better Auth 1.7.7. Check again on build day.</p>
+
+<h2 id="law">Moroccan duties</h2>
+<p class="m">A practical summary, not legal advice. Confirm with a Moroccan lawyer and accountant.</p>
+<div class="t"><table><thead><tr><th>Topic</th><th>What applies</th></tr></thead><tbody>
+<tr><td>Guest declaration</td><td>Declare guests electronically before 8:00 each day (<a href="https://mtaess.gov.ma/wp-content/uploads/2025/06/Decret-n%C2%B02-15-865-teledec.pdf">Decree 2-15-865</a>). Keep signed forms for one year. Penalty: one to six months in prison, a fine of MAD 50,000 to 100,000, or both (<a href="https://mtaess.gov.ma/wp-content/uploads/2025/06/Loi-n%C2%B080-14-Fr.pdf">Law 80-14</a>, articles 36 to 38 and 48). The <a href="https://www.stdn.ma">STDN portal</a> accepts an Excel import. We found no public API.</td></tr>
+<tr><td>Personal data</td><td>File form F-214 for online sales and F-118 for hosting abroad (<a href="https://www.cndp.ma/wp-content/uploads/2025/07/CNDP_Procedure-de-Notification-des-traitements_20250724.pdf">CNDP</a>). <strong>Missing from both reports:</strong> data containing Moroccan ID card numbers may need prior authorisation, form F-112. Ask a lawyer.</td></tr>
+<tr><td>Hosting</td><td>Most EU countries are on CNDP's 2015 recognised list. The USA is not. A filing is still required.</td></tr>
+<tr><td>Card payments</td><td><a href="https://naps.ma/tarifs/">NAPS</a> publishes 1.65% for Moroccan cards, 3.2% for international cards, plus MAD 1. Compare with Lunja's own bank.</td></tr>
+<tr><td>Taxes</td><td>VAT on accommodation is 10% in the 2026 code. Tourist tax depends on the official classification and the commune. Keep all rates configurable.</td></tr>
+<tr><td>Foreign currency</td><td>Service export income must be repatriated within 90 days. Ask the accountant how this applies to booking site payouts.</td></tr>
+</tbody></table></div>
+
+<h2 id="plan">What to do, in order</h2>
+<ol><li><strong>Get written answers</strong> from Madaëf and Accor (questions below).</li><li><strong>Choose the connection:</strong> Accor's system if required, otherwise Yanolja if active, otherwise Beds24. Get a written quote.</li><li><strong>Start the slow paperwork:</strong> CNDP filings, payment contract and STDN access.</li><li><strong>Build the read-only dashboard</strong> with invented guest data.</li><li><strong>Connect real bookings</strong> and compare with the booking sites every day for two weeks.</li><li><strong>Turn on changes</strong> for one room type, then the rest.</li><li><strong>Security test, staff training, launch,</strong> with a written way back.</li></ol>
+<h3>Questions to send Lunja</h3>
+<ol><li>What contract does Accor have, and which reservation system does it require?</li><li>Who can authorise EIDEN to access bookings and guest data?</li><li>Which Yanolja products are active, at what price, and until when?</li><li>Why does the direct booking page show no rooms?</li><li>How many units are sellable, by room type? What are the 210 suites?</li><li>Does the resort have an Airbnb account? Who holds each booking site login?</li><li>What is the official tourism classification?</li><li>Which bank and card provider does the hotel use?</li></ol>
+
+<h2 id="open">What we did not verify</h2>
+<ul><li>Booking.com's partner help pages blocked our tools. Its calendar rule, switching steps and 10% to 25% commission range come from search results only.</li><li>Accor's current reservation system, and which channel managers it accepts.</li><li>What happens to existing bookings when the connection changes. Export them first.</li><li>Whether Yanolja's US dollar prices apply in Morocco.</li><li>Accor's management contract, beyond one press article and Accor's own listing.</li><li>Ratings, prices and software versions change. All were seen on 22 December 2026.</li></ul>
+<p class="m">Detailed notes with every source are in the research_notes folder beside this file.</p>
+</main>
+<script>
+const $=i=>document.getElementById(i),B=[[5,80],[20,160],[100,312],[150,384],[200,424],[250,495],[300,578],[350,675],[400,788],[450,920]];
+function calc(){const [u,r,c]=['u','r','c'].map(i=>+$(i).value);
+if(![u,r,c].every(v=>Number.isInteger(v)&&v>0)){$('o').textContent='Enter whole numbers above 0.';return}
+const b=14.9+3*u+.65*r*c,y=u>=71&&u<=450?B.find(x=>u<=x[0]&&x[0]>=100)[1]+100:null;
+$('o').innerHTML='Beds24: <strong>€'+b.toFixed(2)+'</strong> a month, €'+(b*12).toFixed(2)+' a year<br>Yanolja with API: '+(y?'<strong>$'+y+'</strong> a month, $'+y*12+' a year':'see their price page for this size')}
+document.addEventListener('input',calc);calc();
+</script></body></html>

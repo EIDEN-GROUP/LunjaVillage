@@ -1,0 +1,296 @@
+import type { FastifyInstance, FastifyRequest } from 'fastify';
+import { permissionsForRoles, ROLE_CODES, type Locale, type LoginResponse, type RoleCode, type SessionUser } from '@lunja/contracts';
+import {
+  loginSchema,
+  mfaDisableSchema,
+  mfaEnableSchema,
+  mfaVerifySchema,
+  passwordChangeSchema,
+} from '@lunja/contracts';
+import { getPool, query, tx } from '../../db/pool.js';
+import { env } from '../../env.js';
+import { actorFromRequest, writeAudit } from '../../lib/audit.js';
+import {
+  clearSessionCookie,
+  createSession,
+  hasPermission,
+  requireAuth,
+  revokeAllUserSessions,
+  revokeSessionByToken,
+  SESSION_COOKIE,
+  sessionOf,
+  setSessionCookie,
+} from '../../lib/auth.js';
+import {
+  generateTotpSecret,
+  hashPassword,
+  otpauthUri,
+  randomToken,
+  sha256,
+  verifyPassword,
+  verifyTotp,
+} from '../../lib/crypto.js';
+import { Errors } from '../../lib/errors.js';
+import { ok, parse } from '../../lib/http.js';
+
+const LOCKOUT_THRESHOLD = 5;
+const LOCKOUT_MINUTES = 15;
+const MAX_CHALLENGE_ATTEMPTS = 5;
+
+async function loadSessionUserById(userId: string): Promise<SessionUser> {
+  const roleRes = await query(
+    `SELECT r.code, upr.property_id
+       FROM user_property_roles upr JOIN roles r ON r.id = upr.role_id
+      WHERE upr.user_id = $1 ORDER BY r.sort_order, r.code`,
+    [userId],
+  );
+  const propertyId = roleRes.rows[0]?.property_id;
+  if (!propertyId) throw Errors.forbidden('This account has no property assignment');
+  const roles = roleRes.rows
+    .filter((r) => r.property_id === propertyId && (ROLE_CODES as readonly string[]).includes(r.code))
+    .map((r) => r.code as RoleCode);
+  const userRes = await query(`SELECT id, email, full_name, phone, totp_enabled FROM users WHERE id = $1`, [userId]);
+  const u = userRes.rows[0];
+  const propRes = await query(`SELECT id, code, name, timezone, currency, default_locale FROM properties WHERE id = $1`, [propertyId]);
+  const p = propRes.rows[0];
+  return {
+    id: u.id,
+    email: u.email,
+    fullName: u.full_name,
+    phone: u.phone ?? null,
+    roles,
+    permissions: permissionsForRoles(roles),
+    property: {
+      id: p.id,
+      code: p.code,
+      name: p.name,
+      timezone: p.timezone,
+      currency: String(p.currency).trim(),
+      defaultLocale: p.default_locale as Locale,
+    },
+    mfaEnabled: Boolean(u.totp_enabled),
+  };
+}
+
+async function issueSession(request: FastifyRequest, reply: import('fastify').FastifyReply, userId: string) {
+  const pool = getPool();
+  const created = await createSession(pool, {
+    userId,
+    ip: request.ip,
+    userAgent: typeof request.headers['user-agent'] === 'string' ? request.headers['user-agent'] : null,
+  });
+  await query(`UPDATE users SET last_login_at = now(), failed_attempts = 0, locked_until = NULL WHERE id = $1`, [userId]);
+  setSessionCookie(reply, created.token);
+  return { ...created, user: await loadSessionUserById(userId) };
+}
+
+export async function authRoutes(app: FastifyInstance): Promise<void> {
+  // Brute-force layering: per-account lockout in DB + per-IP rate limit + generic errors.
+  app.post('/login', { config: { rateLimit: { max: 30, timeWindow: '15 minutes' } } }, async (request, reply) => {
+    const input = parse(loginSchema, request.body);
+    const actor = actorFromRequest(request);
+    const res = await query(
+      `SELECT id, email, password_hash, full_name, status, totp_secret, totp_enabled, failed_attempts, locked_until
+         FROM users WHERE email = $1`,
+      [input.email],
+    );
+    const user = res.rows[0];
+
+    // Constant-ish work even for unknown emails to reduce account enumeration through timing.
+    if (!user) {
+      await verifyPassword(input.password, 'scrypt$32768$8$1$00$00');
+      throw Errors.invalidCredentials();
+    }
+    if (user.locked_until && new Date(user.locked_until).getTime() > Date.now()) {
+      throw Errors.accountLocked(new Date(user.locked_until).toISOString());
+    }
+
+    const passwordOk = await verifyPassword(input.password, user.password_hash);
+    if (!passwordOk) {
+      const attempts = Number(user.failed_attempts) + 1;
+      if (attempts >= LOCKOUT_THRESHOLD) {
+        const until = new Date(Date.now() + LOCKOUT_MINUTES * 60_000).toISOString();
+        await query(`UPDATE users SET failed_attempts = 0, locked_until = $2 WHERE id = $1`, [user.id, until]);
+        await writeAudit(getPool(), {
+          ...actor,
+          propertyId: null,
+          actorEmail: input.email,
+          action: 'auth.account_locked',
+          entityType: 'user',
+          entityId: user.id,
+          summary: `Account locked for ${LOCKOUT_MINUTES} minutes after ${LOCKOUT_THRESHOLD} failed attempts`,
+        });
+        throw Errors.accountLocked(until);
+      }
+      await query(`UPDATE users SET failed_attempts = $2 WHERE id = $1`, [user.id, attempts]);
+      await writeAudit(getPool(), {
+        ...actor,
+        actorEmail: input.email,
+        action: 'auth.login_failed',
+        entityType: 'user',
+        entityId: user.id,
+        summary: `Failed sign-in attempt (${attempts}/${LOCKOUT_THRESHOLD})`,
+      });
+      throw Errors.invalidCredentials();
+    }
+    if (user.status !== 'active') throw Errors.accountDisabled();
+
+    // MFA: if enrolled, require a valid TOTP code or create a short-lived challenge ticket.
+    if (user.totp_enabled && user.totp_secret) {
+      if (!input.totp) {
+        const challengeToken = randomToken(24);
+        await query(
+          `INSERT INTO mfa_challenges (token_hash, user_id, expires_at) VALUES ($1, $2, $3)`,
+          [sha256(challengeToken), user.id, new Date(Date.now() + 5 * 60_000).toISOString()],
+        );
+        const body: LoginResponse = { mfaRequired: true, challengeToken };
+        return ok(body);
+      }
+      if (!verifyTotp(user.totp_secret, input.totp)) throw Errors.invalidCode();
+    }
+
+    const { user: sessionUser } = await issueSession(request, reply, user.id);
+    await writeAudit(getPool(), {
+      ...actor,
+      propertyId: sessionUser.property.id,
+      actorUserId: user.id,
+      actorEmail: user.email,
+      action: 'auth.login',
+      entityType: 'user',
+      entityId: user.id,
+      summary: 'Signed in',
+    });
+    const body: LoginResponse = { mfaRequired: false, user: sessionUser };
+    return ok(body);
+  });
+
+  app.post('/mfa/verify', { config: { rateLimit: { max: 30, timeWindow: '15 minutes' } } }, async (request, reply) => {
+    const input = parse(mfaVerifySchema, request.body);
+    const hash = sha256(input.challengeToken);
+    const cRes = await query(
+      `SELECT c.token_hash, c.user_id, c.expires_at, c.attempts, u.totp_secret, u.totp_enabled, u.status, u.email
+         FROM mfa_challenges c JOIN users u ON u.id = c.user_id
+        WHERE c.token_hash = $1`,
+      [hash],
+    );
+    const challenge = cRes.rows[0];
+    if (!challenge || new Date(challenge.expires_at).getTime() < Date.now() || challenge.attempts >= MAX_CHALLENGE_ATTEMPTS) {
+      throw Errors.invalidCode();
+    }
+    if (challenge.status !== 'active' || !challenge.totp_enabled || !challenge.totp_secret) throw Errors.accountDisabled();
+    if (!verifyTotp(challenge.totp_secret, input.code)) {
+      await query(`UPDATE mfa_challenges SET attempts = attempts + 1 WHERE token_hash = $1`, [hash]);
+      throw Errors.invalidCode();
+    }
+    await query(`DELETE FROM mfa_challenges WHERE token_hash = $1`, [hash]);
+    const { user } = await issueSession(request, reply, challenge.user_id);
+    await writeAudit(getPool(), {
+      ...actorFromRequest(request),
+      propertyId: user.property.id,
+      actorUserId: user.id,
+      actorEmail: user.email,
+      action: 'auth.login_mfa',
+      entityType: 'user',
+      entityId: user.id,
+      summary: 'Signed in with TOTP',
+    });
+    const body: LoginResponse = { mfaRequired: false, user };
+    return ok(body);
+  });
+
+  app.post('/logout', async (request, reply) => {
+    const token = request.cookies?.[SESSION_COOKIE];
+    if (token) await revokeSessionByToken(getPool(), token);
+    clearSessionCookie(reply);
+    return ok({ loggedOut: true });
+  });
+
+  app.post('/logout-all', { preHandler: requireAuth }, async (request, reply) => {
+    const user = sessionOf(request);
+    await revokeAllUserSessions(getPool(), user.id);
+    clearSessionCookie(reply);
+    return ok({ loggedOut: true });
+  });
+
+  app.get('/me', async (request) => {
+    if (!request.sessionUser) throw Errors.unauthorized();
+    return ok({ user: request.sessionUser });
+  });
+
+  app.post('/mfa/setup', { preHandler: requireAuth }, async (request) => {
+    const user = sessionOf(request);
+    if (user.mfaEnabled) {
+      throw Errors.conflict('MFA_ALREADY_ENABLED', 'Two-factor authentication is already enabled on this account');
+    }
+    const secret = generateTotpSecret();
+    await query(`UPDATE users SET totp_secret = $2, updated_at = now() WHERE id = $1`, [user.id, secret]);
+    return ok({ secret, otpauthUri: otpauthUri({ secret, email: user.email }) });
+  });
+
+  app.post('/mfa/enable', { preHandler: requireAuth }, async (request) => {
+    const user = sessionOf(request);
+    const input = parse(mfaEnableSchema, request.body);
+    const res = await query(`SELECT totp_secret, email FROM users WHERE id = $1`, [user.id]);
+    const row = res.rows[0];
+    if (!row?.totp_secret) throw Errors.badRequest('Request a new authenticator secret first', undefined, 'MFA_NOT_STARTED');
+    if (!verifyTotp(row.totp_secret, input.code)) throw Errors.invalidCode();
+    await query(`UPDATE users SET totp_enabled = true, updated_at = now() WHERE id = $1`, [user.id]);
+    await writeAudit(getPool(), {
+      ...actorFromRequest(request),
+      propertyId: user.property.id,
+      action: 'auth.mfa_enabled',
+      entityType: 'user',
+      entityId: user.id,
+      summary: 'Enabled TOTP two-factor authentication',
+    });
+    return ok({ enabled: true });
+  });
+
+  app.post('/mfa/disable', { preHandler: requireAuth }, async (request) => {
+    const user = sessionOf(request);
+    const input = parse(mfaDisableSchema, request.body);
+    const enforced = env.mfaEnforcedRoles.some((r) => user.roles.includes(r as RoleCode));
+    const res = await query(`SELECT password_hash FROM users WHERE id = $1`, [user.id]);
+    if (!(await verifyPassword(input.password, res.rows[0].password_hash))) throw Errors.invalidCredentials();
+    if (enforced) {
+      throw Errors.forbidden('Two-factor authentication is enforced for your role and cannot be disabled');
+    }
+    await query(`UPDATE users SET totp_enabled = false, totp_secret = NULL, updated_at = now() WHERE id = $1`, [user.id]);
+    await writeAudit(getPool(), {
+      ...actorFromRequest(request),
+      propertyId: user.property.id,
+      action: 'auth.mfa_disabled',
+      entityType: 'user',
+      entityId: user.id,
+      summary: 'Disabled TOTP two-factor authentication',
+    });
+    return ok({ enabled: false });
+  });
+
+  app.post('/password', { preHandler: requireAuth }, async (request) => {
+    const user = sessionOf(request);
+    const input = parse(passwordChangeSchema, request.body);
+    const res = await query(`SELECT password_hash FROM users WHERE id = $1`, [user.id]);
+    if (!(await verifyPassword(input.currentPassword, res.rows[0].password_hash))) throw Errors.invalidCredentials();
+    const hash = await hashPassword(input.newPassword);
+    const tokenHash = request.cookies?.[SESSION_COOKIE] ? sha256(request.cookies[SESSION_COOKIE]) : null;
+    await tx(async (client) => {
+      await client.query(`UPDATE users SET password_hash = $2, updated_at = now() WHERE id = $1`, [user.id, hash]);
+      if (tokenHash) {
+        await client.query(`UPDATE sessions SET revoked_at = now() WHERE user_id = $1 AND revoked_at IS NULL AND token_hash <> $2`, [user.id, tokenHash]);
+      }
+      await writeAudit(client, {
+        ...actorFromRequest(request),
+        propertyId: user.property.id,
+        action: 'auth.password_changed',
+        entityType: 'user',
+        entityId: user.id,
+        summary: 'Changed password; other sessions revoked',
+      });
+    });
+    return ok({ changed: true });
+  });
+}
+
+// hasPermission re-exported for convenience of modules importing from auth routes is unnecessary; keep import used.
+void hasPermission;

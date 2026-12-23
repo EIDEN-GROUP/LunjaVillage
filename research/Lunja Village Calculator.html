@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lunja Village | Reservation system fee calculator</title>
+<style>
+:root{--navy:#0B3C5D;--blue:#007BAA;--line:#DCE5EB;--muted:#5F6F7B;--bg:#F4F7F9}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:#1B2A36;line-height:1.5}
+header{background:linear-gradient(135deg,var(--navy),var(--blue));color:#fff;padding:36px 20px 84px}
+.w{max-width:960px;margin:0 auto}
+.tag{letter-spacing:.14em;text-transform:uppercase;font-size:.75rem;opacity:.85}
+h1{margin:6px 0;font-size:clamp(1.5rem,4vw,2.1rem)}header p{margin:0;opacity:.9}
+main{max-width:1000px;margin:-56px auto 0;padding:0 20px 32px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:20px;align-items:start}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px;box-shadow:0 8px 24px rgba(11,60,93,.08)}
+h2{font-size:1rem;margin:0 0 16px;color:var(--navy)}
+.f{margin-bottom:20px}label{display:block;font-weight:600;font-size:.92rem;margin-bottom:6px}
+.st{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.st:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px rgba(0,123,170,.15)}
+.st button{width:48px;border:0;background:var(--bg);font-size:1.3rem;color:var(--navy);cursor:pointer}
+.st button:hover{background:#E3EEF4}
+.st input{flex:1;min-width:0;border:0;text-align:center;font-size:1.25rem;font-weight:600;padding:10px;outline:0;color:var(--navy);-moz-appearance:textfield}
+.st input::-webkit-inner-spin-button{-webkit-appearance:none}
+.hint{font-size:.8rem;color:var(--muted);margin-top:4px}
+.chk{display:flex;gap:10px;font-weight:400;font-size:.88rem}
+.res{display:grid;gap:16px}
+.main{border-top:5px solid var(--blue)}
+.badge{display:inline-block;font-size:.72rem;font-weight:700;border-radius:99px;padding:2px 10px;margin-left:8px;background:#E0F2EA;color:#14694A}
+.badge.est{background:#FFF1D6;color:#8A5A00}
+.big{font-size:clamp(1.6rem,4.5vw,2.4rem);font-weight:750;color:var(--navy);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.med{font-size:clamp(1.2rem,3.5vw,1.55rem)}
+.sub{color:var(--muted);font-size:.92rem}
+table{width:100%;border-collapse:collapse;margin-top:16px;font-size:.9rem;font-variant-numeric:tabular-nums}
+td{padding:8px 0;border-top:1px solid var(--line)}td:last-child{text-align:right;white-space:nowrap;padding-left:12px}
+tr.tot td{font-weight:700}
+.err{color:#A12622;font-weight:600}
+footer{max-width:1000px;margin:0 auto;padding:0 20px 32px;color:var(--muted);font-size:.8rem}
+@media print{header{background:none;color:#000;padding:0}main{margin:16px 0}.st button{display:none}}
+</style></head><body>
+<header><div class="w"><div class="tag">Lunja Village</div><h1>Reservation system fee calculator</h1><p>Estimate the software cost for your number of bungalows.</p></div></header>
+<main>
+<section class="card"><h2>Your property</h2>
+<div class="f"><label for="r">Number of bungalows</label><div class="st"><button type="button" data-f="r" data-d="-1" aria-label="Fewer bungalows">−</button><input id="r" type="number" min="1" value="5"><button type="button" data-f="r" data-d="1" aria-label="More bungalows">+</button></div></div>
+<div class="f"><label for="t">Number of room types</label><div class="st"><button type="button" data-f="t" data-d="-1" aria-label="Fewer room types">−</button><input id="t" type="number" min="1" value="5"><button type="button" data-f="t" data-d="1" aria-label="More room types">+</button></div><div class="hint">For example: garden view, pool view, sea view</div></div>
+<div class="f"><label for="c">Booking channels</label><div class="st"><button type="button" data-f="c" data-d="-1" aria-label="Fewer channels">−</button><input id="c" type="number" min="1" value="5"><button type="button" data-f="c" data-d="1" aria-label="More channels">+</button></div><div class="hint">Booking.com + Airbnb = 2</div></div>
+<label class="chk"><input id="a" type="checkbox"><span>Count each bungalow as a separate Airbnb listing (needs 2 channels or more)</span></label>
+</section>
+<div class="res" aria-live="polite">
+<section class="card main"><h2>Beds24<span class="badge">From public prices</span></h2>
+<div class="big" id="by"></div><div class="sub" id="bm"></div>
+<table id="tb"><tr><td>Account</td><td id="l1"></td></tr><tr><td id="n2"></td><td id="l2"></td></tr><tr><td id="n3"></td><td id="l3"></td></tr><tr class="tot"><td>Total per month</td><td id="l4"></td></tr></table></section>
+<section class="card"><h2>Cloudbeds<span class="badge est">Rough estimate</span></h2>
+<div class="big med" id="cy"></div><div class="sub" id="cm"></div>
+<div class="hint">Not a quote. Based on third-party reports of $4.38 to $11 per room per month, without setup fees. Less reliable for small numbers.</div></section>
+</div>
+</main>
+<footer>Prices checked in December 2026. Optional extras and taxes are not included. This is the cost of the software, not the price a guest pays per night.</footer>
+<script>
+const $=id=>document.getElementById(id);
+const f=(n,cur)=>new Intl.NumberFormat('en-US',{style:'currency',currency:cur}).format(n);
+function calc(){
+  const [r,t,c]=['r','t','c'].map(id=>Number($(id).value));
+  const ok=[r,t,c].every(v=>Number.isInteger(v)&&v>0);
+  $('a').disabled=!(c>1);
+  $('tb').hidden=!ok;
+  $('by').classList.toggle('err',!ok);
+  if(!ok){$('by').textContent='Enter whole numbers above 0';['bm','cy','cm'].forEach(i=>$(i).textContent='');return;}
+  const links=$('a').checked&&c>1 ? t*(c-1)+r : t*c;
+  const m=14.9+3*r+0.65*links;
+  $('by').textContent=f(m*12,'EUR')+' / year';
+  $('bm').textContent=f(m,'EUR')+' per month';
+  $('l1').textContent=f(14.9,'EUR');
+  $('n2').textContent=r+' bungalows × €3.00';$('l2').textContent=f(3*r,'EUR');
+  $('n3').textContent=links+' channel links × €0.65';$('l3').textContent=f(.65*links,'EUR');
+  $('l4').textContent=f(m,'EUR');
+  $('cy').textContent=f(r*4.38*12,'USD')+' – '+f(r*11*12,'USD')+' / year';
+  $('cm').textContent=f(r*4.38,'USD')+' – '+f(r*11,'USD')+' per month';
+}
+document.querySelectorAll('button[data-f]').forEach(b=>b.onclick=()=>{
+  const i=$(b.dataset.f);i.value=Math.max(1,Math.round(Number(i.value)||0)+Number(b.dataset.d));calc();
+});
+document.addEventListener('input',calc);calc();
+</script></body></html>

@@ -1,0 +1,107 @@
+# Lunja Village — GitHub Actions CI (TEMPLATE, NOT ENABLED).
+# This file lives in ci/github-actions/ on purpose so it does not run until you enable it.
+# To enable: copy it to .github/workflows/ci.yml and push (GitHub runs the jobs on push / pull request).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  api-and-build:
+    name: Typecheck · API tests · builds
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: lunja
+          POSTGRES_PASSWORD: lunja_dev_password
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U lunja"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      NODE_ENV: test
+      DATABASE_URL: postgresql://lunja:lunja_dev_password@localhost:5432/lunja_village
+      TEST_DATABASE_URL: postgresql://lunja:lunja_dev_password@localhost:5432/lunja_village_test
+      E2E_DATABASE_URL: postgresql://lunja:lunja_dev_password@localhost:5432/lunja_village_e2e
+      SESSION_SECRET: ci-only-session-secret-0123456789abcdef0123456789abcdef
+      AUTOMATION_TOKEN: ci-only-automation-token-0123456789abcdef
+      N8N_WEBHOOK_SECRET: ci-only-webhook-secret-0123456789abcdef
+      EMAIL_DRIVER: outbox
+      RATE_LIMIT_STORE: memory
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.16.1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Create test + E2E databases
+        run: |
+          psql postgresql://lunja:lunja_dev_password@localhost:5432/postgres -c "CREATE DATABASE lunja_village_test OWNER lunja"
+          psql postgresql://lunja:lunja_dev_password@localhost:5432/postgres -c "CREATE DATABASE lunja_village_e2e OWNER lunja"
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+
+  e2e:
+    name: Playwright E2E (dedicated E2E database + production preview builds)
+    runs-on: ubuntu-latest
+    needs: api-and-build
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: lunja
+          POSTGRES_PASSWORD: lunja_dev_password
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U lunja"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      E2E_DATABASE_URL: postgresql://lunja:lunja_dev_password@localhost:5432/lunja_village_e2e
+      DATABASE_URL: postgresql://lunja:lunja_dev_password@localhost:5432/lunja_village
+      SESSION_SECRET: ci-only-session-secret-0123456789abcdef0123456789abcdef
+      AUTOMATION_TOKEN: ci-only-automation-token-0123456789abcdef
+      N8N_WEBHOOK_SECRET: ci-only-webhook-secret-0123456789abcdef
+      PLAYWRIGHT_CHANNEL: chromium
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.16.1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Create E2E database
+        run: psql postgresql://lunja:lunja_dev_password@localhost:5432/postgres -c "CREATE DATABASE lunja_village_e2e OWNER lunja"
+      - name: Install Playwright browser (Chromium)
+        run: npx playwright install --with-deps chromium
+      - run: pnpm test:e2e
+      - name: Upload Playwright artefacts on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-results
+          path: test-results/
+          retention-days: 7

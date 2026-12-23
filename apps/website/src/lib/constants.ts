@@ -1,0 +1,23 @@
+/** Static resort facts used as fallbacks while the property endpoint loads. */
+export const HOTEL = {
+  name: 'Lunja Village',
+  phone: '05 28 29 67 67',
+  phoneHref: 'tel:+212528296767',
+  phone2: '05 28 200 220',
+  phone2Href: 'tel:+212528200220',
+  email: 'reservations@lunjavillage.com',
+  addressLine: "Km 30, Route d'Essaouira, BP 117 Poste d'Aourir, N1",
+  city: 'Imi Ouaddar 80750 Agadir',
+  country: 'Maroc',
+  lat: 30.59006,
+  lng: -9.75344,
+  mapUrl: 'https://www.google.com/maps/search/?api=1&query=30.59006,-9.75344',
+  checkInTime: '15:00',
+  checkOutTime: '11:00',
+  depositPercent: 20,
+  freeCancelHours: 48,
+  minNights: 1,
+  maxNights: 21,
+  bookingWindowDays: 540,
+  vatRatePercent: 10,
+} as const;

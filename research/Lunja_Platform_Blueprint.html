@@ -1,0 +1,1485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lunja Village — Platform Blueprint · Research synthesis, site deep-dive &amp; architecture</title>
+<meta name="description" content="Architecture and structure of the Lunja Village self-hosted PMS, direct booking engine and operations dashboard, grounded in the research folder and a live deep-dive of lunjavillage.com.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0f1b37; --navy-2:#17274b; --ink:#16213c; --muted:#5b6780; --line:#dfe6ef;
+  --sand:#f7f3ec; --sand-2:#efe8dc; --paper:#fdfcf9; --white:#fff;
+  --terracotta:#b45a46; --terracotta-2:#9a4836; --sky:#c2deef; --sky-2:#e8f3fa;
+  --sea:#0f6b78; --sea-2:#e2f2f3; --gold:#b9892f; --ok:#1c7a55; --warn:#a16207; --bad:#b42318;
+  --r:14px; --r-sm:9px; --shadow:0 1px 2px rgba(15,27,55,.05),0 12px 32px -12px rgba(15,27,55,.16);
+  --serif:"Fraunces","Iowan Old Style",Georgia,serif;
+  --sans:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{margin:0;font:16px/1.62 var(--sans);color:var(--ink);background:var(--paper);-webkit-font-smoothing:antialiased}
+a{color:var(--sea);text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{color:var(--navy)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--terracotta);outline-offset:2px;border-radius:4px}
+h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.14;letter-spacing:-.01em;color:var(--navy);margin:0}
+p{margin:0 0 1em}
+code,kbd{font-family:var(--mono);font-size:.86em;background:#eef2f7;border:1px solid #e0e7ef;border-radius:5px;padding:.08em .38em;color:#1d3557}
+pre{margin:0 0 1.1em;background:var(--navy);color:#dbe7f5;border-radius:var(--r-sm);padding:16px 18px;overflow:auto;font:13px/1.6 var(--mono);tab-size:2}
+pre code{background:none;border:0;padding:0;color:inherit;font-size:inherit}
+ul,ol{margin:0 0 1em;padding-left:1.25em}
+li{margin:.28em 0}
+strong{color:var(--navy);font-weight:700}
+::selection{background:var(--sky);color:var(--navy)}
+
+/* ---------- layout ---------- */
+.skip{position:absolute;left:-999px;top:0;background:var(--navy);color:#fff;padding:10px 16px;z-index:99;border-radius:0 0 8px 0}
+.skip:focus{left:0}
+.shell{display:grid;grid-template-columns:280px minmax(0,1fr);max-width:1440px;margin:0 auto}
+aside.toc{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;padding:28px 22px 40px 28px;border-right:1px solid var(--line);background:linear-gradient(180deg,#fff 0%,var(--paper) 100%)}
+.brand{display:flex;align-items:center;gap:11px;text-decoration:none;margin-bottom:26px}
+.brand .mark{width:38px;height:38px;border-radius:10px;background:var(--navy);display:grid;place-items:center;flex:none}
+.brand b{display:block;font:600 17px/1.1 var(--serif);letter-spacing:-.01em;color:var(--navy)}
+.brand span{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:3px}
+.toc nav a{display:flex;gap:10px;align-items:baseline;padding:7px 10px;border-radius:8px;text-decoration:none;color:var(--muted);font-size:13.5px;font-weight:600;line-height:1.3}
+.toc nav a .n{font:600 11px/1 var(--mono);color:#9aa6ba;flex:none;width:18px}
+.toc nav a:hover{background:#f0f4f8;color:var(--navy)}
+.toc nav a.active{background:var(--navy);color:#fff}
+.toc nav a.active .n{color:var(--sky)}
+.toc .meta{margin-top:26px;padding-top:18px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);line-height:1.55}
+.toc .meta b{color:var(--navy);display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+.toc .legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+main{min-width:0;padding:0 56px 120px}
+
+/* ---------- hero ---------- */
+.hero{position:relative;margin:0 -56px 56px;padding:72px 56px 58px;color:#fff;background:
+  radial-gradient(900px 420px at 88% -10%,rgba(194,222,239,.32),transparent 60%),
+  radial-gradient(700px 380px at -5% 110%,rgba(180,90,70,.42),transparent 62%),
+  linear-gradient(150deg,#0c1730 0%,#13244a 52%,#1b335f 100%);overflow:hidden}
+.hero::after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1px);background-size:22px 22px;mask-image:linear-gradient(120deg,#000,transparent 70%);pointer-events:none}
+.hero > *{position:relative;z-index:1}
+.hero .eyebrow{display:inline-flex;align-items:center;gap:8px;font:700 11.5px/1 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--sky);background:rgba(194,222,239,.1);border:1px solid rgba(194,222,239,.28);padding:8px 13px;border-radius:99px;margin-bottom:26px}
+.hero h1{font-size:clamp(2.3rem,5.3vw,4.25rem);color:#fff;max-width:19ch;margin-bottom:20px;font-weight:500}
+.hero h1 em{font-style:italic;color:var(--sky);font-weight:400}
+.hero p.lede{font-size:clamp(1.02rem,1.5vw,1.2rem);color:#cfdbee;max-width:64ch;margin-bottom:34px}
+.hero .facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.14);border-radius:var(--r);overflow:hidden;margin-bottom:30px}
+.hero .facts div{background:rgba(12,23,48,.55);backdrop-filter:blur(4px);padding:18px 18px 16px}
+.hero .facts b{display:block;font:500 30px/1 var(--serif);color:#fff;letter-spacing:-.02em}
+.hero .facts span{display:block;font-size:12px;color:#9fb2d1;margin-top:7px;letter-spacing:.02em}
+.hero .meta-row{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:12.5px;color:#9fb2d1}
+.hero .meta-row b{color:#e6eefb;font-weight:600}
+
+/* ---------- sections ---------- */
+section.ch{scroll-margin-top:20px;margin:0 0 76px}
+.ch-head{display:flex;align-items:flex-start;gap:16px;margin-bottom:22px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.ch-num{font:600 12px/1 var(--mono);color:var(--terracotta);background:#fbeee9;border:1px solid #f1d5cb;border-radius:8px;padding:8px 9px;flex:none;margin-top:5px}
+.ch-head h2{font-size:clamp(1.6rem,2.6vw,2.2rem);flex:1}
+.ch-head p{margin:7px 0 0;color:var(--muted);font-size:14.5px;max-width:74ch}
+.ch-head .wrap{flex:1}
+h3{font-size:1.26rem;margin:34px 0 12px;display:flex;align-items:center;gap:10px}
+h3::before{content:"";width:7px;height:7px;border-radius:2px;background:var(--terracotta);transform:rotate(45deg);flex:none}
+h4{font:700 13px/1.3 var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--sea);margin:24px 0 9px}
+.lead{font-size:1.08rem;color:#2a3854;max-width:78ch}
+.small{font-size:13.5px;color:var(--muted)}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.card{background:var(--white);border:1px solid var(--line);border-radius:var(--r);padding:20px 22px;box-shadow:var(--shadow)}
+.card h4{margin-top:0}
+.card p:last-child,.card ul:last-child{margin-bottom:0}
+.card.tint{background:var(--sky-2);border-color:#cfe4f1}
+.card.sand{background:var(--sand);border-color:#e7dfd0}
+.card.dark{background:var(--navy);border-color:var(--navy);color:#cfdbee}
+.card.dark h4{color:var(--sky)}
+.card.dark strong{color:#fff}
+.callout{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:start;background:var(--white);border:1px solid var(--line);border-left:4px solid var(--terracotta);border-radius:0 var(--r) var(--r) 0;padding:16px 20px;margin:18px 0}
+.callout .ico{width:28px;height:28px;border-radius:8px;background:#fbeee9;color:var(--terracotta);display:grid;place-items:center;font-weight:800;font-size:14px;margin-top:1px}
+.callout p:last-child{margin-bottom:0}
+.callout.info{border-left-color:var(--sea);background:var(--sea-2)}
+.callout.info .ico{background:#d3ebed;color:var(--sea)}
+.callout.good{border-left-color:var(--ok);background:#eef8f2}
+.callout.good .ico{background:#d6eee1;color:var(--ok)}
+.callout.warn{border-left-color:var(--gold);background:#fdf6e7}
+.callout.warn .ico{background:#f6e6c4;color:#8a6516}
+.tag{display:inline-flex;align-items:center;gap:5px;font:700 10.5px/1 var(--sans);letter-spacing:.06em;text-transform:uppercase;padding:4px 8px;border-radius:99px;background:#eef2f7;color:#44526b;white-space:nowrap;vertical-align:middle}
+.tag.ok{background:#dff2e8;color:#17603f}.tag.no{background:#fbe4e0;color:#9a2a1f}.tag.mid{background:#fdf0d5;color:#845a0f}.tag.build{background:#dcecfb;color:#1a4f86}.tag.adapter{background:#ece6fa;color:#553a99}
+.tag + .tag{margin-left:4px}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--white);box-shadow:var(--shadow);margin:14px 0 20px}
+table{border-collapse:collapse;width:100%;font-size:13.6px;min-width:620px}
+th{font:700 11px/1.3 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:left;padding:12px 14px;background:#f6f8fb;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:11px 14px;border-bottom:1px solid #edf1f6;vertical-align:top}
+tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:#fafcfe}
+td b{color:var(--navy)}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.fig{background:var(--white);border:1px solid var(--line);border-radius:var(--r);padding:22px;box-shadow:var(--shadow);margin:18px 0 22px;overflow-x:auto}
+.fig svg{display:block;width:100%;min-width:720px;height:auto}
+.fig figcaption{font-size:12.5px;color:var(--muted);margin-top:12px;line-height:1.5}
+.fig figcaption b{color:var(--navy)}
+.two-col{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:22px;align-items:start}
+.swatches{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.sw{border-radius:10px;overflow:hidden;border:1px solid var(--line);background:#fff}
+.sw i{display:block;height:56px}
+.sw div{padding:8px 10px;font-size:11px;line-height:1.35}
+.sw b{display:block;font:600 11.5px/1.2 var(--mono);color:var(--navy)}
+.tree{font:12.6px/1.72 var(--mono);background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;overflow-x:auto;white-space:pre;box-shadow:var(--shadow)}
+.tree b{color:var(--terracotta);font-weight:600}
+.tree i{font-style:normal;color:#8b97aa}
+.checks{list-style:none;padding:0;margin:0}
+.checks li{position:relative;padding-left:26px;margin:7px 0;font-size:14.3px}
+.checks li::before{content:"";position:absolute;left:2px;top:6px;width:12px;height:7px;border-left:2.2px solid var(--ok);border-bottom:2.2px solid var(--ok);transform:rotate(-45deg)}
+.checks.cross li::before{width:10px;height:2px;border:0;background:var(--terracotta);transform:rotate(-45deg);top:11px}
+.checks.plus li::before{content:"+";border:0;background:none;color:var(--sea);font-weight:800;top:-2px;left:2px;width:auto;height:auto;transform:none;font-size:15px}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:6px 14px;font-size:13.8px}
+.kv dt{color:var(--muted);font-weight:600}
+.kv dd{margin:0}
+.stackrow{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px dashed #e3e9f1}
+.stackrow:last-child{border-bottom:0}
+.stackrow .ic{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;background:var(--sea-2);color:var(--sea);font:700 12px/1 var(--mono);flex:none}
+.stackrow div{flex:1;min-width:0}
+.stackrow b{display:block;font-size:14px;color:var(--navy)}
+.stackrow span{display:block;font-size:12.4px;color:var(--muted)}
+footer.doc{margin-top:40px;padding-top:22px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;font-size:12.5px;color:var(--muted)}
+.mobile-bar{display:none}
+@media (max-width:1080px){
+  .shell{grid-template-columns:1fr}
+  aside.toc{display:none;position:fixed;inset:0 auto 0 0;width:min(320px,86vw);z-index:60;background:#fff;box-shadow:0 0 60px rgba(15,27,55,.3);height:100vh}
+  aside.toc.open{display:block}
+  .mobile-bar{display:flex;position:sticky;top:0;z-index:50;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;background:rgba(253,252,249,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .mobile-bar button{font:600 13px var(--sans);padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--navy);cursor:pointer}
+  .mobile-bar b{font:600 15px var(--serif);color:var(--navy)}
+  main{padding:0 22px 90px}
+  .hero{margin:0 -22px 40px;padding:48px 22px 40px}
+  .g3,.g4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .two-col{grid-template-columns:1fr}
+  .hero .facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:640px){
+  .g2,.g3,.g4{grid-template-columns:1fr}
+  .swatches{grid-template-columns:repeat(2,1fr)}
+  .kv{grid-template-columns:1fr}
+}
+@media print{
+  aside.toc,.mobile-bar,.skip{display:none}
+  .shell{display:block}
+  main{padding:0}
+  .hero{margin:0 0 24px;background:#0f1b37!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .card,.fig,.tbl,.callout{box-shadow:none;break-inside:avoid}
+  section.ch{break-before:page}
+  section.ch:first-of-type{break-before:auto}
+  a{color:inherit;text-decoration:none}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="mobile-bar">
+  <b>Lunja Village · Blueprint</b>
+  <button type="button" aria-controls="toc" aria-expanded="false" id="tocBtn">Contents</button>
+</div>
+<div class="shell">
+<aside class="toc" id="toc" aria-label="Table of contents">
+  <a class="brand" href="#top">
+    <span class="mark" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M3 18c2.4-1.4 4.3-1.4 6 0 2.4 1.4 4.3 1.4 6 0 2.4-1.4 4.3-1.4 6 0" stroke="#c2deef" stroke-width="1.8" stroke-linecap="round"/><path d="M3 13.5c2.4-1.4 4.3-1.4 6 0 2.4 1.4 4.3 1.4 6 0 2.4-1.4 4.3-1.4 6 0" stroke="#b45a46" stroke-width="1.8" stroke-linecap="round"/><circle cx="17.2" cy="6.6" r="2.6" fill="#f2c777"/></svg></span>
+    <span><b>Lunja Village</b><span>Platform Blueprint</span></span>
+  </a>
+  <nav aria-label="Chapters">
+    <a href="#brief"><span class="n">00</span> Executive brief</a>
+    <a href="#research"><span class="n">01</span> Research deep-dive</a>
+    <a href="#site"><span class="n">02</span> lunjavillage.com audit</a>
+    <a href="#scope"><span class="n">03</span> What we build &amp; why</a>
+    <a href="#architecture"><span class="n">04</span> System architecture</a>
+    <a href="#data"><span class="n">05</span> Data model &amp; invariants</a>
+    <a href="#flows"><span class="n">06</span> Booking &amp; money flows</a>
+    <a href="#api"><span class="n">07</span> API surface</a>
+    <a href="#frontends"><span class="n">08</span> Website &amp; dashboard</a>
+    <a href="#security"><span class="n">09</span> Security, privacy &amp; law</a>
+    <a href="#local"><span class="n">10</span> Local run &amp; operations</a>
+    <a href="#delivery"><span class="n">11</span> Delivery plan &amp; swarm</a>
+    <a href="#decisions"><span class="n">12</span> Decision log &amp; sources</a>
+  </nav>
+  <div class="meta">
+    <b>Snapshot</b>
+    22 December 2026 · Research synthesis + live site audit + build blueprint for the local production-grade release.
+    <div class="legend"><span class="tag build">Built in repo</span><span class="tag adapter">Adapter only</span><span class="tag mid">Documented</span></div>
+  </div>
+</aside>
+
+<main id="main">
+<header class="hero" id="top">
+  <div class="eyebrow">Research synthesis · Site deep-dive · Architecture</div>
+  <h1>One resort. One source of truth. <em>Owned end to end.</em></h1>
+  <p class="lede">The articulation and structure of the Lunja Village platform: a self-hosted PMS, a multilingual direct booking engine and a role-controlled operations dashboard — built only after reconciling every claim in the research folder against the live property and the live website.</p>
+  <div class="facts">
+    <div><b>284</b><span>sellable units · 104 chalets + 180 apartments</span></div>
+    <div><b>5</b><span>unit types across bungalows &amp; apartments</span></div>
+    <div><b>3</b><span>languages · FR · EN · AR (RTL)</span></div>
+    <div><b>0 €</b><span>software subscriptions · all local &amp; open source</span></div>
+  </div>
+  <div class="meta-row">
+    <span><b>Document</b> Lunja_Platform_Blueprint.html</span>
+    <span><b>Status</b> Approved working architecture</span>
+    <span><b>Scope</b> Full local platform · synthetic data only</span>
+    <span><b>Audience</b> Owners, operators, engineers</span>
+  </div>
+</header>
+
+<!-- ============ 00 BRIEF ============ -->
+<section class="ch" id="brief">
+  <div class="ch-head"><span class="ch-num">00</span><div class="wrap"><h2>Executive brief</h2><p>What the evidence says, what it changes, and the shape of the answer.</p></div></div>
+
+  <p class="lead">The research folder contains four different things: an aspirational engineering specification (<code>README.md</code>), a commercial reality check (<code>Lunja Village Final Report.html</code>), a team-facing operating proposal (<code>Lunja_Booking_System_Team_Guide.html</code>) and five evidence notebooks under <code>research_notes/</code>. Read together and checked against the live site, they agree on the essentials and disagree on the numbers that matter for inventory, cost and who controls distribution.</p>
+
+  <div class="grid g3" style="margin:22px 0">
+    <div class="card">
+      <h4>What is true</h4>
+      <ul class="checks">
+        <li>The resort sells <strong>284 units</strong> (104 chalets + 180 apartments) across five room types on Accor and Booking.com.</li>
+        <li>The "210 suites" are extra, unverified stock — never load them as sellable.</li>
+        <li>The official "Réservez maintenant" button points to a <strong>Yanolja/IPMS247 engine that returns no rooms</strong>.</li>
+        <li>Booking.com has paused new connectivity providers; single hotels cannot connect directly.</li>
+        <li>Morocco: 10% VAT on accommodation, daily electronic guest declaration, CNDP formalities.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>What it changes</h4>
+      <ul class="checks cross">
+        <li>A strict zero-fee rule means <strong>no live OTA write API today</strong>. Channel connectors stay as adapters behind a mock/disabled boundary.</li>
+        <li>Building a full PMS + direct engine is still the right move: it removes the dead booking button and gives staff one authoritative database.</li>
+        <li>Accor's 2026 management role is reported by one press source and <strong>unconfirmed by any official announcement</strong> — logo, prices, inventory and distribution stay configurable and policy-driven.</li>
+        <li>MinIO is archived, self-hosted Sentry is source-available, Redis 8 is tri-licensed — the smallest defensible stack wins.</li>
+      </ul>
+    </div>
+    <div class="card dark">
+      <h4>What we deliver</h4>
+      <p>A running, local, production-grade platform with <strong>three separate deployables</strong> behind one API:</p>
+      <ul style="margin-bottom:0">
+        <li><strong>Website</strong> — <code>:5173</code>, trilingual marketing + booking engine</li>
+        <li><strong>Dashboard</strong> — <code>:5174</code>, 10 staff roles, full operations</li>
+        <li><strong>API + worker</strong> — <code>:4000</code>, Fastify, PostgreSQL 16, transactional inventory</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="callout">
+    <span class="ico" aria-hidden="true">!</span>
+    <div><strong>The one-sentence architecture.</strong> A modular monolith owns one PostgreSQL database; a background worker shares its codebase; two independent single-page apps — the public website and the staff dashboard — talk only to a versioned, permission-checked JSON API; every OTA, iCal feed, payment method or messaging channel is an isolated adapter that can be switched off without touching the booking core.</div>
+  </div>
+
+  <h3>How to read this blueprint</h3>
+  <div class="tbl">
+  <table>
+    <thead><tr><th>Chapter</th><th>Answers</th><th>Grounding</th></tr></thead>
+    <tbody>
+      <tr><td><b>01 Research deep-dive</b></td><td>What do the files actually say, where do they conflict, what is decided vs open?</td><td>README, Final Report, Team Guide, 5 evidence notes, PDF report</td></tr>
+      <tr><td><b>02 Site audit</b></td><td>What is lunjavillage.com today — stack, pages, brand, booking path, gaps?</td><td>Live fetch of home, /stay, /stay/bungalow, /experience, /activites, theme CSS, response headers</td></tr>
+      <tr><td><b>03–07 Architecture</b></td><td>What exactly gets built: topology, data model, invariants, flows, endpoints</td><td>This blueprint is the contract the code implements</td></tr>
+      <tr><td><b>08 Frontends</b></td><td>Information architecture, design language and tokens for both apps</td><td>Brand tokens extracted from the live theme CSS</td></tr>
+      <tr><td><b>09–12 Delivery</b></td><td>Security, Moroccan duties, local runtime, swarm plan, decisions, sources</td><td>OWASP ASVS 5.0 L2, Law 80-14, Law 09-08, provider terms</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<!-- ============ 01 RESEARCH ============ -->
+<section class="ch" id="research">
+  <div class="ch-head"><span class="ch-num">01</span><div class="wrap"><h2>Research deep-dive</h2><p>Every load-bearing claim in the folder, reconciled into one picture.</p></div></div>
+
+  <h3>1.1 The property, reconciled</h3>
+  <div class="tbl">
+  <table>
+    <thead><tr><th>Fact</th><th>Value we build on</th><th>Evidence &amp; caveat</th></tr></thead>
+    <tbody>
+      <tr><td>Owner</td><td><b>Madaëf</b> (CDG Group tourism arm)</td><td>Owner asset page [LIVE]; LesEco 12 Oct 2026</td></tr>
+      <tr><td>Operator</td><td>Reported <b>Accor</b> since summer 2026; previously Continental Bay (2014)</td><td>One press source (LesEco). Accor distributes as C477; contract type unconfirmed. <span class="tag mid">Open D-01</span></td></tr>
+      <tr><td>Location</td><td>Km 30, Route d'Essaouira, Imi Ouaddar 80750, Taghazout · 38.5 ha · ~30 km from Agadir</td><td>Official site, Accor, Madaëf. GPS 30.59006, −9.75344</td></tr>
+      <tr><td>Inventory</td><td><b>284 units</b>: 104 bungalows/chalets + 180 apartments, in <b>5 view/type categories</b></td><td>Accor C477 and Booking.com agree. The "210 hotel suites" (→ 494 on Expedia) are unverified; <b>excluded</b> from sellable stock.</td></tr>
+      <tr><td>Unit types</td><td>Bungalow: Garden / Pool / Sea view · Apartment: Garden / Sea view — 75 m², sleeps 4, 2 bedrooms</td><td>Accor (5 types) vs Booking.com (5 types) vs eZee engine (3 types, sea-view apartment "6" persons) → needs an explicit mapping table</td></tr>
+      <tr><td>Direct booking today</td><td>eZee / Yanolja Cloud Solution at <code>live.ipms247.com/booking/book-rooms-lunjavillagemadaef</code></td><td>[LIVE] "No rooms available" on 3 tested dates while Booking.com &amp; Accor sold the same nights. Under contract? Unknown.</td></tr>
+      <tr><td>Rates (sampled)</td><td>Own site "from MAD 1,380/night" bungalow · Booking.com garden bungalow MAD 729–1,250 (Feb 2027 sample)</td><td>eZee's MAD 2,000–5,555 values are rack placeholders — never quote them</td></tr>
+      <tr><td>Times</td><td>Check-in 15:00 · check-out <b>11:00</b> (Accor/Expedia) vs 12:00 (Booking/Trip.com)</td><td>We make check-out a property setting (default 11:00) — resolve with operator</td></tr>
+      <tr><td>Policies</td><td>Cash deposit, families, pets &lt;5 kg on request (Booking.com); pets conflict on Trip.com; early check-in MAD 200 / late check-out MAD 300 (Expedia)</td><td>All configurable in <code>property_settings</code>; never hard-coded</td></tr>
+      <tr><td>Facilities</td><td>3 pools, aquapark (2 slides), 1 restaurant, 2 snack bars, 2 lounge bars, sports ground, meeting rooms</td><td>Accor + Madaëf; conference capacity conflicts (700 vs 2 rooms / 400 seats) → not load-bearing for v1</td></tr>
+      <tr><td>Contacts</td><td>reservations@lunjavillage.com · 05 28 29 67 67 / 05 28 200 220</td><td>Site footer; Accor lists HC477@accor.com (operator channel)</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>1.2 Contradictions matrix — how each is resolved</h3>
+  <div class="tbl">
+  <table>
+    <thead><tr><th>Conflict</th><th>Sources</th><th>Resolution in this platform</th></tr></thead>
+    <tbody>
+      <tr><td>284 vs 494 rooms</td><td>Accor/Booking 284 · own site/Madaëf 104+180+210 · Expedia 494 · Trip.com 426</td><td>Seed <b>only 284</b> as physical units. Suites exist as an unmodelled pool to add after a physical audit; counts live in data, not code.</td></tr>
+      <tr><td>5 vs 3 room types</td><td>Accor/Booking 5 · eZee 3</td><td>5 canonical unit types; <code>channel_listings</code> maps any external naming (incl. the 3 eZee names) onto them.</td></tr>
+      <tr><td>Check-out 11:00 vs 12:00</td><td>Accor/Expedia vs Booking/Trip</td><td>Property setting <code>check_out_time = 11:00</code>, editable by management with audit log.</td></tr>
+      <tr><td>Pets allowed vs not</td><td>Accor/Booking/Expedia vs Trip.com</td><td>Policy text per locale in settings; channel copy is outside the platform's control.</td></tr>
+      <tr><td>"Whole stack is free &amp; open source"</td><td>README vs Final Report</td><td>Stack chosen avoids MinIO (archived), Sentry (FSL), Redis 8 (tri-licence), Grafana (AGPL). Queue lives in PostgreSQL. See §4.2.</td></tr>
+      <tr><td>"Build a channel manager" vs "OTA access is paused"</td><td>README vs Booking.com portal / Final Report</td><td>Connector framework + mock adapter + iCal export only. Nothing claims live OTA connectivity until written zero-fee approval exists. <span class="tag adapter">Adapter only</span></td></tr>
+      <tr><td>Accor as manager?</td><td>LesEco only</td><td>Platform is operator-agnostic and single-property configurable; no Accor branding or Accor write calls.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>1.3 What the three main documents contribute</h3>
+  <div class="grid g3">
+    <div class="card">
+      <h4>README.md — the specification</h4>
+      <p class="small">Product modules, entity list, reservation lifecycle, availability invariants, RBAC templates, security controls, Morocco legal notes, phases, acceptance tests. <strong>Adopted:</strong> almost all domain and security requirements.</p>
+      <p class="small"><strong>Corrected:</strong> MinIO/Sentry/Redis/Grafana stack; "channel manager" framing; assumed inventory counts.</p>
+    </div>
+    <div class="card">
+      <h4>Final Report — the reality check</h4>
+      <p class="small">Facts checked live: 284 units, closed direct engine, OTA provider rules, vendor pricing (Yanolja $678/mo at 284, Beds24 €873.40/mo, Channex $144/mo), security incidents, Moroccan duties, and the read-only-first roadmap.</p>
+      <p class="small"><strong>Adopted:</strong> "smallest sensible stack", read-first/write-later, no-bots rule, incident-driven security posture.</p>
+    </div>
+    <div class="card">
+      <h4>Team Guide — the operating model</h4>
+      <p class="small">Channel allocation pools, 70/85/95% alerts, transfer approval workflow, failure table, role-to-screen matrix, roadmap gates, 13 open decisions.</p>
+      <p class="small"><strong>Adopted:</strong> role/screen mapping, "show the problem, never hide it" failure rules, manual-mode SOP. Channel pools were first <em>modelled in data</em> (channels + listing mappings + mock sync); <strong>Operating Model B is now implemented (added 23 Dec 2026)</strong>: per-category/date <code>allocation_days</code> + <code>channel_allocations</code> pools (direct family pool + one per OTA/connector), 70/85/95% pace alerts, transfer proposals with staff approval (free units only, direct safety stock, stale re-check, kill switch, disconnected-channel stop), atomic both-pool updates, verification log/audit, hourly pace monitor and the dashboard <em>Allocation</em> board. Category-dates without a plan stay in shared inventory — the two methods are never mixed on the same category-date.</p>
+    </div>
+  </div>
+
+  <h3>1.4 Non-negotiables inherited from the research</h3>
+  <div class="grid g2">
+    <ul class="checks">
+      <li><strong>Free / open-source only.</strong> No paid PMS, channel manager, database, auth, queue or analytics SaaS.</li>
+      <li><strong>Self-hosted by default.</strong> App, DB, worker, storage and backups on owner-controlled infrastructure.</li>
+      <li><strong>No fake connectivity.</strong> A connector is "integrated" only after written provider approval and passed tests.</li>
+      <li><strong>No scraping or extranet automation.</strong> No bots, no reused staff cookies, no private endpoints.</li>
+      <li><strong>No real guest data in development.</strong> The entire seed is synthetic.</li>
+    </ul>
+    <ul class="checks">
+      <li><strong>No card numbers, no CVV.</strong> Cash, bank transfer, pay-at-property, or a hosted PSP redirect — never card data in our database.</li>
+      <li><strong>Protect current operations.</strong> Existing CTA is not touched; cutover only after UAT.</li>
+      <li><strong>Authorization first.</strong> Who owns, who operates, who is data controller — open items D-01 → D-16.</li>
+      <li><strong>No double sale.</strong> Inventory consumption happens in a single DB transaction under lock.</li>
+      <li><strong>Everything auditable.</strong> State changes carry actor, time, reason and diff.</li>
+    </ul>
+  </div>
+
+  <h3>1.5 Open decisions the platform does not pretend to answer</h3>
+  <p class="small">Carried forward from the README (§20) and Team Guide; each is a configuration or policy value, never a code assumption. Owners stay as named in the research.</p>
+  <div class="tbl">
+  <table>
+    <thead><tr><th>ID</th><th>Question</th><th>How the build absorbs the uncertainty</th></tr></thead>
+    <tbody>
+      <tr><td><b>D-01/02</b></td><td>Legal owner/operator today; EIDEN's role (vendor, contractor, product owner)</td><td>Single seeded organization "EIDEN Group (demo)" + property "Lunja Village"; tenancy columns ready for multi-property</td></tr>
+      <tr><td><b>D-03/04</b></td><td>Authoritative PMS/CRS; status of IPMS247 contract</td><td>This platform is standalone; imports can be added as adapters</td></tr>
+      <tr><td><b>D-05/06</b></td><td>What are the 210 suites? How many units are active &amp; sellable?</td><td>Units are rows with status; seeded 284 from the reconciled register; flags configurable</td></tr>
+      <tr><td><b>D-07/08/09/10</b></td><td>Which OTA listings belong to the hotel? Who applies? Zero-fee approval?</td><td>Channel accounts seeded as <code>mock</code>/<code>not_connected</code>; listing mapping table ready</td></tr>
+      <tr><td><b>D-11</b></td><td>Which online payment methods are allowed?</td><td>Pay-at-property and bank transfer enabled; card gateway disabled by feature flag</td></tr>
+      <tr><td><b>D-12/13/14</b></td><td>Data controller &amp; hosting; tele-declaration procedure; invoice/tax rules</td><td>VAT 10%, tourist tax and invoice series are settings; declaration export is a CSV/report workflow</td></tr>
+      <tr><td><b>D-15/16</b></td><td>Conference/F&amp;B facilities; approved hosting</td><td>Not in v1 scope; local compose runbook + deploy notes</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<!-- ============ 02 SITE ============ -->
+<section class="ch" id="site">
+  <div class="ch-head"><span class="ch-num">02</span><div class="wrap"><h2>lunjavillage.com — live deep-dive</h2><p>What the official website is today, what it says, and what our rebuild must preserve or repair.</p></div></div>
+
+  <div class="two-col">
+    <div>
+      <h3>2.1 Stack &amp; technical fingerprints</h3>
+      <div class="tbl" style="margin-top:8px">
+      <table>
+        <thead><tr><th>Layer</th><th>Observed (22 Dec 2026)</th></tr></thead>
+        <tbody>
+          <tr><td>Server</td><td>LiteSpeed on Hostinger (<code>platform: hostinger</code>, PHP 8.3.38, HTTP/2, HSTS-ready alt-svc h3)</td></tr>
+          <tr><td>CMS</td><td>WordPress 7.1.5 (REST API link header exposed, wp-emoji, jQuery 3.7.1)</td></tr>
+          <tr><td>Theme</td><td>Custom <code>lunjavillage</code> theme v1.8.1 — Bootstrap 5.3.3, Slick 1.8.1 slider, Remixicon 4.2, Lineicons 3.0, Font Awesome 6.5.1</td></tr>
+          <tr><td>Plugins seen</td><td>Contact Form 7 5.9.3, Google Site Kit (GA4 / Search Console / Ads snippets)</td></tr>
+          <tr><td>Typography</td><td>Poppins (headings) + Montserrat (body) — <code>60px</code> desktop H1, <code>30px</code> H2, <code>16px</code> body</td></tr>
+          <tr><td>Booking CTA</td><td>"Réservez maintenant" → <code>live.ipms247.com/booking/book-rooms-lunjavillagemadaef</code> (Yanolja Cloud Solution / eZee)</td></tr>
+          <tr><td>Content pages</td><td>Home, <code>/stay/</code>, <code>/stay/bungalow/</code>, <code>/experience/</code>, <code>/activites/</code> — no legal, privacy, terms, contact or sitemap pages found in navigation</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+    <div>
+      <h3>2.2 Brand system extracted from the theme</h3>
+      <div class="swatches" style="margin:12px 0 14px">
+        <div class="sw"><i style="background:#0f1b37"></i><div><b>#0F1B37</b>Deep navy · primary</div></div>
+        <div class="sw"><i style="background:#c2deef"></i><div><b>#C2DEEF</b>Atlantic sky · tint</div></div>
+        <div class="sw"><i style="background:#f5fafe"></i><div><b>#F5FAFE</b>Foam · surface</div></div>
+        <div class="sw"><i style="background:#b45a46"></i><div><b>#B45A46</b>Terracotta · accent</div></div>
+        <div class="sw"><i style="background:#566fa9"></i><div><b>#566FA9</b>Horizon blue</div></div>
+        <div class="sw"><i style="background:#2bace2"></i><div><b>#2BACE2</b>Pool blue</div></div>
+        <div class="sw"><i style="background:#decfca"></i><div><b>#DECFCA</b>Sand · neutral</div></div>
+        <div class="sw"><i style="background:#333e57"></i><div><b>#333E57</b>Slate · body</div></div>
+      </div>
+      <p class="small">Logo: <code>vectoriel.png</code> (stacked wordmark), favicon mark, hero photography <code>DSCF00632.jpg</code>. The brand voice is bilingual FR/EN, warm and experiential: <em>"Écoute ton cœur, écoute l'océan"</em>; <em>"Vos vacances les plus mémorables commencent à Lunja"</em>.</p>
+    </div>
+  </div>
+
+  <h3>2.3 Content inventory — what the site says</h3>
+  <div class="tbl">
+  <table>
+    <thead><tr><th>Page</th><th>What it contains</th><th>Reuse in our build</th></tr></thead>
+    <tbody>
+      <tr><td><b>Home</b></td><td>Hero ("Expérience magique — entre mer et montagne"), 38.5 ha intro, 104 chalets / 180 appart-hôtels / 210 suites-hôtels, "à partir de 1380 MAD" bungalow card ×4, photo gallery, 3 testimonials, footer contacts</td><td>Positioning, key copy themes, "from MAD 1,380" anchor, testimonial structure, footer contact block</td></tr>
+      <tr><td><b>/stay/</b></td><td>"Find your place in the sun" — Bungalow card (max 4, ground floor, 2 bedrooms, living room, bathtub, kitchen, terrace)</td><td>Five bookable unit types are exposed in our site (3 bungalows + 2 apartments) sourced live from the API</td></tr>
+      <tr><td><b>/stay/bungalow/</b></td><td>Gallery, "Pool view", from 1380 MAD/night, full bungalow description, services (safe, phone, Wi-Fi in public areas, housekeeping 3×/week, reception, free parking, security), paid breakfast/half/full board, amenities (AC, bathtub, coffee machine, pool)</td><td>Descriptions, amenities chips, gallery layout, booking CTA pattern</td></tr>
+      <tr><td><b>/experience/</b></td><td>Weddings, yoga retreats, meetings &amp; events, digital nomads — all "Contactez-nous" with dead <code>#</code> links</td><td>Four experience pillars with working enquiry form</td></tr>
+      <tr><td><b>/activites/</b></td><td>Surf at Taghazout (detailed wave description), rest of activities empty; placeholder "Link Text"</td><td>Surf, aquapark, pools, sports, dining content — clearly marked as indicative, confirmable by operator</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>2.4 Audit findings &amp; what the rebuild fixes</h3>
+  <div class="grid g2">
+    <div class="card">
+      <h4>Problems observed</h4>
+      <ul class="checks cross">
+        <li><b>Dead conversion path.</b> Every "Réservez maintenant" leads to an engine returning "no rooms" while OTAs sell the same nights.</li>
+        <li><b>Language mixing.</b> French and English on the same page; no visible language switcher; no Arabic at all on the site.</li>
+        <li><b>Unverified inventory claim.</b> 210 suites are advertised on the homepage while no channel sells them.</li>
+        <li><b>No legal layer.</b> No terms, privacy notice, cookie consent or cancellation policy found.</li>
+        <li><b>Dead links &amp; placeholders.</b> "Contactez-nous" → <code>#</code>, "Link Text", empty activity cards, duplicated slider slides.</li>
+        <li><b>Heavy legacy front end.</b> 4 icon fonts, jQuery, Slick, Bootstrap, multiple third-party scripts; weak Core Web Vitals posture.</li>
+        <li><b>SEO gaps.</b> No structured data for hotel/rooms/offers observed; thin accommodation coverage (only one bungalow detail page for 5 rate-relevant types).</li>
+      </ul>
+    </div>
+    <div class="card tint">
+      <h4>What the new website does</h4>
+      <ul class="checks">
+        <li><b>Working booking engine</b> wired to the same inventory as the dashboard — search, live quote, hold, confirm, manage, cancel.</li>
+        <li><b>FR · EN · AR</b> with full RTL, persisted per visitor, per-locale URLs.</li>
+        <li><b>Five unit types</b> with photos, amenities, occupancy, policies and live pricing; no invented "suites".</li>
+        <li><b>Legal set</b>: booking terms, privacy notice, cancellation policy, contact.</li>
+        <li><b>Working enquiry forms</b> for weddings, retreats, events, groups, digital nomads.</li>
+        <li><b>Performance &amp; a11y</b>: static SPA, system-hosted fonts, WCAG AA contrast, keyboard nav, skip links, reduced-motion support.</li>
+        <li><b>Truthful structured data</b> (Hotel + Accommodation JSON-LD generated from the same property settings).</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="fig">
+    <svg viewBox="0 0 980 300" role="img" aria-label="Current versus proposed booking path">
+      <defs>
+        <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#5b6780"/></marker>
+        <marker id="arT" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#b45a46"/></marker>
+      </defs>
+      <text x="20" y="28" font-family="Manrope,sans-serif" font-size="11" font-weight="800" letter-spacing="1.6" fill="#b45a46">TODAY · lunjavillage.com</text>
+      <g font-family="Manrope,sans-serif" font-size="12.5" font-weight="600" fill="#16213c">
+        <rect x="20" y="44" width="170" height="48" rx="10" fill="#fff" stroke="#dfe6ef"/><text x="105" y="66" text-anchor="middle">Official website</text><text x="105" y="82" text-anchor="middle" font-weight="400" font-size="11" fill="#5b6780">WordPress · FR/EN mixed</text>
+        <rect x="240" y="44" width="190" height="48" rx="10" fill="#fff" stroke="#dfe6ef"/><text x="335" y="66" text-anchor="middle">"Réservez maintenant"</text><text x="335" y="82" text-anchor="middle" font-weight="400" font-size="11" fill="#5b6780">live.ipms247.com/…</text>
+        <rect x="480" y="44" width="200" height="48" rx="10" fill="#fbe4e0" stroke="#f0c4bd"/><text x="580" y="66" text-anchor="middle" fill="#9a2a1f">Yanolja / eZee engine</text><text x="580" y="82" text-anchor="middle" font-weight="400" font-size="11" fill="#9a2a1f">"No rooms available" × 3 dates</text>
+        <rect x="730" y="44" width="230" height="48" rx="10" fill="#fdf0d5" stroke="#efd9a7"/><text x="845" y="66" text-anchor="middle" fill="#845a0f">Guest leaves → books on OTA</text><text x="845" y="82" text-anchor="middle" font-weight="400" font-size="11" fill="#845a0f">10–25% commission lost</text>
+      </g>
+      <g stroke="#5b6780" stroke-width="1.6" fill="none" marker-end="url(#ar)">
+        <path d="M190 68H236"/><path d="M430 68H476"/><path d="M680 68H726"/>
+      </g>
+      <line x1="20" y1="126" x2="960" y2="126" stroke="#dfe6ef" stroke-dasharray="3 5"/>
+      <text x="20" y="160" font-family="Manrope,sans-serif" font-size="11" font-weight="800" letter-spacing="1.6" fill="#0f6b78">WITH THIS PLATFORM · same domain, new path</text>
+      <g font-family="Manrope,sans-serif" font-size="12.5" font-weight="600" fill="#16213c">
+        <rect x="20" y="176" width="170" height="48" rx="10" fill="#e8f3fa" stroke="#c9dfee"/><text x="105" y="198" text-anchor="middle">New website</text><text x="105" y="214" text-anchor="middle" font-weight="400" font-size="11" fill="#5b6780">FR · EN · AR · RTL</text>
+        <rect x="230" y="176" width="190" height="48" rx="10" fill="#e2f2f3" stroke="#bfe0e3"/><text x="325" y="198" text-anchor="middle">Booking engine</text><text x="325" y="214" text-anchor="middle" font-weight="400" font-size="11" fill="#5b6780">search → quote → hold</text>
+        <rect x="460" y="176" width="200" height="48" rx="10" fill="#0f1b37"/><text x="560" y="198" text-anchor="middle" fill="#fff">Lunja API · one inventory</text><text x="560" y="214" text-anchor="middle" font-weight="400" font-size="11" fill="#c2deef">transactional · audited</text>
+        <rect x="700" y="176" width="260" height="48" rx="10" fill="#eef8f2" stroke="#c6e3d3"/><text x="830" y="198" text-anchor="middle" fill="#17603f">Confirmed direct booking</text><text x="830" y="214" text-anchor="middle" font-weight="400" font-size="11" fill="#17603f">0% commission · staff see it instantly</text>
+      </g>
+      <g stroke="#b45a46" stroke-width="1.8" fill="none" marker-end="url(#arT)">
+        <path d="M190 200H226"/><path d="M420 200H456"/><path d="M660 200H696"/>
+      </g>
+      <text x="560" y="262" text-anchor="middle" font-family="Manrope,sans-serif" font-size="11.5" fill="#5b6780">Dashboard reads and writes the same tables — no second source of truth, no nightly spreadsheet reconciliation.</text>
+    </svg>
+    <figcaption><b>Figure 1.</b> The site's only conversion path is currently a dead end. The platform replaces it with a deterministic, server-priced booking flow that staff see in real time.</figcaption>
+  </div>
+</section>
+
+<!-- ============ 03 SCOPE ============ -->
+<section class="ch" id="scope">
+  <div class="ch-head"><span class="ch-num">03</span><div class="wrap"><h2>What we build &amp; why</h2><p>Scope of the local production-grade release, mapped to the research and clearly bounded.</p></div></div>
+
+  <div class="tbl">
+  <table>
+    <thead><tr><th>Module</th><th>Capabilities in this release</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td><b>Property &amp; inventory</b></td><td>Organization → property → zones → buildings → unit types → physical units; 284 seeded units in 5 types; operational statuses (active, out of order, maintenance, owner use, inactive); availability blocks; pooled inventory allocation with physical assignment.</td><td><span class="tag build">Built</span></td></tr>
+      <tr><td><b>Rates &amp; restrictions</b></td><td>Rate plans (flexible, non-refundable, breakfast, half-board …); date-level rate calendar with overrides; min/max stay; closed-to-arrival/departure; bulk range editing with audit trail; promo codes.</td><td><span class="tag build">Built</span></td></tr>
+      <tr><td><b>Booking engine (API)</b></td><td>Availability search, server-side itemised quote, time-limited inventory hold, idempotent confirmation, public manage token, policy-driven cancellation, iCal export.</td><td><span class="tag build">Built</span></td></tr>
+      <tr><td><b>Reservations</b></td><td>Unified inbox across sources, filters, lifecycle (<code>pending → confirmed → checked_in → checked_out</code>, plus cancelled / no-show), amendments, room move/assignment, status history, audit.</td><td><span class="tag build">Built</span></td></tr>
+      <tr><td><b>Guests</b></td><td>Profiles with dedupe by normalised email, stay history, consent flags, role-based PII masking, data-minimised identity metadata.</td><td><span class="tag build">Built</span></td></tr>
+      <tr><td><b>Front desk</b></td><td>Arrivals / in-house / departures, assign unit, check-in, check-out, no-show, guest declaration queue (Law 80-14 CSV export).</td><td><span class="tag build">Built</span></td></tr>
+      <tr><td><b>Housekeeping</b></td><td>Unit cleanliness states, task generation for departures, assignment, priority, inspection sign-off, mobile-friendly board.</td><td><span class="tag build">Built</span></td></tr>
+      <tr><td><b>Maintenance</b></td><td>Tickets on units, priority/status/assignee/cost, resolution with optional out-of-order block that immediately removes the unit from sale.</td><td><span class="tag build">Built</span></td></tr>
+      <tr><td><b>Folios, payments, invoices</b></td><td>Per-reservation folio auto-posted (room nightly, VAT, tourist tax); payments &amp; refunds (cash, transfer, card terminal, OTA collect) with references; invoice series &amp; numbering; cashier shifts and cash close.</td><td><span class="tag build">Built</span></td></tr>
+      <tr><td><b>Reporting</b></td><td>Overview KPIs (occupancy, ADR, RevPAR, arrivals, channel mix, unpaid balances), reports with period filters, CSV export; definitions printed on each report.</td><td><span class="tag build">Built</span></td></tr>
+      <tr><td><b>Distribution foundation</b></td><td>Channel registry (direct, front desk, phone, Booking.com, Expedia, Airbnb, Agoda, Accor, Mock OTA); channel accounts with health; listing mapping table; sync job log; webhook inbox; iCal export feed; mock inbound reservation for testing. No outbound OTA writes.</td><td><span class="tag adapter">Adapter / mock</span></td></tr>
+      <tr><td><b>Users, roles, audit</b></td><td>10 seeded roles with server-side permission matrix, session auth, optional TOTP MFA, append-only audit log, in-app notifications, global search.</td><td><span class="tag build">Built</span></td></tr>
+      <tr><td><b>Background worker</b></td><td>PostgreSQL-backed job queue (<code>FOR UPDATE SKIP LOCKED</code>): hold expiry, pending-booking expiry, email outbox, mock channel sync heartbeat, automatic departure cleaning tasks.</td><td><span class="tag build">Built</span></td></tr>
+      <tr><td><b>Website</b></td><td>Separate SPA: home, stay, 5 unit pages, experiences, activities, gallery, contact, legal, booking flow, manage booking; FR/EN/AR + RTL.</td><td><span class="tag build">Built</span></td></tr>
+      <tr><td><b>Dashboard</b></td><td>Separate SPA: 13 operational screens on one design system, role-aware navigation and actions.</td><td><span class="tag build">Built</span></td></tr>
+      <tr><td><b>Live OTA APIs, POS, events, dynamic pricing, card gateway, tele-declaration API</b></td><td>Deliberately out of scope for v1: require provider approval, contracts or authority credentials. Documented with integration points.</td><td><span class="tag mid">Documented</span></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="grid g3">
+    <div class="card sand"><h4>Design principle 1</h4><p><strong>One authoritative inventory.</strong> Website, dashboard and (future) channels all consume the same availability function — a booking made anywhere is visible everywhere in the same transaction.</p></div>
+    <div class="card sand"><h4>Design principle 2</h4><p><strong>Honest boundaries.</strong> Mock adapters are labelled as mock in the UI and in data; nothing pretends to be an approved OTA connection.</p></div>
+    <div class="card sand"><h4>Design principle 3</h4><p><strong>Fail visibly.</strong> Sold-out, expired hold, stale sync, unpaid balance — the system states the problem and offers the next action instead of hiding it.</p></div>
+  </div>
+</section>
+
+<!-- ============ 04 ARCHITECTURE ============ -->
+<section class="ch" id="architecture">
+  <div class="ch-head"><span class="ch-num">04</span><div class="wrap"><h2>System architecture</h2><p>Topology, separation of concerns, stack choices and repository structure.</p></div></div>
+
+  <h3>4.1 Architectural style</h3>
+  <p class="lead">A <strong>modular monolith</strong> with one PostgreSQL database and one API process, plus a worker process sharing the same code and three independent front-end deliverables. This is the smallest architecture that still gives clean domain boundaries, a single transaction for every inventory decision, and a deployment that can run on one modest server (or one laptop).</p>
+
+  <div class="fig">
+    <svg viewBox="0 0 1000 560" role="img" aria-label="System architecture diagram">
+      <defs>
+        <marker id="a2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#64748b"/></marker>
+        <linearGradient id="gNavy" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#13244a"/><stop offset="1" stop-color="#0b1730"/></linearGradient>
+        <pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1.1" fill="#dbe4ee"/></pattern>
+      </defs>
+      <rect x="0" y="0" width="1000" height="560" fill="url(#dots)" opacity=".55"/>
+      <!-- guests -->
+      <g font-family="Manrope,sans-serif">
+        <rect x="28" y="26" width="286" height="182" rx="16" fill="#fff" stroke="#dfe6ef"/>
+        <text x="48" y="54" font-size="11" font-weight="800" letter-spacing="1.5" fill="#0f6b78">PUBLIC GUESTS</text>
+        <rect x="48" y="70" width="246" height="56" rx="11" fill="#e8f3fa" stroke="#c9dfee"/>
+        <text x="171" y="94" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0f1b37">Website · apps/website</text>
+        <text x="171" y="112" text-anchor="middle" font-size="11" fill="#5b6780">React 19 · Vite 8 · Tailwind 4 · :5173</text>
+        <text x="48" y="152" font-size="11.5" fill="#44526b">Marketing · stay · experiences · booking</text>
+        <text x="48" y="170" font-size="11.5" fill="#44526b">Trilingual FR / EN / AR (RTL)</text>
+        <text x="48" y="188" font-size="11.5" fill="#44526b">No cookie auth · talks only to /public/*</text>
+
+        <rect x="28" y="232" width="286" height="208" rx="16" fill="#fff" stroke="#dfe6ef"/>
+        <text x="48" y="260" font-size="11" font-weight="800" letter-spacing="1.5" fill="#b45a46">HOTEL STAFF</text>
+        <rect x="48" y="276" width="246" height="56" rx="11" fill="#f7f3ec" stroke="#e7dfd0"/>
+        <text x="171" y="300" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0f1b37">Dashboard · apps/dashboard</text>
+        <text x="171" y="318" text-anchor="middle" font-size="11" fill="#5b6780">React 19 · Vite 8 · Tailwind 4 · :5174</text>
+        <text x="48" y="358" font-size="11.5" fill="#44526b">Overview · reservations · calendar · rates</text>
+        <text x="48" y="376" font-size="11.5" fill="#44526b">Front desk · housekeeping · maintenance</text>
+        <text x="48" y="394" font-size="11.5" fill="#44526b">Finance · distribution · reports · settings</text>
+        <text x="48" y="412" font-size="11.5" fill="#44526b">Session cookie + optional TOTP MFA</text>
+
+        <rect x="28" y="462" width="286" height="70" rx="16" fill="#fff" stroke="#dfe6ef" stroke-dasharray="5 4"/>
+        <text x="48" y="488" font-size="11" font-weight="800" letter-spacing="1.5" fill="#845a0f">EXTERNAL (ADAPTER ONLY)</text>
+        <text x="48" y="508" font-size="11.5" fill="#44526b">Booking.com · Expedia · Airbnb · Agoda · Accor</text>
+        <text x="48" y="524" font-size="11.5" fill="#44526b">Mock OTA · iCal feeds · email (dev outbox)</text>
+
+        <!-- API box -->
+        <rect x="368" y="26" width="360" height="506" rx="20" fill="url(#gNavy)"/>
+        <text x="390" y="58" font-size="11" font-weight="800" letter-spacing="1.5" fill="#c2deef">APPLICATION · apps/api (:4000)</text>
+        <text x="390" y="82" font-size="17" font-weight="800" fill="#fff" font-family="Fraunces,Georgia,serif">Fastify 5 modular monolith</text>
+        <!-- layers -->
+        <g font-family="Manrope,sans-serif">
+          <rect x="388" y="98" width="150" height="50" rx="9" fill="#1d3566" stroke="#2f4c85"/><text x="463" y="119" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">/public/*</text><text x="463" y="135" text-anchor="middle" font-size="10" fill="#a9bde0">search · quote · hold</text>
+          <rect x="548" y="98" width="160" height="50" rx="9" fill="#1d3566" stroke="#2f4c85"/><text x="628" y="119" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">/api/v1/* (session)</text><text x="628" y="135" text-anchor="middle" font-size="10" fill="#a9bde0">RBAC · CSRF · rate limit</text>
+          <rect x="388" y="158" width="320" height="88" rx="10" fill="#152a55" stroke="#2f4c85"/>
+          <text x="404" y="180" font-size="10.5" font-weight="800" letter-spacing="1.2" fill="#c2deef">DOMAIN MODULES</text>
+          <text x="404" y="199" font-size="11" fill="#dbe7f5">auth · users · audit · settings · guests · inventory · rates</text>
+          <text x="404" y="216" font-size="11" fill="#dbe7f5">booking · reservations · frontdesk · housekeeping · maintenance</text>
+          <text x="404" y="233" font-size="11" fill="#dbe7f5">finance · reports · channels · integrations · notifications</text>
+          <rect x="388" y="256" width="155" height="58" rx="9" fill="#0f6b78"/><text x="465" y="280" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">Availability engine</text><text x="465" y="297" text-anchor="middle" font-size="10" fill="#c9ecee">advisory lock · tx</text>
+          <rect x="553" y="256" width="155" height="58" rx="9" fill="#b45a46"/><text x="630" y="280" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">Pricing &amp; folio</text><text x="630" y="297" text-anchor="middle" font-size="10" fill="#fbe2da">minor units · snapshots</text>
+          <rect x="388" y="324" width="320" height="52" rx="10" fill="#152a55" stroke="#2f4c85"/>
+          <text x="404" y="345" font-size="11" font-weight="700" fill="#fff">Connector layer (interface)</text>
+          <text x="404" y="362" font-size="10.5" fill="#a9bde0">mock-ota · ical-export · email-outbox · future: booking/airbnb/agoda/expedia/accor</text>
+          <rect x="388" y="388" width="320" height="56" rx="10" fill="#0d1d3d" stroke="#2f4c85"/>
+          <text x="404" y="409" font-size="11" font-weight="700" fill="#fff">PostgreSQL 16 · same DB</text>
+          <text x="404" y="426" font-size="10.5" fill="#a9bde0">pg pool · SQL migrations · btree_gist exclusion constraint</text>
+          <rect x="388" y="456" width="320" height="58" rx="10" fill="#1a2f5b" stroke="#3a5a97"/>
+          <text x="404" y="478" font-size="11" font-weight="700" fill="#fff">Worker process · same codebase</text>
+          <text x="404" y="495" font-size="10.5" fill="#a9bde0">jobs table (SKIP LOCKED): hold expiry · outbox · sync heartbeat</text>
+        </g>
+
+        <!-- DB -->
+        <rect x="778" y="26" width="196" height="232" rx="16" fill="#fff" stroke="#dfe6ef"/>
+        <text x="798" y="54" font-size="11" font-weight="800" letter-spacing="1.5" fill="#0f6b78">POSTGRESQL 16 · :5432</text>
+        <text x="798" y="76" font-size="13" font-weight="800" fill="#0f1b37">lunja_village</text>
+        <g font-size="11" fill="#44526b" font-family="Manrope,sans-serif">
+          <text x="798" y="102">· 284 units · 5 unit types</text>
+          <text x="798" y="121">· 40+ tables · UUID keys</text>
+          <text x="798" y="140">· reservations + items</text>
+          <text x="798" y="159">· holds / blocks / calendar</text>
+          <text x="798" y="178">· folios · payments · invoices</text>
+          <text x="798" y="197">· audit_events (append-only)</text>
+          <text x="798" y="216">· jobs · email_outbox</text>
+          <text x="798" y="235">· btree_gist exclusion guard</text>
+        </g>
+
+        <!-- media -->
+        <rect x="778" y="278" width="196" height="110" rx="16" fill="#fff" stroke="#dfe6ef"/>
+        <text x="798" y="304" font-size="11" font-weight="800" letter-spacing="1.5" fill="#845a0f">LOCAL STORAGE</text>
+        <text x="798" y="324" font-size="11.5" fill="#44526b">data/uploads (private)</text>
+        <text x="798" y="341" font-size="11.5" fill="#44526b">data/outbox/*.eml (dev mail)</text>
+        <text x="798" y="358" font-size="11.5" fill="#44526b">backups/lunja-*.sql.gz</text>
+        <text x="798" y="375" font-size="11.5" fill="#44526b">website imagery (static)</text>
+
+        <rect x="778" y="408" width="196" height="124" rx="16" fill="#fff" stroke="#dfe6ef"/>
+        <text x="798" y="434" font-size="11" font-weight="800" letter-spacing="1.5" fill="#5b6780">OBSERVABILITY</text>
+        <text x="798" y="454" font-size="11.5" fill="#44526b">/healthz · /readyz</text>
+        <text x="798" y="471" font-size="11.5" fill="#44526b">structured pino logs (PII redacted)</text>
+        <text x="798" y="488" font-size="11.5" fill="#44526b">in-app notifications + alerts</text>
+        <text x="798" y="505" font-size="11.5" fill="#44526b">audit_events (who · what · when)</text>
+        <text x="798" y="522" font-size="11.5" fill="#44526b">sync_jobs health per channel</text>
+      </g>
+      <!-- arrows -->
+      <g stroke="#64748b" stroke-width="1.7" fill="none" marker-end="url(#a2)">
+        <path d="M314 98H364"/><path d="M314 304H364"/>
+        <path d="M314 497H364" stroke-dasharray="5 4"/>
+        <path d="M728 130H774"/><path d="M728 330H774"/><path d="M728 250H760V60H774" stroke-dasharray="3 4"/>
+      </g>
+      <g font-family="Manrope,sans-serif" font-size="10.5" fill="#5b6780">
+        <text x="322" y="90">HTTPS JSON</text><text x="322" y="296">HTTPS JSON + cookie</text>
+        <text x="322" y="489">webhooks (verified)</text>
+      </g>
+    </svg>
+    <figcaption><b>Figure 2.</b> Runtime topology. The website and dashboard are separate builds served from separate origins; both depend only on the API. The worker shares the API's codebase and database — no Redis, no message broker, no object-store daemon.</figcaption>
+  </div>
+
+  <h3>4.2 Stack decisions — smallest defensible set</h3>
+  <div class="tbl">
+  <table>
+    <thead><tr><th>Layer</th><th>Choice &amp; pinned version</th><th>Licence</th><th>Why this and not the alternative</th></tr></thead>
+    <tbody>
+      <tr><td>Runtime</td><td><b>Node.js 26</b> (LTS), <b>pnpm 12</b> workspaces</td><td>MIT</td><td>Matches the research snapshot; pnpm keeps a strict, hoist-free monorepo.</td></tr>
+      <tr><td>Language</td><td><b>TypeScript 5.9.3</b> (pinned), ESM everywhere</td><td>Apache-2.0</td><td>Pinned to the mature 5.9 line for ecosystem stability at build time.</td></tr>
+      <tr><td>API</td><td><b>Fastify 5.12.10</b> + <code>@fastify/cookie</code>, <code>helmet</code>, <code>rate-limit</code>, <code>cors</code>, <code>static</code></td><td>MIT</td><td>Minimum safe 5.12.2 per research; lighter than NestJS, faster to audit. No Next.js server (RCE history, no RSC attack surface).</td></tr>
+      <tr><td>Database</td><td><b>PostgreSQL 16</b> (Homebrew local), <code>pg</code> 8 + raw SQL + migration runner</td><td>PostgreSQL Licence</td><td>UUIDs, advisory locks, GiST exclusion constraints, <code>SKIP LOCKED</code>. No ORM codegen to drift; queries are reviewable SQL. <code>citext</code>, <code>btree_gist</code> extensions.</td></tr>
+      <tr><td>Validation</td><td><b>Zod 4.6.7</b> in <code>@lunja/contracts</code> shared by API and both front ends</td><td>MIT</td><td>One schema = request validation + response type + client-side form rules.</td></tr>
+      <tr><td>Auth</td><td>Purpose-built session module: scrypt (N=32768) + DB sessions + hashed tokens + TOTP RFC 6238</td><td>in-repo</td><td>Better Auth 1.7.7+ is excellent but adds a large surface we would not fully exercise; a small reviewed module is easier to test end-to-end. Sessions are server-side revocable.</td></tr>
+      <tr><td>Jobs</td><td><b>jobs table + worker loop</b> (<code>FOR UPDATE SKIP LOCKED</code>)</td><td>in-repo</td><td>Research shortlist: pg-boss or equivalent. A 150-line SQL queue gives the same transactional outbox guarantee with zero new runtime dependency.</td></tr>
+      <tr><td>Web apps</td><td><b>React 19.3.1</b> + <b>Vite 8.4</b> + <b>React Router 7.18</b> + <b>Tailwind CSS 4.3</b> + lucide-react</td><td>MIT / ISC</td><td>Static SPAs — no server-side JS runtime to patch under pressure. Each app deploys to any static host or Caddy/Nginx.</td></tr>
+      <tr><td>Fonts</td><td><code>@fontsource-variable</code>: Fraunces, Manrope, Noto Kufi Arabic / IBM Plex Sans Arabic</td><td>OFL-1.1</td><td>Self-hosted, works offline, no Google Fonts request at runtime.</td></tr>
+      <tr><td>Testing</td><td><b>Vitest 5.1</b> (API integration + unit concurrency) · <b>Playwright 1.66</b> (E2E, system Chrome)</td><td>MIT / Apache-2.0</td><td>Local-first; tests hit a real Postgres test database.</td></tr>
+      <tr><td>Rejected</td><td>MinIO (archived) · Sentry self-hosted (FSL) · Redis 8 (RSAL/SSPL/AGPL) · Grafana (AGPL, overkill) · Next.js server · ORM codegen · Docker requirement</td><td>—</td><td>Each adds a licence caveat, an operational burden or an attack surface the local release does not need. Caddy/Nginx remain the documented production reverse proxy.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>4.3 Separation of the website and the dashboard</h3>
+  <p>They are two <strong>independent applications</strong> in one repository — separate source trees, separate dependency graphs for UI concerns, separate builds, separate origins/ports, separate design languages, separate API namespaces and separate security postures.</p>
+  <div class="tbl">
+  <table>
+    <thead><tr><th>Dimension</th><th>Website · <code>apps/website</code></th><th>Dashboard · <code>apps/dashboard</code></th></tr></thead>
+    <tbody>
+      <tr><td>Audience</td><td>Prospective guests, anonymous</td><td>Authenticated staff, 10 roles</td></tr>
+      <tr><td>Origin / port</td><td><code>http://localhost:5173</code></td><td><code>http://localhost:5174</code></td></tr>
+      <tr><td>API namespace</td><td><code>/api/v1/public/*</code> (+ <code>/media/*</code>)</td><td><code>/api/v1/*</code> (session), <code>/auth/*</code></td></tr>
+      <tr><td>Authentication</td><td>None. High-entropy booking token only, scoped to one reservation</td><td>HttpOnly session cookie, SameSite=Lax, Origin check, optional TOTP MFA</td></tr>
+      <tr><td>Design language</td><td>Editorial hospitality — Fraunces serif display, Atlantic navy, foam, terracotta, large imagery, generous whitespace</td><td>Calm operational density — Manrope only, sand/ink surfaces, data-first cards, keyboard-friendly, status never by colour alone</td></tr>
+      <tr><td>Languages</td><td>FR (default) · EN · AR with RTL</td><td>EN (staff working language), FR labels for guest-facing documents</td></tr>
+      <tr><td>State</td><td>No shared cookies/storage with dashboard</td><td>Session in HttpOnly cookie; nothing sensitive in localStorage</td></tr>
+      <tr><td>Deployment</td><td>Static files behind CDN/Caddy; cacheable</td><td>Static files behind authenticated origin / VPN; <code>noindex</code></td></tr>
+      <tr><td>Failure isolation</td><td>A marketing-only outage never affects staff</td><td>A dashboard outage never stops direct bookings arriving on the API</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>4.4 Repository structure</h3>
+  <div class="tree"><b>Lunja-Village/</b>
+├── research/                        <i># untouched research + this blueprint</i>
+├── apps/
+│   ├── api/                         <i># Fastify API + worker (modular monolith)</i>
+│   │   ├── src/
+│   │   │   ├── server.ts            <i># boot, plugins, route registration</i>
+│   │   │   ├── worker.ts            <i># job loop (same DB, same code)</i>
+│   │   │   ├── app.ts               <i># buildApp() for tests</i>
+│   │   │   ├── env.ts               <i># validated configuration</i>
+│   │   │   ├── db/                  <i># pool, tx helper, migrator, migrations/*.sql, seed.ts</i>
+│   │   │   ├── lib/                 <i># errors, auth crypto, rbac, audit, availability, pricing, ical</i>
+│   │   │   └── modules/
+│   │   │       ├── public/          <i># public property, unit types, availability, quote, holds, bookings, ical, contact</i>
+│   │   │       ├── auth/            <i># login, logout, me, mfa, password change</i>
+│   │   │       ├── overview/  reservations/  inventory/  rates/  guests/
+│   │   │       ├── frontdesk/ housekeeping/ maintenance/ finance/ reports/
+│   │   │       ├── channels/ integrations/ notifications/ users/ audit/ settings/
+│   │   │       └── <i>each module: routes.ts (+ service.ts, queries.ts)</i>
+│   │   └── test/                    <i># vitest integration: concurrency, holds, auth, RBAC…</i>
+│   ├── website/                     <i># public marketing + booking SPA  (:5173)</i>
+│   │   ├── public/images/           <i># generated brand photography (webp/jpg)</i>
+│   │   └── src/{pages,components,booking,i18n,lib,styles}
+│   └── dashboard/                   <i># staff operations SPA          (:5174)</i>
+│       └── src/{pages,components,lib,styles}
+├── packages/
+│   └── contracts/                   <i># Zod schemas, DTO types, permission matrix, enums, labels</i>
+├── scripts/                         <i># db-setup.sh, dev-stop.sh, backup.sh, restore.sh, verify.sh</i>
+├── tests/e2e/                       <i># Playwright: website booking, dashboard operations</i>
+├── docs/                            <i># API reference, security, operations, compliance, ADRs</i>
+├── data/                            <i># runtime uploads &amp; dev mail outbox (git-ignored)</i>
+├── backups/                         <i># encrypted-ready pg_dump artefacts (git-ignored)</i>
+├── .env.example                     <i># names + dummy values only</i>
+├── pnpm-workspace.yaml · package.json · README.md · SECURITY.md · LICENSE</div>
+
+  <h3>4.5 Request lifecycle inside the API</h3>
+  <div class="grid g4">
+    <div class="card"><h4>1 · Edge</h4><p class="small">Helmet security headers, strict CORS allow-list per origin (website vs dashboard), JSON body limit, request-id, rate limiter (global + tighter buckets for login and public booking).</p></div>
+    <div class="card"><h4>2 · Identity</h4><p class="small">Session cookie → SHA-256 lookup in <code>sessions</code> → user + property roles loaded; or public route. Origin check on unsafe methods.</p></div>
+    <div class="card"><h4>3 · Guard</h4><p class="small"><code>requirePermission('reservations:write')</code> before any handler. Zod parse of params/query/body with typed errors (<code>VALIDATION_ERROR</code>).</p></div>
+    <div class="card"><h4>4 · Execute</h4><p class="small">Handler calls a service. Writes run in one transaction: business rules → SQL → audit event → outbox/job rows → commit → response <code>{data, meta}</code>.</p></div>
+  </div>
+  <p class="small" style="margin-top:12px">Errors share one envelope: <code>{ "error": { "code": "SOLD_OUT", "message": "…", "details": {…}, "requestId": "…" } }</code>. Codes are stable strings the front ends branch on. Pino logs redact <code>req.headers.cookie</code>, <code>authorization</code>, passwords and tokens.</p>
+</section>
+
+<!-- ============ 05 DATA ============ -->
+<section class="ch" id="data">
+  <div class="ch-head"><span class="ch-num">05</span><div class="wrap"><h2>Data model &amp; invariants</h2><p>The entities, how they relate, and the rules the database and services enforce so nothing is sold twice.</p></div></div>
+
+  <div class="fig">
+    <svg viewBox="0 0 1000 620" role="img" aria-label="Entity relationship overview">
+      <defs><marker id="er" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10z" fill="#8894a8"/></marker></defs>
+      <style>
+        .ent{fill:#fff;stroke:#cfd8e4;stroke-width:1.4}
+        .entT{font:800 10.5px Manrope,sans-serif;fill:#0f1b37;letter-spacing:.4px}
+        .entS{font:400 9.5px Manrope,sans-serif;fill:#5b6780}
+        .rel{fill:none;stroke:#8894a8;stroke-width:1.3;marker-end:url(#er)}
+        .lbl{font:600 8.8px Manrope,sans-serif;fill:#7a8699}
+        .grp{font:800 9px Manrope,sans-serif;letter-spacing:1.3px;fill:#b45a46}
+      </style>
+      <!-- inventory core -->
+      <text x="20" y="22" class="grp">INVENTORY &amp; RATES</text>
+      <g>
+        <rect x="20" y="32" width="150" height="58" rx="9" class="ent"/><text x="32" y="52" class="entT">unit_types</text><text x="32" y="67" class="entS">5 rows · 284 units total</text><text x="32" y="80" class="entS">capacity · allocation_mode</text>
+        <rect x="196" y="32" width="150" height="58" rx="9" class="ent"/><text x="208" y="52" class="entT">units</text><text x="208" y="67" class="entS">284 rows · code CH-001…</text><text x="208" y="80" class="entS">status · housekeeping_status</text>
+        <rect x="372" y="32" width="164" height="58" rx="9" class="ent"/><text x="384" y="52" class="entT">rate_plans</text><text x="384" y="67" class="entS">flexible · non-refundable</text><text x="384" y="80" class="entS">breakfast · half-board…</text>
+        <rect x="20" y="114" width="150" height="58" rx="9" class="ent"/><text x="32" y="134" class="entT">rate_calendar</text><text x="32" y="149" class="entS">price_minor / night override</text><text x="32" y="162" class="entS">closed · min_stay · CTA/CTD</text>
+        <rect x="196" y="114" width="150" height="58" rx="9" class="ent"/><text x="208" y="134" class="entT">availability_blocks</text><text x="208" y="149" class="entS">unit or unit_type · [start,end)</text><text x="208" y="162" class="entS">owner_use · maintenance…</text>
+        <rect x="372" y="114" width="164" height="58" rx="9" class="ent"/><text x="384" y="134" class="entT">promotions</text><text x="384" y="149" class="entS">percent / fixed · validity</text><text x="384" y="162" class="entS">min_nights · max_uses</text>
+        <rect x="562" y="32" width="150" height="58" rx="9" class="ent"/><text x="574" y="52" class="entT">zones · buildings</text><text x="574" y="67" class="entS">physical hierarchy</text><text x="574" y="80" class="entS">Garden · Pool · Sea</text>
+      </g>
+      <!-- booking core -->
+      <text x="20" y="216" class="grp">BOOKING CORE</text>
+      <g>
+        <rect x="20" y="228" width="150" height="68" rx="9" class="ent" style="stroke:#0f6b78;stroke-width:1.8"/><text x="32" y="248" class="entT">inventory_holds</text><text x="32" y="263" class="entS">token · expires_at · qty</text><text x="32" y="276" class="entS">payload snapshot (jsonb)</text><text x="32" y="289" class="entS">active → converted | expired</text>
+        <rect x="196" y="228" width="170" height="68" rx="9" class="ent" style="stroke:#0f6b78;stroke-width:1.8"/><text x="208" y="248" class="entT">reservations</text><text x="208" y="263" class="entS">reference LJ-2026-000001</text><text x="208" y="276" class="entS">status · payment_status · source</text><text x="208" y="289" class="entS">money snapshot · public_token</text>
+        <rect x="392" y="228" width="160" height="68" rx="9" class="ent"/><text x="404" y="248" class="entT">reservation_items</text><text x="404" y="263" class="entS">unit_type · unit_id? · stay range</text><text x="404" y="276" class="entS">nightly breakdown (jsonb)</text><text x="404" y="289" class="entS">GiST exclusion (unit_id)</text>
+        <rect x="578" y="228" width="146" height="68" rx="9" class="ent"/><text x="590" y="248" class="entT">status_events</text><text x="590" y="263" class="entS">from → to · reason</text><text x="590" y="276" class="entS">actor · timestamp</text>
+        <rect x="750" y="228" width="150" height="68" rx="9" class="ent"/><text x="762" y="248" class="entT">channels</text><text x="762" y="263" class="entS">direct · front_desk · phone</text><text x="762" y="276" class="entS">booking_com · expedia · mock_ota…</text>
+        <rect x="20" y="330" width="150" height="58" rx="9" class="ent"/><text x="32" y="350" class="entT">guests</text><text x="32" y="365" class="entS">contact · language · consent</text><text x="32" y="378" class="entS">document masked · notes</text>
+        <rect x="196" y="330" width="170" height="58" rx="9" class="ent"/><text x="208" y="350" class="entT">folios · folio_lines</text><text x="208" y="365" class="entS">room night · VAT · tourist tax</text><text x="208" y="378" class="entS">extras · adjustments</text>
+        <rect x="392" y="330" width="160" height="58" rx="9" class="ent"/><text x="404" y="350" class="entT">payments · invoices</text><text x="404" y="365" class="entS">cash · transfer · terminal · OTA</text><text x="404" y="378" class="entS">FAC-2026-000001 series</text>
+        <rect x="578" y="330" width="146" height="58" rx="9" class="ent"/><text x="590" y="350" class="entT">cash_shifts</text><text x="590" y="365" class="entS">float · expected · counted</text><text x="590" y="378" class="entS">variance · closed_by</text>
+        <rect x="750" y="330" width="150" height="58" rx="9" class="ent"/><text x="762" y="350" class="entT">channel_listings</text><text x="762" y="365" class="entS">external name → unit_type</text><text x="762" y="378" class="entS">channel_accounts · health</text>
+      </g>
+      <!-- ops core -->
+      <text x="20" y="428" class="grp">OPERATIONS &amp; PLATFORM</text>
+      <g>
+        <rect x="20" y="440" width="160" height="58" rx="9" class="ent"/><text x="32" y="460" class="entT">housekeeping_tasks</text><text x="32" y="475" class="entS">departure_clean · stayover</text><text x="32" y="488" class="entS">assignee · inspection sign-off</text>
+        <rect x="198" y="440" width="160" height="58" rx="9" class="ent"/><text x="210" y="460" class="entT">maintenance_tickets</text><text x="210" y="475" class="entS">unit · priority · cost</text><text x="210" y="488" class="entS">resolve → optional block</text>
+        <rect x="376" y="440" width="160" height="58" rx="9" class="ent"/><text x="388" y="460" class="entT">users · sessions</text><text x="388" y="475" class="entS">scrypt · TOTP · roles</text><text x="388" y="488" class="entS">user_property_roles</text>
+        <rect x="554" y="440" width="160" height="58" rx="9" class="ent"/><text x="566" y="460" class="entT">audit_events</text><text x="566" y="475" class="entS">append-only · actor + diff</text><text x="566" y="488" class="entS">entity_type · entity_id</text>
+        <rect x="732" y="440" width="168" height="58" rx="9" class="ent"/><text x="744" y="460" class="entT">jobs · email_outbox</text><text x="744" y="475" class="entS">SKIP LOCKED queue</text><text x="744" y="488" class="entS">sync_jobs · webhook_inbox</text>
+        <rect x="20" y="520" width="160" height="58" rx="9" class="ent"/><text x="32" y="540" class="entT">properties · settings</text><text x="32" y="555" class="entS">timezone · currency · VAT</text><text x="32" y="568" class="entS">check-in/out · hold TTL</text>
+        <rect x="198" y="520" width="160" height="58" rx="9" class="ent"/><text x="210" y="540" class="entT">notifications</text><text x="210" y="555" class="entS">in-app alerts per role</text><text x="210" y="568" class="entS">read state</text>
+        <rect x="376" y="520" width="160" height="58" rx="9" class="ent"/><text x="388" y="540" class="entT">ical_feeds · messages</text><text x="388" y="555" class="entS">export tokens · contact inbox</text><text x="388" y="568" class="entS">enquiry routing</text>
+      </g>
+      <!-- relations -->
+      <path d="M170 61H192" class="rel"/>
+      <path d="M95 90V110" class="rel"/><path d="M271 90V110" class="rel"/><path d="M95 172V224" class="rel"/>
+      <path d="M170 262H192" class="rel" style="stroke:#0f6b78"/><path d="M366 262H388" class="rel"/>
+      <path d="M271 228V178" class="rel"/>
+      <path d="M552 262H574" class="rel"/><path d="M700 262H746" class="rel"/>
+      <path d="M280 296V326" class="rel"/><path d="M280 388V436" class="rel" stroke-dasharray="3 3"/>
+      <path d="M366 360H388" class="rel"/><path d="M170 359H192" class="rel"/>
+      <path d="M824 296V326" class="rel" stroke-dasharray="3 3"/>
+      <text x="374" y="354" class="lbl">1:1</text><text x="558" y="256" class="lbl">1:N</text><text x="704" y="256" class="lbl">N:1</text>
+      <text x="278" y="316" class="lbl">1:N</text><text x="100" y="204" class="lbl">N:1</text><text x="174" y="356" class="lbl">N:1</text>
+    </svg>
+    <figcaption><b>Figure 3.</b> Simplified entity map — 40+ tables in total. Money is always integer minor units (centimes) plus an ISO currency; dates are <code>DATE</code>; timestamps are <code>TIMESTAMPTZ</code> in UTC and rendered in <code>Africa/Casablanca</code>.</figcaption>
+  </div>
+
+  <h3>5.1 Ten data-modelling rules applied everywhere</h3>
+  <div class="grid g2">
+    <div class="card"><ul class="checks" style="margin:0">
+      <li><strong>UUID v4</strong> internal keys; provider IDs live only in mapping columns.</li>
+      <li><strong>Integer minor units</strong> (MAD centimes) — never floats.</li>
+      <li><strong>UTC timestamps</strong>, property timezone for display and date logic.</li>
+      <li><strong>Stay ranges are half-open</strong> <code>[check_in, check_out)</code>; checkout date consumes no night.</li>
+      <li><strong>Status dimensions are separate</strong>: reservation status ≠ payment status ≠ housekeeping status ≠ sync status.</li>
+    </ul></div>
+    <div class="card"><ul class="checks" style="margin:0">
+      <li><strong>Price snapshot</strong> on every confirmed reservation and hold (nightly lines, taxes, plan, promo) so later rate edits never rewrite history.</li>
+      <li><strong>Every mutation writes an audit event</strong> in the same transaction (actor, action, entity, before/after diff, request metadata).</li>
+      <li><strong>Soft data is explicit</strong>: units/channels/users have <code>status</code>; audit and status events are append-only.</li>
+      <li><strong>Guest PII minimised</strong>: no raw ID numbers or card data; contacts masked per role.</li>
+      <li><strong>Idempotency keys</strong> on hold creation and booking confirmation, stored and replay-safe.</li>
+    </ul></div>
+  </div>
+
+  <h3>5.2 Seeded inventory register (synthetic, derived from public counts)</h3>
+  <div class="tbl">
+  <table>
+    <thead><tr><th>Unit type</th><th>Code / slug</th><th>Units seeded</th><th>Max guests</th><th>Bedrooms</th><th>Allocation</th><th>Base rate / night</th></tr></thead>
+    <tbody>
+      <tr><td><b>Bungalow — Garden view</b></td><td><code>bungalow-garden</code></td><td class="num">40</td><td>4</td><td>2</td><td>Pooled → assigned unit</td><td class="num">1,380 MAD</td></tr>
+      <tr><td><b>Bungalow — Pool view</b></td><td><code>bungalow-pool</code></td><td class="num">32</td><td>4</td><td>2</td><td>Pooled</td><td class="num">1,650 MAD</td></tr>
+      <tr><td><b>Bungalow — Sea view</b></td><td><code>bungalow-sea</code></td><td class="num">32</td><td>4</td><td>2</td><td>Pooled</td><td class="num">1,950 MAD</td></tr>
+      <tr><td><b>Apartment — Garden view</b></td><td><code>apartment-garden</code></td><td class="num">110</td><td>4</td><td>2</td><td>Pooled</td><td class="num">1,150 MAD</td></tr>
+      <tr><td><b>Apartment — Sea view</b></td><td><code>apartment-sea</code></td><td class="num">70</td><td>4</td><td>2</td><td>Pooled</td><td class="num">1,520 MAD</td></tr>
+      <tr><td colspan="2"><b>Total sellable</b></td><td class="num"><b>284</b></td><td colspan="4">104 bungalows + 180 apartments · 210 suites deliberately not loaded</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="small">Base rates are synthetic working values anchored on the "from MAD 1,380" public card and are fully editable in the rate calendar. Seeded rate plans: <em>Flexible (free cancellation 48 h)</em>, <em>Non-refundable (−10%)</em>, <em>Bed &amp; Breakfast (+120 MAD/night)</em>, <em>Half Board (+320 MAD/night)</em>. Tax model: 10% VAT on accommodation, tourist tax MAD 22 per adult per night (settings, editable).</p>
+
+  <h3>5.3 Inventory invariants — the heart of the system</h3>
+  <div class="grid g2">
+    <div class="card tint">
+      <h4>Nightly availability for unit type T on date d</h4>
+      <pre style="margin:6px 0 10px"><code>sellable(T,d)   = count(units u where type=T and status='active')
+                − count(units blocked or out_of_order on d)
+consumed(T,d)   = Σ reservation_items (type=T, qty)
+                    where status ∈ {CONFIRMED, CHECKED_IN} and d ∈ [in,out)
+                + Σ active holds (type=T, qty, expires_at &gt; now)
+                    where d ∈ [in,out)
+available(T,d)  = sellable − consumed</code></pre>
+      <p class="small" style="margin:0">A type is bookable for a stay only if <code>available(T,d) ≥ 1</code> for <b>every</b> night d in the range, and no restriction blocks it (min/max stay, closed-to-arrival/departure, closed night, advance window).</p>
+    </div>
+    <div class="card">
+      <h4>Double-booking prevention</h4>
+      <ul class="checks">
+        <li><b>Per-type serialisation.</b> Hold creation, booking confirmation, manual reservation and date changes all run inside a transaction that first takes <code>pg_advisory_xact_lock(hashtext('inventory:' || unit_type_id))</code>, then recompute availability from committed rows before inserting. Two guests racing for the last unit: the second waits, re-reads, and receives <code>409 SOLD_OUT</code>.</li>
+        <li><b>Physical assignment guard.</b> <code>reservation_items</code> carries a GiST exclusion constraint on <code>(unit_id WITH =, daterange(check_in, check_out, '[)') WITH &amp;&amp;)</code> for active statuses, so even a bug cannot double-assign a unit.</li>
+        <li><b>Holds expire by time, not by job.</b> Availability ignores holds with <code>expires_at ≤ now()</code>, so a stopped worker can never freeze inventory. The worker only flips their status to <code>expired</code> and releases jobs.</li>
+        <li><b>Cancellation releases once.</b> Status transitions are validated from a fixed state machine; a cancelled/expired hold can never be converted, and cancelling a cancelled booking is a no-op.</li>
+        <li><b>Blocks reduce supply.</b> A maintenance block immediately lowers <code>sellable</code>; the service refuses to create a block that would leave confirmed reservations without capacity (flags over-allocation instead of silently hiding it).</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 06 FLOWS ============ -->
+<section class="ch" id="flows">
+  <div class="ch-head"><span class="ch-num">06</span><div class="wrap"><h2>Booking, pricing &amp; money flows</h2><p>From a guest's date picker to a signed invoice — every step, every state.</p></div></div>
+
+  <h3>6.1 Direct booking sequence</h3>
+  <div class="fig">
+    <svg viewBox="0 0 1000 470" role="img" aria-label="Booking sequence diagram">
+      <defs><marker id="sq" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#0f1b37"/></marker><marker id="sqB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#0f6b78"/></marker></defs>
+      <g font-family="Manrope,sans-serif">
+        <g font-size="12" font-weight="800" fill="#0f1b37" text-anchor="middle">
+          <rect x="40" y="16" width="140" height="34" rx="9" fill="#e8f3fa" stroke="#c9dfee"/><text x="110" y="38">Guest · Website</text>
+          <rect x="270" y="16" width="150" height="34" rx="9" fill="#0f1b37"/><text x="345" y="38" fill="#fff">Lunja API</text>
+          <rect x="520" y="16" width="160" height="34" rx="9" fill="#e2f2f3" stroke="#bfe0e3"/><text x="600" y="38">PostgreSQL (tx)</text>
+          <rect x="780" y="16" width="170" height="34" rx="9" fill="#f7f3ec" stroke="#e7dfd0"/><text x="865" y="38">Worker · outbox</text>
+        </g>
+        <g stroke="#cbd5e1" stroke-dasharray="4 5" stroke-width="1.3">
+          <line x1="110" y1="50" x2="110" y2="450"/><line x1="345" y1="50" x2="345" y2="450"/><line x1="600" y1="50" x2="600" y2="450"/><line x1="865" y1="50" x2="865" y2="450"/>
+        </g>
+        <g font-size="11.2" fill="#16213c">
+          <line x1="110" y1="84" x2="340" y2="84" stroke="#0f1b37" stroke-width="1.5" marker-end="url(#sq)"/><text x="120" y="78">GET /public/availability?check_in&amp;check_out&amp;adults</text>
+          <line x1="345" y1="104" x2="595" y2="104" stroke="#0f6b78" stroke-width="1.5" marker-end="url(#sqB)"/><text x="355" y="98">nightly availability + min price per type</text>
+          <line x1="340" y1="128" x2="115" y2="128" stroke="#0f1b37" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#sq)"/><text x="128" y="122">available unit types with from-price</text>
+
+          <line x1="110" y1="160" x2="340" y2="160" stroke="#0f1b37" stroke-width="1.5" marker-end="url(#sq)"/><text x="120" y="154">POST /public/quote  (type, plan, dates, guests, promo)</text>
+          <line x1="345" y1="180" x2="595" y2="180" stroke="#0f6b78" stroke-width="1.5" marker-end="url(#sqB)"/><text x="355" y="174">read rate plan · calendar overrides · rules</text>
+          <line x1="340" y1="204" x2="115" y2="204" stroke="#0f1b37" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#sq)"/><text x="128" y="198">itemised quote · expires_in 900 s</text>
+
+          <rect x="70" y="220" width="870" height="112" rx="10" fill="#f0f7f8" stroke="#c5e2e5"/>
+          <text x="84" y="240" font-size="10.5" font-weight="800" letter-spacing="1.2" fill="#0f6b78">TRANSACTION · POST /public/holds  (idempotency_key)</text>
+          <line x1="110" y1="258" x2="340" y2="258" stroke="#0f1b37" stroke-width="1.5" marker-end="url(#sq)"/><text x="120" y="252">hold request: type, plan, dates, guest, quote ref</text>
+          <line x1="345" y1="276" x2="595" y2="276" stroke="#0f6b78" stroke-width="1.5" marker-end="url(#sqB)"/><text x="355" y="270">pg_advisory_xact_lock(type) → revalidate every night → INSERT hold (expires_at = now + 20 min)</text>
+          <line x1="340" y1="302" x2="115" y2="302" stroke="#0f1b37" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#sq)"/><text x="128" y="296">201 hold_token · expires_at · locked price snapshot  (or 409 SOLD_OUT)</text>
+
+          <line x1="110" y1="354" x2="340" y2="354" stroke="#0f1b37" stroke-width="1.5" marker-end="url(#sq)"/><text x="120" y="348">POST /public/bookings  (hold_token, payment_method, terms, idempotency_key)</text>
+          <rect x="350" y="362" width="250" height="34" rx="7" fill="#fdf6e7" stroke="#efd9a7"/><text x="362" y="383" font-size="10.5" fill="#845a0f">lock → re-check hold &amp; nights → reservation + folio + audit</text>
+          <line x1="600" y1="402" x2="860" y2="402" stroke="#0f1b37" stroke-width="1.5" marker-end="url(#sq)"/>
+          <text x="608" y="396">commit → enqueue email + notification</text>
+          <line x1="340" y1="426" x2="115" y2="426" stroke="#0f1b37" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#sq)"/><text x="128" y="420">201 reference LJ-2026-000042 · public_token … (replay → same booking)</text>
+          <line x1="860" y1="446" x2="605" y2="446" stroke="#0f6b78" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#sqB)"/><text x="618" y="440" font-size="10.5">outbox: .eml written · notifications row</text>
+        </g>
+      </g>
+    </svg>
+    <figcaption><b>Figure 4.</b> The price is never trusted from the browser. Quote → hold → confirm each revalidate server-side; only the hold→booking step consumes inventory permanently, and it does so under a per-type advisory lock.</figcaption>
+  </div>
+
+  <h3>6.2 Reservation state machine</h3>
+  <div class="fig">
+    <svg viewBox="0 0 1000 220" role="img" aria-label="Reservation state machine">
+      <defs><marker id="st" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#44526b"/></marker><marker id="stR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#b45a46"/></marker></defs>
+      <g font-family="Manrope,sans-serif" font-size="11.5" font-weight="700" fill="#0f1b37" text-anchor="middle">
+        <rect x="24" y="80" width="128" height="50" rx="25" fill="#fdf0d5" stroke="#efd9a7"/><text x="88" y="103">PENDING</text><text x="88" y="119" font-size="10" font-weight="500" fill="#845a0f">bank transfer / expiry</text>
+        <rect x="212" y="80" width="128" height="50" rx="25" fill="#dff2e8" stroke="#b7dfc8"/><text x="276" y="103">CONFIRMED</text><text x="276" y="119" font-size="10" font-weight="500" fill="#17603f">consumes inventory</text>
+        <rect x="412" y="80" width="128" height="50" rx="25" fill="#dcecfb" stroke="#b7d4f0"/><text x="476" y="103">CHECKED_IN</text><text x="476" y="119" font-size="10" font-weight="500" fill="#1a4f86">unit assigned</text>
+        <rect x="612" y="80" width="128" height="50" rx="25" fill="#e8e6fa" stroke="#cbc6ef"/><text x="676" y="103">CHECKED_OUT</text><text x="676" y="119" font-size="10" font-weight="500" fill="#4b3fa0">folio settled</text>
+        <rect x="826" y="24" width="146" height="44" rx="22" fill="#fbe4e0" stroke="#f0c4bd"/><text x="899" y="51" fill="#9a2a1f">CANCELLED</text>
+        <rect x="826" y="142" width="146" height="44" rx="22" fill="#fbe4e0" stroke="#f0c4bd"/><text x="899" y="169" fill="#9a2a1f">NO_SHOW</text>
+      </g>
+      <g stroke="#44526b" stroke-width="1.6" fill="none" marker-end="url(#st)">
+        <path d="M152 105H208"/><path d="M340 105H408"/><path d="M540 105H608"/>
+        <path d="M152 94C180 94 184 52 226 46H722C777 46 800 90 800 100"/>
+        <path d="M152 118C182 118 182 162 230 168H724C778 168 800 128 800 118" stroke="#b45a46" marker-end="url(#stR)"/>
+        <path d="M276 130C300 178 760 112 822 48" stroke="#b45a46" marker-end="url(#stR)"/>
+        <path d="M476 130C520 170 780 150 822 164" stroke="#b45a46" marker-end="url(#stR)"/>
+      </g>
+      <g font-family="Manrope,sans-serif" font-size="10" fill="#5b6780">
+        <text x="160" y="99">payment confirmed · or pay at property</text>
+        <text x="348" y="99">assign unit</text><text x="548" y="99">settle folio</text>
+        <text x="430" y="38">pending → cancelled: payment window expired (worker) or guest cancels</text>
+        <text x="430" y="190" fill="#9a2a1f">cancel (policy checked) · no-show after night 1 · early check-out path handled as check-out + adjustment</text>
+      </g>
+    </svg>
+    <figcaption><b>Figure 5.</b> Status changes only through named service functions that validate the transition, write <code>reservation_status_events</code> and an audit record. Payment status moves independently (unpaid → partial → paid / refunded).</figcaption>
+  </div>
+
+  <h3>6.3 Pricing &amp; tax formula (server-side, integer centimes)</h3>
+  <div class="two-col">
+    <div class="card tint">
+      <pre style="margin:0"><code>for each night d in [check_in, check_out):
+  base      = rate_calendar(type, plan, d).price_minor
+              ?? round(unit_type.base_rate_minor
+                       × (1 + plan.modifier_percent/100)
+                       + plan.adjustment_minor)
+  room      += base
+subtotal    = room
+discount    = promo ? (promo.percent ? round(subtotal×p/100)
+                                      : min(promo.fixed, subtotal)) : 0
+taxable     = subtotal − discount
+vat         = round(taxable × vat_rate / 100)          # 10%
+tourist_tax = adults × nights × tourist_tax_per_adult_night
+total       = taxable + vat + tourist_tax
+deposit     = round(total × deposit_percent / 100)     # for bank transfer</code></pre>
+    </div>
+    <div>
+      <ul class="checks" style="margin-top:8px">
+        <li><b>Nightly lines</b> are stored in the quote and booking snapshot, so receipts and folios match to the centime.</li>
+        <li><b>If any night has no price</b> (calendar closed or no base), the type is not sellable for that range.</li>
+        <li><b>Restrictions</b>: <code>closed</code> night → unbookable; <code>min_stay</code> / <code>max_stay</code> measured on nights; <code>closed_to_arrival</code> / <code>closed_to_departure</code> checked on first/last date; advance window <code>booking_window_days</code> (default 540).</li>
+        <li><b>Supplements</b>: extra adult beyond 2 → <code>extra_adult_minor</code> per night (settings, default 0 in seed for simplicity, editable); children under 12 free in seed policy.</li>
+        <li><b>Promotions</b> validated for code, active flag, validity window, min nights, max uses.</li>
+        <li><b>Commission</b>: recorded only on OTA/mock inbound reservations from the channel's commission percent — never used in guest pricing.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>6.4 Cancellation &amp; payment policy (seeded, all settings)</h3>
+  <div class="tbl">
+  <table>
+    <thead><tr><th>Situation</th><th>Rule in seed</th><th>What the system does</th></tr></thead>
+    <tbody>
+      <tr><td>Guest cancels a refundable booking ≥ 48 h before check-in</td><td>Free cancellation (plan <code>cancellation_hours = 48</code>)</td><td>Cancels, releases inventory, posts negative folio adjustment, records refund status if paid</td></tr>
+      <tr><td>Guest cancels inside 48 h or has a non-refundable plan</td><td>Penalty 100% / non-refundable</td><td>Public endpoint declines with <code>NOT_CANCELLABLE</code> and shows hotel contact; staff can override with a reason (audited)</td></tr>
+      <tr><td>Payment method</td><td>Pay at property · bank transfer (20% deposit) — card gateway disabled</td><td>Booking confirmed immediately; <code>payment_status = unpaid</code>; deposit instructions shown on confirmation</td></tr>
+      <tr><td>Pending bank-transfer bookings</td><td><code>PENDING</code> → staff confirms on receipt, or worker expires after 24 h</td><td>Pending rows reserve inventory only while active; expiry releases them</td></tr>
+      <tr><td>No-show</td><td>Front desk marks after night 1</td><td>Status <code>NO_SHOW</code>, later nights released, folio kept for penalty line</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<!-- ============ 07 API ============ -->
+<section class="ch" id="api">
+  <div class="ch-head"><span class="ch-num">07</span><div class="wrap"><h2>API surface</h2><p>Versioned JSON, one error envelope, permission-checked. The full reference is generated into <code>docs/API.md</code>.</p></div></div>
+
+  <h4>Public — <code>/api/v1/public</code> (no auth; strict rate limits)</h4>
+  <div class="tbl">
+  <table>
+    <thead><tr><th>Method</th><th>Path</th><th>Purpose</th></tr></thead>
+    <tbody>
+      <tr><td>GET</td><td><code>/property</code> · <code>/unit-types</code> · <code>/unit-types/:slug</code> · <code>/rate-plans</code></td><td>Marketing content, settings, policies, amenity lists, photos, base prices</td></tr>
+      <tr><td>GET</td><td><code>/availability?check_in&amp;check_out&amp;adults&amp;children</code></td><td>Per-type availability and "from" total for the stay</td></tr>
+      <tr><td>POST</td><td><code>/quote</code></td><td>Itemised, server-priced quote with expiry &amp; restriction errors</td></tr>
+      <tr><td>POST</td><td><code>/holds</code></td><td>Create a 20-minute inventory hold (idempotent)</td></tr>
+      <tr><td>POST</td><td><code>/bookings</code></td><td>Convert hold → reservation (idempotent, revalidated)</td></tr>
+      <tr><td>GET</td><td><code>/bookings/:publicToken</code></td><td>Guest view of their booking (masked, token-scoped)</td></tr>
+      <tr><td>POST</td><td><code>/bookings/:publicToken/cancel</code></td><td>Policy-checked self-service cancellation</td></tr>
+      <tr><td>POST</td><td><code>/contact</code></td><td>Enquiry / group / event message → staff inbox + notification</td></tr>
+      <tr><td>GET</td><td><code>/ical/:token.ics</code></td><td>Read-only export of confirmed stays &amp; blocks for calendar subscribers</td></tr>
+      <tr><td>GET</td><td><code>/reviews</code> · <code>/faq</code></td><td>Curated, non-fabricated guest quotes &amp; FAQ content</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h4>Auth — <code>/api/v1/auth</code></h4>
+  <div class="tbl">
+  <table>
+    <thead><tr><th>Method</th><th>Path</th><th>Purpose</th></tr></thead>
+    <tbody>
+      <tr><td>POST</td><td><code>/login</code></td><td>Email + password (+ TOTP if enabled) → session cookie; rate-limited, generic error</td></tr>
+      <tr><td>POST</td><td><code>/logout</code> · <code>/logout-all</code></td><td>Revoke current / all sessions</td></tr>
+      <tr><td>GET</td><td><code>/me</code></td><td>User, roles, permission list, property</td></tr>
+      <tr><td>POST</td><td><code>/mfa/setup</code> · <code>/mfa/enable</code> · <code>/mfa/disable</code> · <code>/mfa/verify</code></td><td>TOTP enrolment (otpauth URI returned for QR), verification at login</td></tr>
+      <tr><td>POST</td><td><code>/password</code></td><td>Change password (current password required), revoke other sessions</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h4>Staff — <code>/api/v1/*</code> (session cookie + permission guard; every write audited)</h4>
+  <div class="tbl">
+  <table>
+    <thead><tr><th>Module</th><th>Endpoints</th></tr></thead>
+    <tbody>
+      <tr><td><b>overview</b></td><td><code>GET /overview?from&amp;to</code> — KPIs, today's movements, revenue series, channel mix, alerts, housekeeping summary</td></tr>
+      <tr><td><b>reservations</b></td><td><code>GET/POST /reservations</code> · <code>GET/PATCH /reservations/:id</code> · <code>POST /:id/{confirm,cancel,no-show,check-in,check-out,assign-unit,payments,invoice}</code> · <code>GET /reservations/calendar?from&amp;to</code></td></tr>
+      <tr><td><b>inventory</b></td><td><code>GET/POST/PATCH /unit-types</code> · <code>GET/POST/PATCH /units</code> · <code>GET /zones</code> · <code>GET/POST/DELETE /blocks</code> · <code>GET /availability</code></td></tr>
+      <tr><td><b>rates</b></td><td><code>GET/POST/PATCH /rates/plans</code> · <code>GET /rates/calendar</code> · <code>PUT /rates/calendar</code> (bulk range upsert) · <code>GET/POST/PATCH /promotions</code></td></tr>
+      <tr><td><b>guests</b></td><td><code>GET /guests</code> · <code>GET/PATCH /guests/:id</code> (history, consent, masked PII by role)</td></tr>
+      <tr><td><b>front desk</b></td><td><code>GET /frontdesk/arrivals?date</code> · <code>/departures</code> · <code>/in-house</code> · <code>GET /frontdesk/declarations?date</code> (police declaration CSV export)</td></tr>
+      <tr><td><b>housekeeping</b></td><td><code>GET /housekeeping/board</code> · <code>GET/POST /housekeeping/tasks</code> · <code>PATCH /housekeeping/tasks/:id</code> (status, assignee, inspect)</td></tr>
+      <tr><td><b>maintenance</b></td><td><code>GET/POST /maintenance/tickets</code> · <code>PATCH /maintenance/tickets/:id</code> (assign, resolve with optional block)</td></tr>
+      <tr><td><b>finance</b></td><td><code>GET /finance/folios/:reservationId</code> · <code>POST /finance/folios/:id/lines</code> · <code>GET/POST /finance/payments</code> · <code>GET /finance/invoices</code> · <code>GET/POST /finance/cash-shifts</code> · <code>POST /finance/cash-shifts/:id/close</code> · <code>GET /finance/summary</code></td></tr>
+      <tr><td><b>channels</b></td><td><code>GET /channels</code> · <code>POST /channels/:code/sync</code> · <code>POST /channels/:code/mock-inbound</code> · <code>GET/POST/PATCH /channels/listings</code></td></tr>
+      <tr><td><b>integrations</b></td><td><code>GET /integrations/jobs</code> · <code>POST /integrations/jobs/:id/retry</code> · <code>GET /integrations/webhooks</code> · <code>GET/POST /integrations/ical</code></td></tr>
+      <tr><td><b>reports</b></td><td><code>GET /reports/summary?from&amp;to</code> · <code>GET /reports/export?report=…&amp;format=csv</code></td></tr>
+      <tr><td><b>users &amp; settings</b></td><td><code>GET/POST/PATCH /users</code> · <code>GET /roles</code> · <code>GET/PATCH /settings/property</code> · <code>GET /audit</code> · <code>GET/PATCH /notifications</code> · <code>GET /search?q=</code></td></tr>
+      <tr><td><b>ops</b></td><td><code>GET /healthz</code> · <code>GET /readyz</code> · <code>GET /metrics</code> (JSON counters)</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h4>Permission matrix (enforced server-side; UI only hides)</h4>
+  <div class="tbl">
+  <table>
+    <thead><tr><th>Role (seed account)</th><th>Read &amp; write scope</th><th>Restrictions</th></tr></thead>
+    <tbody>
+      <tr><td><b>General Manager</b> · <code>gm@lunja.local</code></td><td>Everything on the property + users + settings + audit</td><td>—</td></tr>
+      <tr><td><b>Reservations Manager</b> · <code>reservations@lunja.local</code></td><td>Reservations, calendar, rates, inventory write, guests, reports, channel read</td><td>No finance write, no user management</td></tr>
+      <tr><td><b>Front Desk</b> · <code>frontdesk@lunja.local</code></td><td>Arrivals/departures, check-in/out, guest profiles, payments, housekeeping read, maintenance report</td><td>No rates/inventory write, no reports export, no settings</td></tr>
+      <tr><td><b>Housekeeping Supervisor</b> · <code>housekeeping@lunja.local</code></td><td>Board, tasks, inspect, maintenance tickets</td><td>Guest contacts masked, no finance, no rates</td></tr>
+      <tr><td><b>Housekeeper</b> · <code>housekeeper@lunja.local</code></td><td>Own task list, unit cleanliness updates</td><td>Masked PII, no money, no reservations</td></tr>
+      <tr><td><b>Maintenance Manager</b> · <code>maintenance@lunja.local</code></td><td>Tickets, assets, out-of-order blocks, unit status</td><td>Masked PII, no finance</td></tr>
+      <tr><td><b>Finance</b> · <code>finance@lunja.local</code></td><td>Folios, payments, invoices, cash close, reports, audit read</td><td>Guests read-only without write; no settings</td></tr>
+      <tr><td><b>Integration Administrator</b> · <code>integrations@lunja.local</code></td><td>Channels, listing mapping, jobs, webhooks, iCal, audit read</td><td>No guest, finance or reservation write</td></tr>
+      <tr><td><b>Auditor</b> · <code>auditor@lunja.local</code></td><td>Read-only across reports, reservations, finance, audit</td><td>PII masked, every write forbidden</td></tr>
+      <tr><td><b>Property Owner (read-only)</b> · <code>owner@lunja.local</code></td><td>Overview, reports, audit read</td><td>No operational writes</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="small">Seed passwords are documented in <code>README.md</code> and are for local synthetic use only; <code>scripts/db-setup.sh</code> prints them. In any shared environment, rotate them before first boot.</p>
+</section>
+
+<!-- ============ 08 FRONTENDS ============ -->
+<section class="ch" id="frontends">
+  <div class="ch-head"><span class="ch-num">08</span><div class="wrap"><h2>Website &amp; dashboard</h2><p>Information architecture, design languages and how each app is structured.</p></div></div>
+
+  <div class="two-col">
+    <div>
+      <h3>8.1 Website — sitemap &amp; structure</h3>
+      <div class="tree" style="font-size:12.3px"><b>/</b>                    <i>Home — hero, resort intro, 5 stays, experiences, gallery, voices, location</i>
+<b>/stay</b>                <i>All 5 unit types with from-prices and availability CTA</i>
+<b>/stay/:slug</b>          <i>Gallery, story, amenities, occupancy, policies, booking widget</i>
+<b>/experiences</b>         <i>Weddings · Yoga retreats · Meetings &amp; events · Digital nomads</i>
+<b>/activities</b>          <i>Surf, aquapark, pools, sports, dining — operator-confirmable</i>
+<b>/gallery</b>             <i>Editorial photo grid</i>
+<b>/contact</b>             <i>Enquiry form (→ staff inbox) + property contacts + map link</i>
+<b>/book</b>                <i>Step 1: dates &amp; guests · Step 2: results (sort, compare)</i>
+<b>/book/checkout</b>       <i>Rate plan, guest details, terms, payment choice, hold countdown</i>
+<b>/booking/:token</b>      <i>Confirmation &amp; self-service manage (cancel, details)</i>
+<b>/manage</b>              <i>Enter booking reference + email → manage link recovery</i>
+<b>/legal/terms · /legal/privacy · /legal/cancellation</b>  <i>FR/EN/AR policy pages from settings</i>
+<b>/*</b>                   <i>404 with recovery links</i></div>
+      <p class="small" style="margin-top:10px"><code>src/i18n/</code> holds typed dictionaries (fr, en, ar) and <code>useT()</code>; <code>dir="rtl"</code> + logical CSS properties for Arabic; language stored in <code>localStorage</code> and reflected in <code>&lt;html lang&gt;</code>. <code>src/booking/</code> holds the quote → hold → confirm state machine with a visible countdown, idempotency keys generated per attempt and graceful <code>SOLD_OUT</code> recovery.</p>
+    </div>
+    <div>
+      <h3>8.2 Dashboard — navigation</h3>
+      <div class="tree" style="font-size:12.3px"><b>Overview</b>             <i>KPIs · today's movements · revenue trend · channel mix · alerts</i>
+<b>Reservations</b>         <i>Inbox (filters, search) · detail · new booking · calendar room-plan</i>
+<b>Front desk</b>           <i>Arrivals · In-house · Departures · guest declarations</i>
+<b>Housekeeping</b>         <i>Unit board · tasks · inspection sign-off</i>
+<b>Maintenance</b>          <i>Ticket queue · new ticket · resolve with block</i>
+<b>Inventory</b>            <i>Unit types · units · blocks</i>
+<b>Rates</b>                <i>Rate plans · rate calendar (grid editor) · promotions</i>
+<b>Guests</b>               <i>Profiles · stay history · consent</i>
+<b>Finance</b>              <i>Folios &amp; payments · invoices · cash shifts · summary</i>
+<b>Distribution</b>         <i>Channels &amp; health · listing mapping · sync jobs · mock inbound</i>
+<b>Reports</b>              <i>Period summary · CSV export · metric definitions</i>
+<b>Settings</b>             <i>Property &amp; policies · users &amp; roles · audit log · my security (MFA)</i></div>
+      <p class="small" style="margin-top:10px">Role-aware shell: navigation items filtered by permission, action buttons disabled with explanation, <code>/login</code> route outside the shell, global search in the header, notification bell, property timezone clock. Responsive down to tablet; housekeeping board usable on a phone.</p>
+    </div>
+  </div>
+
+  <h3>8.3 Design tokens</h3>
+  <div class="two-col">
+    <div class="card">
+      <h4>Website — “Atlantic editorial”</h4>
+      <div class="swatches" style="grid-template-columns:repeat(4,1fr);margin-bottom:10px">
+        <div class="sw"><i style="background:#0f1b37"></i><div><b>navy 900</b>#0F1B37</div></div>
+        <div class="sw"><i style="background:#1c3158"></i><div><b>navy 700</b>#1C3158</div></div>
+        <div class="sw"><i style="background:#b45a46"></i><div><b>clay</b>#B45A46</div></div>
+        <div class="sw"><i style="background:#c2deef"></i><div><b>sky</b>#C2DEEF</div></div>
+        <div class="sw"><i style="background:#f7f1e7"></i><div><b>sand</b>#F7F1E7</div></div>
+        <div class="sw"><i style="background:#fbf9f5"></i><div><b>paper</b>#FBF9F5</div></div>
+        <div class="sw"><i style="background:#0f6b78"></i><div><b>sea</b>#0F6B78</div></div>
+        <div class="sw"><i style="background:#1c7a55"></i><div><b>palm</b>#1C7A55</div></div>
+      </div>
+      <p class="small" style="margin:0"><b>Display:</b> Fraunces (optical sizing, soft serif) · <b>Body:</b> Manrope · <b>Arabic:</b> IBM Plex Sans Arabic / Noto Kufi Arabic. Radius 18–28 px on cards, pill buttons, hairline borders, large 4:5 and 3:2 photography, generous section rhythm (96–140 px).</p>
+    </div>
+    <div class="card">
+      <h4>Dashboard — “Calm operations”</h4>
+      <div class="swatches" style="grid-template-columns:repeat(4,1fr);margin-bottom:10px">
+        <div class="sw"><i style="background:#141a29"></i><div><b>ink</b>#141A29</div></div>
+        <div class="sw"><i style="background:#26324a"></i><div><b>ink 2</b>#26324A</div></div>
+        <div class="sw"><i style="background:#f6f4ef"></i><div><b>canvas</b>#F6F4EF</div></div>
+        <div class="sw"><i style="background:#ffffff"></i><div><b>surface</b>#FFFFFF</div></div>
+        <div class="sw"><i style="background:#0f6b78"></i><div><b>primary</b>#0F6B78</div></div>
+        <div class="sw"><i style="background:#b45a46"></i><div><b>accent</b>#B45A46</div></div>
+        <div class="sw"><i style="background:#1c7a55"></i><div><b>success</b>#1C7A55</div></div>
+        <div class="sw"><i style="background:#b45309"></i><div><b>warning</b>#B45309</div></div>
+      </div>
+      <p class="small" style="margin:0"><b>Type:</b> Manrope 13–14 px UI, 22–26 px page titles, tabular numerals for money · <b>Density:</b> 14 px card padding on data views, 40 px rows · <b>Status:</b> every badge pairs icon + label + colour; focus ring 2 px sea; skeleton loading; toasts for outcomes; destructive actions need confirmation.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 09 SECURITY ============ -->
+<section class="ch" id="security">
+  <div class="ch-head"><span class="ch-num">09</span><div class="wrap"><h2>Security, privacy &amp; Moroccan duties</h2><p>The launch bar: OWASP ASVS 5.0 Level 2, privacy by design, and the legal workflows the platform must support.</p></div></div>
+
+  <div class="grid g2">
+    <div class="card">
+      <h4>Authentication &amp; sessions</h4>
+      <ul class="checks" style="margin:0">
+        <li>One account per staff member; no shared reception login.</li>
+        <li>scrypt (N=32768, r=8, p=1, 64-byte key) with per-user salt, constant-time compare.</li>
+        <li>256-bit random session tokens stored only as SHA-256 hashes; 12 h idle / 7 d absolute expiry; revocable per session and globally.</li>
+        <li>Cookies: <code>HttpOnly</code>, <code>SameSite=Lax</code>, <code>Secure</code> in production, host-only.</li>
+        <li>Origin check on every unsafe method; CORS restricted to the two app origins.</li>
+        <li>Login rate limit + per-account lockout back-off; generic <code>INVALID_CREDENTIALS</code>.</li>
+        <li>TOTP MFA (RFC 6238, ±1 step window, replay-safe) enrolable; enforcement flag for privileged roles in production.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Authorization &amp; tenant safety</h4>
+      <ul class="checks" style="margin:0">
+        <li>Permission checks in a Fastify <code>preHandler</code> on every staff route — hiding UI is never authorization.</li>
+        <li>Every query is scoped by <code>property_id</code> derived from the session, never from client input (IDOR tests included).</li>
+        <li>Guest PII serializer masks email/phone/document for roles lacking <code>guests:pii</code>.</li>
+        <li>Guest documents: only masked metadata stored by default; no public paths, no raw ID numbers in logs.</li>
+        <li>Field-level redaction in logs (passwords, cookies, tokens, secrets).</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Application hardening</h4>
+      <ul class="checks" style="margin:0">
+        <li>Helmet: CSP, <code>X-Content-Type-Options</code>, <code>Referrer-Policy</code>, frame denial, HSTS in production.</li>
+        <li>Parameterised SQL only; Zod validation on every route; output types shared via contracts.</li>
+        <li>Strict JSON body limit; request-id on every response and error.</li>
+        <li>Signed export tokens (HMAC) and high-entropy public booking tokens (32 bytes, base64url).</li>
+        <li>CSV export formula-injection guard and content-type <code>text/csv; charset=utf-8</code> + attachment.</li>
+        <li>iCal export: read-only tokens, no outbound URL fetching → no SSRF surface in v1.</li>
+        <li>Webhook inbox validates provider signature &amp; timestamp when a real provider exists; mock only in seed.</li>
+        <li>Dependency audit (<code>pnpm audit</code>) and pinned minimum-safe versions from the research notes.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Data &amp; payments</h4>
+      <ul class="checks" style="margin:0">
+        <li><b>No PAN, no CVV, no magnetic-stripe data ever touches the API.</b> Card terminal references are just reference strings typed by finance staff.</li>
+        <li>Online card payments stay disabled behind <code>PAYMENTS_CARD_ENABLED=false</code> until a licensed Moroccan PSP and its fees are approved (NAPS ePay published 1.65% national / 3.2% international + MAD 1).</li>
+        <li>Secrets only in environment; <code>.env.example</code> holds dummy values; <code>.env</code> is git-ignored.</li>
+        <li>Audit log append-only; sensitive exports recorded.</li>
+        <li>Backups: <code>pg_dump</code> custom format, gzip, checksum, optional age/gpg encryption; restore script and quarterly drill documented.</li>
+        <li>Retention jobs: guest declarations kept 12 months; abandoned holds/pending expired; audit kept 5 years (configurable).</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>9.1 Moroccan compliance support (software features, not legal advice)</h3>
+  <div class="tbl">
+  <table>
+    <thead><tr><th>Duty</th><th>What the platform provides</th><th>What remains with the operator / counsel</th></tr></thead>
+    <tbody>
+      <tr><td><b>Law 80-14 · arts 36–38, 48</b> — daily guest declaration, individual bulletin, 1-year retention, penalties up to 6 months prison / MAD 50–100k</td><td>Front desk captures nationalities, ID type/number (masked in UI for non-authorised roles), arrival date; <b>“Guest declarations” export</b> per date → CSV compatible with STDN Excel import; declaration status per reservation (pending / exported / reconciled); retention date on records</td><td>STDN portal access and credentials; actual filing before 08:00; approved procedure; corrections</td></tr>
+      <tr><td><b>Law 09-08 · CNDP</b> — personal data protection</td><td>Data minimisation, consent flags separate from booking, retention settings, PII masking, export/rectification workflows via guest profile edit, audit trail of access</td><td>Controller/processor agreement, F-214 declaration, F-118 for hosting abroad, possible F-112 prior authorisation when national ID numbers are processed</td></tr>
+      <tr><td><b>VAT &amp; invoicing (CGI 2026)</b> — 10% accommodation VAT; tourist tax by classification/commune</td><td>VAT rate, tourist tax per adult per night, invoice series and legal footer are settings; invoices number sequentially with immutable snapshots</td><td>Accountant confirmation of rates, tourist tax, invoice mentions, e-invoicing timeline</td></tr>
+      <tr><td><b>Payments / exchange control</b></td><td>Payment methods as enum; no card data; commission tracked separately; currency MAD</td><td>PSP contract selection; repatriation of foreign payouts within 90 days</td></tr>
+      <tr><td><b>Consumer information</b> (Law 31-08 art. 42 — 7-day withdrawal excluded for dated accommodation, but information duties apply)</td><td>Total price, taxes, cancellation terms, identity and contact of the operator displayed before confirmation; terms acceptance stored</td><td>Legal review of FR/EN/AR terms and privacy notice</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="callout warn">
+    <span class="ico" aria-hidden="true">i</span>
+    <div><strong>Hard boundary.</strong> Everything built here is a <em>demonstration on synthetic data</em>. Before any real guest data is loaded the operator must complete: ownership/authorization sign-off, CNDP formalities, hosting decision, security review, backup restore test, and the go-live checklist from the research README §22.</div>
+  </div>
+</section>
+
+<!-- ============ 10 LOCAL ============ -->
+<section class="ch" id="local">
+  <div class="ch-head"><span class="ch-num">10</span><div class="wrap"><h2>Local run &amp; operations</h2><p>How the whole platform lives on one machine — and how it moves to a server later without redesign.</p></div></div>
+
+  <div class="two-col">
+    <div>
+      <h3>10.1 Prerequisites &amp; commands</h3>
+      <div class="tbl">
+      <table>
+        <thead><tr><th>Step</th><th>Command</th><th>Result</th></tr></thead>
+        <tbody>
+          <tr><td>Prerequisites</td><td>Node 26 · pnpm 12 · PostgreSQL 16 running</td><td><code>pg_isready</code> → accepting connections</td></tr>
+          <tr><td>Install</td><td><code>pnpm install</code></td><td>Workspace dependencies</td></tr>
+          <tr><td>Environment</td><td><code>cp .env.example .env</code></td><td>Dummy local values (generated secrets on setup)</td></tr>
+          <tr><td>Database</td><td><code>pnpm db:setup</code></td><td>Creates role + DB, runs migrations, seeds 284 units, rates, synthetic reservations for today ± days, users</td></tr>
+          <tr><td>Run everything</td><td><code>pnpm dev</code></td><td>API :4000 · worker · website :5173 · dashboard :5174</td></tr>
+          <tr><td>Verify</td><td><code>pnpm verify</code></td><td>Typecheck + API integration tests + Playwright E2E on system Chrome</td></tr>
+          <tr><td>Backup / restore</td><td><code>pnpm backup</code> · <code>pnpm restore &lt;file&gt;</code></td><td><code>backups/lunja-*.dump.gz</code> with checksum</td></tr>
+          <tr><td>Reset demo</td><td><code>pnpm db:reset</code></td><td>Drop, migrate, reseed synthetic data</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+    <div>
+      <h3>10.2 Runtime topology (localhost)</h3>
+      <div class="tbl">
+      <table>
+        <thead><tr><th>Process</th><th>Port</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td>Website (Vite)</td><td><code>5173</code></td><td>Proxies <code>/api</code> and <code>/media</code> → 4000</td></tr>
+          <tr><td>Dashboard (Vite)</td><td><code>5174</code></td><td>Proxies <code>/api</code> → 4000; <code>noindex</code></td></tr>
+          <tr><td>API (Fastify)</td><td><code>4000</code></td><td><code>/api/v1/*</code>, <code>/healthz</code>, <code>/readyz</code>, <code>/media/*</code></td></tr>
+          <tr><td>Worker</td><td>—</td><td>Shares DB; logs job activity</td></tr>
+          <tr><td>PostgreSQL 16</td><td><code>5432</code></td><td>DB <code>lunja_village</code>; test DB <code>lunja_village_test</code></td></tr>
+        </tbody>
+      </table>
+      </div>
+      <div class="card sand" style="margin-top:14px">
+        <h4>Production shape (later)</h4>
+        <p class="small" style="margin:0">Same build artefacts behind Caddy/Nginx with TLS: <code>lunjavillage.com</code> → website static build; <code>app.lunjavillage.com</code> → dashboard behind IP allow-list or VPN; <code>api.lunjavillage.com</code> → API (or same-origin reverse proxy paths). Postgres on a private network, nightly encrypted backups shipped off-host, systemd/pm2 or Compose for API + worker, uptime probe on <code>/healthz</code>.</p>
+      </div>
+    </div>
+  </div>
+
+  <h3>10.3 Worker jobs</h3>
+  <div class="tbl">
+  <table>
+    <thead><tr><th>Job kind</th><th>Trigger</th><th>Effect</th></tr></thead>
+    <tbody>
+      <tr><td><code>hold.expire</code></td><td>Every 30 s tick + on hold creation (delayed)</td><td>Marks timed-out holds <code>expired</code>; releases reserved inventory</td></tr>
+      <tr><td><code>reservation.expire_pending</code></td><td>Every 5 min</td><td>Cancels <code>PENDING</code> bank-transfer bookings past deadline, posts status event</td></tr>
+      <tr><td><code>email.send</code></td><td>Enqueued by booking/cancel actions</td><td>Writes message to dev outbox (<code>data/outbox/*.eml</code>) or sends via SMTP when configured; marks sent/failed with retry</td></tr>
+      <tr><td><code>housekeeping.plan</code></td><td>Every 15 min</td><td>Creates departure-clean tasks for tomorrow's departures that have none, sets units to dirty on check-out</td></tr>
+      <tr><td><code>channel.sync</code></td><td>Manual “Sync” or 15 min heartbeat for mock channels</td><td>Records sync job, updates <code>last_sync_at</code>; mock adapter never writes to real OTAs</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>10.4 Environment variables (.env.example)</h3>
+  <pre><code>NODE_ENV=development
+API_PORT=4000
+APP_URL=http://localhost:5173
+DASHBOARD_URL=http://localhost:5174
+API_URL=http://localhost:4000
+DATABASE_URL=postgresql://lunja:lunja_dev_password@localhost:5432/lunja_village
+TEST_DATABASE_URL=postgresql://lunja:lunja_dev_password@localhost:5432/lunja_village_test
+SESSION_SECRET=replace-with-64-char-random-hex
+SESSION_TTL_HOURS=12
+SESSION_ABSOLUTE_TTL_DAYS=7
+HOLD_TTL_MINUTES=20
+DEFAULT_LOCALE=fr
+SUPPORTED_LOCALES=fr,en,ar
+DEFAULT_CURRENCY=MAD
+PROPERTY_TIMEZONE=Africa/Casablanca
+STORAGE_DRIVER=local
+STORAGE_PATH=./data
+EMAIL_DRIVER=outbox            # outbox | smtp
+SMTP_URL=
+PAYMENTS_CARD_ENABLED=false
+MFA_ENFORCED_ROLES=
+# OTA connectors remain disabled until written zero-fee approval exists.
+CONNECTOR_BOOKING_COM_ENABLED=false
+CONNECTOR_AIRBNB_ENABLED=false
+CONNECTOR_AGODA_ENABLED=false
+CONNECTOR_EXPEDIA_ENABLED=false
+CONNECTOR_ACCOR_ENABLED=false
+CONNECTOR_MOCK_ENABLED=true
+CONNECTOR_ICAL_ENABLED=true
+LOG_LEVEL=info</code></pre>
+</section>
+
+<!-- ============ 11 DELIVERY ============ -->
+<section class="ch" id="delivery">
+  <div class="ch-head"><span class="ch-num">11</span><div class="wrap"><h2>Delivery plan &amp; swarm</h2><p>How the build is split, sequenced and proven — and when each phase is “done”.</p></div></div>
+
+  <h3>11.1 Build phases</h3>
+  <div class="tbl">
+  <table>
+    <thead><tr><th>Phase</th><th>Output</th><th>Done when</th></tr></thead>
+    <tbody>
+      <tr><td><b>0 · Blueprint</b> <span class="tag ok">this document</span></td><td>Research synthesis, site audit, architecture, contracts</td><td>Blueprint published in <code>research/</code>; decisions unambiguous</td></tr>
+      <tr><td><b>1 · Foundation</b></td><td>Workspace, env, DB role/DB, migrations for all tables, seed (284 units, rates, users, synthetic stays), API skeleton with auth/RBAC/audit/error envelope, contracts package, both app scaffolds with design tokens</td><td><code>/healthz</code> green; login works; seed visible in DB; both SPAs boot</td></tr>
+      <tr><td><b>2 · Domain build (swarm)</b></td><td>Public booking API, reservations/inventory/rates, operations modules, finance/reports/distribution, website pages + booking flow, dashboard screens — parallel workstreams on disjoint directories</td><td>Every endpoint in §7 implemented and exercised; both apps feature-complete</td></tr>
+      <tr><td><b>3 · Integration &amp; verification</b></td><td>Typecheck, API integration suite (concurrency, holds, RBAC, PII masking), Playwright E2E (book on website → see and check in on dashboard → housekeeping → check-out → invoice → cancel), visual QA, docs</td><td><code>pnpm verify</code> passes; E2E screenshots reviewed</td></tr>
+      <tr><td><b>4 · Hardening review</b></td><td>Security header/cookie/IDOR checks, backup + restore drill, README/runbook, known-limits list</td><td>Checklist in §11.4 fully ticked; no critical/high findings</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>11.2 Swarm workstreams (disjoint write scopes)</h3>
+  <div class="grid g3">
+    <div class="card"><h4>Track A · Booking core API</h4><p class="small"><code>apps/api/src/modules/public</code>, <code>reservations</code>, <code>inventory</code>, <code>rates</code>, <code>guests</code> + availability/pricing libs + tests. Owns the invariants in §5.3.</p></div>
+    <div class="card"><h4>Track B · Operations API</h4><p class="small"><code>frontdesk</code>, <code>housekeeping</code>, <code>maintenance</code>, <code>finance</code>, <code>reports</code>, <code>channels</code>, <code>integrations</code>, <code>users</code>, <code>settings</code>, <code>audit</code>, <code>notifications</code>, <code>overview</code> + worker handlers.</p></div>
+    <div class="card"><h4>Track C · Website SPA</h4><p class="small">All of <code>apps/website</code>: design system, pages, i18n FR/EN/AR, booking flow, manage booking, accessibility. Generates own imagery into <code>public/images</code>.</p></div>
+    <div class="card"><h4>Track D · Dashboard SPA</h4><p class="small">All of <code>apps/dashboard</code>: auth shell, 13 screens, role-aware UI, charts, forms, dialogs.</p></div>
+    <div class="card"><h4>Track E · QA, E2E &amp; docs</h4><p class="small"><code>tests/e2e</code>, <code>docs/</code>, README, runbook, compliance notes, security checklist; runs against the integrated system.</p></div>
+    <div class="card tint"><h4>Lead · integration</h4><p class="small">Writes the shared contracts and schema, reviews every track, resolves conflicts, keeps the servers running, re-dispatches stalled work, runs the final verification, and signs the acceptance list.</p></div>
+  </div>
+  <p class="small" style="margin-top:12px">Rules of the swarm: every agent reads the same contract (<code>packages/contracts</code> + <code>docs/API.md</code>); no agent edits another track's directory; shared helpers are frozen after Phase 1; any agent that stalls is restarted with its remaining checklist; the Lead alone merges, migrates and verifies.</p>
+
+  <h3>11.3 Acceptance test matrix</h3>
+  <div class="tbl">
+  <table>
+    <thead><tr><th>Area</th><th>Test</th><th>Expected</th></tr></thead>
+    <tbody>
+      <tr><td>Concurrency</td><td>Two parallel confirms (or holds) for the last available unit of a type</td><td>Exactly one <code>201</code>; the other <code>409 SOLD_OUT</code>; DB count never exceeds capacity</td></tr>
+      <tr><td>Idempotency</td><td>Repeat <code>POST /holds</code> and <code>POST /bookings</code> with the same key</td><td>Same hold / same reservation returned; no duplicate rows</td></tr>
+      <tr><td>Holds</td><td>Hold expires (short TTL in test) → availability restored</td><td>Inventory available without worker running; worker flips status to expired</td></tr>
+      <tr><td>Date math</td><td>Stay 10 → 12; another stay 12 → 14 on last unit</td><td>Both succeed (checkout date consumes no night)</td></tr>
+      <tr><td>Blocks</td><td>Out-of-order block on a unit reduces sellable count on those nights</td><td>Availability drops; removing block restores it</td></tr>
+      <tr><td>Price snapshot</td><td>Change rate calendar after confirmation</td><td>Reservation total and folio unchanged</td></tr>
+      <tr><td>Cancel</td><td>Refundable booking cancelled ≥ 48 h before arrival via public token</td><td>Status cancelled; nights re-sellable; status event + audit written</td></tr>
+      <tr><td>Policy</td><td>Non-refundable or late cancellation via public token</td><td><code>409 NOT_CANCELLABLE</code>; staff override path exists and is audited</td></tr>
+      <tr><td>RBAC</td><td>Housekeeper calls a finance or guest-PII endpoint</td><td><code>403 FORBIDDEN</code>; contact fields masked for allowed reads</td></tr>
+      <tr><td>Auth</td><td>Wrong password × N; revoked session; missing Origin on POST</td><td>429 back-off; 401 after revoke; 403 origin</td></tr>
+      <tr><td>E2E booking</td><td>Guest searches dates → books with pay-at-property → sees confirmation</td><td>Reservation visible in dashboard inbox with source <code>website</code></td></tr>
+      <tr><td>E2E operations</td><td>Front desk checks in → housekeeping completes/inspects → check-out → payment → invoice</td><td>Statuses, folio balance, invoice number and audit trail correct</td></tr>
+      <tr><td>Distribution</td><td>Mock inbound booking + sync job + iCal export</td><td>Booking imported idempotently with source <code>mock_ota</code>; .ics contains confirmed nights</td></tr>
+      <tr><td>Backup</td><td>Dump → restore into scratch DB → row counts match</td><td>Restore drill passes</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>11.4 Definition of done for the local release</h3>
+  <div class="grid g2">
+    <ul class="checks">
+      <li>Website on :5173 and dashboard on :5174 run as separate apps against the API on :4000.</li>
+      <li><code>pnpm db:setup</code> + <code>pnpm dev</code> from a clean clone works on this machine.</li>
+      <li>All API integration tests and Playwright E2E tests pass.</li>
+      <li>Every dashboard screen loads real seeded data; every website page is reachable by navigation.</li>
+      <li>Concurrency test proves no double sale; idempotent replay proven.</li>
+    </ul>
+    <ul class="checks">
+      <li>Role matrix enforced server-side and verified by tests.</li>
+      <li>No secrets in source; no card data model; PII masked by role.</li>
+      <li>Backup + restore drill executed and logged.</li>
+      <li>README, API reference, security and operations docs complete.</li>
+      <li>Open decisions D-01…D-16 restated, none silently “solved” in code.</li>
+    </ul>
+  </div>
+
+  <h3>11.5 Risk register</h3>
+  <div class="tbl">
+  <table>
+    <thead><tr><th>Risk</th><th>Impact</th><th>Mitigation in this build</th></tr></thead>
+    <tbody>
+      <tr><td>Accor/operator mandates another system (D-03)</td><td>Platform not adopted for operations</td><td>Standalone + adapter layer; data export; no Accor-dependent logic</td></tr>
+      <tr><td>Staff update unconnected OTAs late → double booking</td><td>Guest relocation cost</td><td>No live OTA writes claimed; manual-mode SOP documented; mock inbound tests idempotency; direct safety stock configurable</td></tr>
+      <tr><td>Real guest data loaded before CNDP/authorization</td><td>Legal &amp; reputational</td><td>Synthetic seed only; go-live checklist gates production data</td></tr>
+      <tr><td>Privileged account takeover</td><td>Guest data exposure (2026 industry incidents)</td><td>scrypt, MFA, rate limits, least privilege, audit log, no card data, PII masking</td></tr>
+      <tr><td>Worker or queue failure</td><td>Stale holds / delayed email</td><td>Time-based hold validity; idempotent jobs; retries with backoff; visible job status</td></tr>
+      <tr><td>Dependency advisory in a fast-moving package</td><td>Exploitation</td><td>Pinned minimum-safe versions; no Next.js server; <code>pnpm audit</code> in verify; upgrade runbook</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<!-- ============ 12 DECISIONS ============ -->
+<section class="ch" id="decisions">
+  <div class="ch-head"><span class="ch-num">12</span><div class="wrap"><h2>Decision log &amp; sources</h2><p>Architecture decisions recorded so the next engineer knows why, not just what.</p></div></div>
+
+  <div class="tbl">
+  <table>
+    <thead><tr><th>ADR</th><th>Decision</th><th>Rationale</th><th>Consequence</th></tr></thead>
+    <tbody>
+      <tr><td><b>001</b></td><td>Modular monolith + separate worker process</td><td>Research §5.1; one transaction for inventory, simplest to secure/back-up</td><td>Module folders are the boundary; can be extracted later if ever needed</td></tr>
+      <tr><td><b>002</b></td><td>Separate website and dashboard SPAs</td><td>User requirement; different audiences, languages, design and blast radius</td><td>Two builds/ports; shared contracts package keeps types aligned</td></tr>
+      <tr><td><b>003</b></td><td>No Next.js server; static SPAs + Fastify API</td><td>2026 Next.js/RSC advisories; no server runtime to hot-patch</td><td>No SSR — SEO handled with per-route metadata, sitemap and JSON-LD in static shell</td></tr>
+      <tr><td><b>004</b></td><td>PostgreSQL-only queue, no Redis</td><td>Research “smallest sensible stack”; transactional outbox</td><td>Worker is another process of the API codebase</td></tr>
+      <tr><td><b>005</b></td><td>Raw SQL + <code>pg</code>, Zod contracts, no ORM</td><td>Concurrency primitives (advisory locks, exclusion constraints) are first-class; avoids ORM drift</td><td>More explicit SQL in services; covered by integration tests</td></tr>
+      <tr><td><b>006</b></td><td>Pooled inventory with advisory-lock revalidation + GiST exclusion on assigned units</td><td>284 units are sold as 5 categories; physical unit assigned later</td><td>Overselling impossible at service level; assignment conflicts impossible at DB level</td></tr>
+      <tr><td><b>007</b></td><td>Custom session auth (scrypt + DB sessions + TOTP)</td><td>Small, testable surface; all requirements (revocation, MFA, rate limit) met</td><td>Must be reviewed on every change; covered by tests</td></tr>
+      <tr><td><b>008</b></td><td>Connectors mock-only; iCal export only</td><td>No provider grant exists; no scraping/bots allowed</td><td>UI labels mock data clearly; real adapters plug into the same interface after approval</td></tr>
+      <tr><td><b>009</b></td><td>Payments: pay-at-property + bank transfer; no card data</td><td>No approved PSP; PCI scope elimination</td><td>Card gateway is a feature flag and adapter placeholder</td></tr>
+      <tr><td><b>010</b></td><td>Brand palette from live theme; new typography/imagery</td><td>Continuity with lunjavillage.com without inheriting its legacy front end or unlicensed assets</td><td>Generated, owned photography and OFL fonts</td></tr>
+      <tr><td><b>011</b></td><td>Synthetic seed: 284 units, 5 types, realistic rates/plans, synthetic guests</td><td>No real guest data before approvals</td><td>Counts are editable rows, not code constants</td></tr>
+      <tr><td><b>012</b></td><td>Money as integer centimes; dates half-open; UTC timestamps</td><td>Research §6.1</td><td>All formatting through shared helpers (<code>MAD</code>, <code>Africa/Casablanca</code>)</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>Sources</h3>
+  <div class="two-col">
+    <div class="card">
+      <h4>Project research folder</h4>
+      <ul style="margin:0;font-size:13.6px">
+        <li><code>README.md</code> — project specification &amp; implementation blueprint (22 Dec 2026)</li>
+        <li><code>Lunja Village Final Report.html</code> — verified findings, vendor costs, security, Morocco</li>
+        <li><code>Lunja_Booking_System_Team_Guide.html</code> — operating model, roles, roadmap, decisions</li>
+        <li><code>Lunja Village Calculator.html</code> — Beds24 / Cloudbeds cost estimator</li>
+        <li><code>Lunja Village Reservation Report.pdf</code> — teammate reservation report (source of the Final Report checks)</li>
+        <li><code>research_notes/…/property.md · ota_connectivity.md · vendors.md · security_stack.md · morocco.md</code></li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Live sources checked for this blueprint (22 Dec 2026)</h4>
+      <ul style="margin:0;font-size:13.6px">
+        <li><a href="https://lunjavillage.com/">lunjavillage.com</a> — home, /stay/, /stay/bungalow/, /experience/, /activites/, theme <code>main.css</code>, response headers</li>
+        <li><a href="https://live.ipms247.com/booking/book-rooms-lunjavillagemadaef">IPMS247 / Yanolja booking engine</a> (via research notes)</li>
+        <li><a href="https://all.accor.com/hotel/C477/index.en.shtml">Accor C477</a> · Booking.com · Expedia · Trip.com listings (via research notes)</li>
+        <li><a href="https://connect.booking.com/">Booking.com Connectivity Portal</a> · provider developer portals (via research notes)</li>
+        <li><a href="https://mtaess.gov.ma/">Law 80-14 &amp; Decree 2-15-865</a> · <a href="https://www.cndp.ma/">CNDP Law 09-08</a> (via research notes)</li>
+        <li>npm registry metadata for pinned package versions (22 Dec 2026)</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="callout good" style="margin-top:22px">
+    <span class="ico" aria-hidden="true">✓</span>
+    <div><strong>Blueprint complete.</strong> The next artefact is the running platform: <code>apps/api</code> · <code>apps/website</code> · <code>apps/dashboard</code> · <code>packages/contracts</code>, verified end to end on localhost with synthetic data.</div>
+  </div>
+</section>
+
+<footer class="doc">
+  <span>Lunja Village Platform Blueprint · research/Lunja_Platform_Blueprint.html</span>
+  <span>Snapshot 22 December 2026 · EIDEN Group (proposed) · Synthetic data only — not approved for real guest data or live OTA writes</span>
+</footer>
+</main>
+</div>
+
+<script>
+(function(){
+  var links = Array.prototype.slice.call(document.querySelectorAll('.toc nav a'));
+  var sections = links.map(function(a){ return document.querySelector(a.getAttribute('href')); });
+  var toc = document.getElementById('toc');
+  var btn = document.getElementById('tocBtn');
+  function setActive(){
+    var y = window.scrollY + 140, current = 0;
+    sections.forEach(function(s, i){ if (s && s.offsetTop <= y) current = i; });
+    links.forEach(function(a, i){
+      a.classList.toggle('active', i === current);
+      if (i === current) a.setAttribute('aria-current','true'); else a.removeAttribute('aria-current');
+    });
+  }
+  var ticking = false;
+  window.addEventListener('scroll', function(){
+    if (!ticking) { ticking = true; window.requestAnimationFrame(function(){ setActive(); ticking = false; }); }
+  }, {passive:true});
+  setActive();
+  if (btn && toc) {
+    btn.addEventListener('click', function(){
+      var open = toc.classList.toggle('open');
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      btn.textContent = open ? 'Close' : 'Contents';
+    });
+    toc.addEventListener('click', function(e){
+      if (e.target.closest('a') && window.innerWidth <= 1080) {
+        toc.classList.remove('open'); btn.setAttribute('aria-expanded','false'); btn.textContent = 'Contents';
+      }
+    });
+  }
+  document.querySelectorAll('a[href^="#"]').forEach(function(a){
+    a.addEventListener('click', function(e){
+      var id = a.getAttribute('href');
+      if (id.length > 1 && document.querySelector(id)) {
+        e.preventDefault();
+        document.querySelector(id).scrollIntoView({behavior:'smooth', block:'start'});
+        history.replaceState(null, '', id);
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>

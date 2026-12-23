@@ -1,0 +1,50 @@
+# Lunja Village — GitHub Actions CD (TEMPLATE, NOT ENABLED).
+# Copy to .github/workflows/deploy.yml to enable; configure the repository secrets below and a protected
+# "production" environment. Manual trigger only (workflow_dispatch).
+#
+# Required secrets:
+#   DEPLOY_HOST      server hostname / IP
+#   DEPLOY_USER      SSH user allowed to run the release (passwordless sudo for systemctl restart lunja-api lunja-worker)
+#   DEPLOY_SSH_KEY   private SSH key for DEPLOY_USER
+#   DEPLOY_PATH      absolute path of the checkout on the server (e.g. /srv/lunja)
+#   DEPLOY_SSH_PORT  optional, default 22
+name: Deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Git ref to deploy (branch or tag)
+        required: true
+        default: main
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Release to production (rsync + migrate + restart)
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+      - name: Configure SSH
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.DEPLOY_SSH_KEY }}" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -p "${{ secrets.DEPLOY_SSH_PORT || 22 }}" "${{ secrets.DEPLOY_HOST }}" >> ~/.ssh/known_hosts
+      - name: Sync release to the server (keeps .env, data/, backups/, node_modules on the host)
+        run: |
+          rsync -az --delete \
+            --exclude '.git' --exclude 'node_modules' --exclude '.env' --exclude 'data' --exclude 'backups' \
+            --exclude 'test-results' --exclude 'dist' --exclude '.DS_Store' \
+            -e "ssh -p ${{ secrets.DEPLOY_SSH_PORT || 22 }}" \
+            ./ "${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}:${{ secrets.DEPLOY_PATH }}/"
+      - name: Install, build, migrate, restart, health-check
+        run: |
+          ssh -p "${{ secrets.DEPLOY_SSH_PORT || 22 }}" "${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}" \
+            "cd '${{ secrets.DEPLOY_PATH }}' && NODE_ENV=production bash scripts/deploy.sh"

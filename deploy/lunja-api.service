@@ -1,0 +1,32 @@
+[Unit]
+Description=Lunja Village API (Fastify)
+Documentation=file:///srv/lunja/docs/OPERATIONS.md
+After=network-online.target postgresql.service
+Wants=network-online.target postgresql.service
+
+[Service]
+Type=simple
+User=lunja
+Group=lunja
+WorkingDirectory=/srv/lunja
+Environment=NODE_ENV=production
+# Releases: pnpm install --frozen-lockfile && pnpm db:migrate && systemctl restart lunja-api lunja-worker
+ExecStart=/usr/bin/env pnpm --filter @lunja/api start
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=15
+KillSignal=SIGTERM
+
+# Hardening — the API only needs to read the app, write data/ (outbox, uploads) and reach PostgreSQL.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/srv/lunja/data
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target

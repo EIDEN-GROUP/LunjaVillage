@@ -1,0 +1,35 @@
+{
+  "name": "lunja-village-platform",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "description": "Lunja Village — self-hosted PMS, direct booking engine and operations dashboard",
+  "packageManager": "pnpm@12.16.1",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "concurrently -k -n api,worker,website,dashboard -c cyan,blue,green,magenta \"pnpm --filter @lunja/api dev\" \"pnpm --filter @lunja/api dev:worker\" \"pnpm --filter @lunja/website dev\" \"pnpm --filter @lunja/dashboard dev\"",
+    "dev:api": "pnpm --filter @lunja/api dev",
+    "dev:worker": "pnpm --filter @lunja/api dev:worker",
+    "dev:website": "pnpm --filter @lunja/website dev",
+    "dev:dashboard": "pnpm --filter @lunja/dashboard dev",
+    "build": "pnpm -r --workspace-concurrency=3 build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm --filter @lunja/api test",
+    "test:e2e": "playwright test",
+    "db:setup": "bash scripts/db-setup.sh",
+    "db:migrate": "pnpm --filter @lunja/api db:migrate",
+    "db:bootstrap": "pnpm --filter @lunja/api db:bootstrap",
+    "db:seed:demo": "pnpm --filter @lunja/api db:seed:demo",
+    "db:reset": "bash scripts/db-reset.sh",
+    "backup": "bash scripts/backup.sh",
+    "restore": "bash scripts/restore.sh",
+    "verify": "bash scripts/verify.sh"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "concurrently": "10.1.0",
+    "typescript": "5.9.3"
+  }
+}

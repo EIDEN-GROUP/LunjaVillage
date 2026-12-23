@@ -1,0 +1,103 @@
+# Lunja Village — production reverse proxy (Caddy 2)
+#
+# Four hostnames, replace the example domains and /srv/lunja paths:
+#   lunjavillage.com / www  → public website          (apps/website/dist)
+#   app.lunjavillage.com    → staff dashboard         (apps/dashboard/dist, built with VITE_LOGIN_URL + VITE_DASHBOARD_URL)
+#   login.lunjavillage.com  → sign-in portal           (same dashboard dist; only /login is served there)
+#   api.lunjavillage.com    → Fastify API on 127.0.0.1:4000
+#
+#   sudo cp deploy/Caddyfile /etc/caddy/Caddyfile && sudo systemctl reload caddy
+#
+# Build the dashboard with the production URLs so unauthenticated visitors are sent to the login subdomain:
+#   VITE_LOGIN_URL=https://login.lunjavillage.com VITE_DASHBOARD_URL=https://app.lunjavillage.com pnpm build
+#
+# In .env on the server set at least:
+#   NODE_ENV=production
+#   APP_URL=https://lunjavillage.com
+#   DASHBOARD_URL=https://app.lunjavillage.com
+#   LOGIN_URL=https://login.lunjavillage.com
+#   API_URL=https://api.lunjavillage.com
+#   COOKIE_DOMAIN=.lunjavillage.com      # session cookie shared by app + login subdomains
+#   TRUST_PROXY=loopback                 # Caddy is on the same host → rate limiting keys on the real client IP
+#   SESSION_SECRET=… (openssl rand -hex 32)
+#   AUTOMATION_TOKEN=… (openssl rand -hex 24) and the same value in n8n
+#   N8N_WEBHOOK_SECRET=… (openssl rand -hex 24) and the same value in n8n
+#   EMAIL_DRIVER=smtp + SMTP_URL=smtps://user:pass@smtp.host:465 + ALERT_EMAIL=ops@lunjavillage.com
+#   RATE_LIMIT_STORE=postgres            # shared counters if you run more than one API instance
+#   METRICS_TOKEN=…                      # protects /metrics (scrape with Authorization: Bearer …)
+#   ADMIN_EMAIL / ADMIN_PASSWORD / PROPERTY_* (see .env.example)
+#   WEBHOOK_ALLOW_PRIVATE_NETWORKS=true  # only if n8n runs on localhost / your private network
+
+(common_headers) {
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		-Server
+	}
+}
+
+lunjavillage.com, www.lunjavillage.com {
+	root * /srv/lunja/apps/website/dist
+	encode zstd gzip
+	try_files {path} /index.html
+	file_server
+
+	import common_headers
+	header {
+		Referrer-Policy "strict-origin-when-cross-origin"
+		X-Frame-Options "DENY"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+	}
+	header /assets/* Cache-Control "public, max-age=31536000, immutable"
+}
+
+app.lunjavillage.com {
+	root * /srv/lunja/apps/dashboard/dist
+	encode zstd gzip
+	try_files {path} /index.html
+	file_server
+
+	# Staff dashboard: restrict to the office / VPN range in addition to login + MFA.
+	# @outside not remote_ip 203.0.113.0/24
+	# respond @outside "Forbidden" 403
+
+	import common_headers
+	header {
+		X-Frame-Options "DENY"
+		Referrer-Policy "no-referrer"
+		X-Robots-Tag "noindex, nofollow"
+	}
+	header /assets/* Cache-Control "public, max-age=31536000, immutable"
+	header / Cache-Control "no-store"
+	header /index.html Cache-Control "no-store"
+}
+
+login.lunjavillage.com {
+	# Sign-in portal: same dashboard build; the SPA serves only /login on this host and redirects to the dashboard.
+	root * /srv/lunja/apps/dashboard/dist
+	encode zstd gzip
+	try_files {path} /index.html
+	file_server
+
+	import common_headers
+	header {
+		X-Frame-Options "DENY"
+		Referrer-Policy "no-referrer"
+		X-Robots-Tag "noindex, nofollow"
+	}
+	header /assets/* Cache-Control "public, max-age=31536000, immutable"
+	header / Cache-Control "no-store"
+	header /index.html Cache-Control "no-store"
+}
+
+api.lunjavillage.com {
+	encode zstd gzip
+	import common_headers
+	request_body {
+		max_size 5MB
+	}
+	# /metrics can stay private to the host (scraped from localhost) or be protected with METRICS_TOKEN.
+	# @metrics_not_local not remote_ip 127.0.0.1 ::1
+	# respond @metrics_not_local 403
+	reverse_proxy 127.0.0.1:4000
+}

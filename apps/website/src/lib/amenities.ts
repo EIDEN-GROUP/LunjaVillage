@@ -1,0 +1,35 @@
+import {
+  Bath,
+  Car,
+  Coffee,
+  CookingPot,
+  Flame,
+  Lock,
+  Snowflake,
+  Sparkles,
+  Sun,
+  Trees,
+  Tv,
+  Waves,
+  Wifi,
+  type LucideIcon,
+} from 'lucide-react';
+
+/** Icon per amenity key returned by the public API. */
+export const AMENITY_ICONS: Record<string, LucideIcon> = {
+  air_conditioning: Snowflake,
+  bathtub: Bath,
+  coffee_machine: Coffee,
+  kitchen: CookingPot,
+  terrace: Sun,
+  wifi: Wifi,
+  tv: Tv,
+  safe: Lock,
+  parking: Car,
+  pool_access: Waves,
+  housekeeping: Sparkles,
+  sea_view: Waves,
+  garden_view: Trees,
+  pool_view: Waves,
+  heating: Flame,
+};
