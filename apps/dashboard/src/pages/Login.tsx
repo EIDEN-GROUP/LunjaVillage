@@ -3,7 +3,8 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Eye, EyeOff, Lock, Mail, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../auth/AuthContext';
 import { ApiError, errorMessage } from '../lib/api';
-import { LunjaMark } from '../components/Shell';
+import logoNavy from '../assets/horizontal-navy.svg';
+import villagePhoto from '../assets/login-village.jpg';
 import { goAfterLogin, isLoginPortalHost } from '../lib/authUrls';
 import { Button, Field, Input } from '../components/ui';
 
@@ -17,7 +18,7 @@ function loginErrorText(err: unknown): { title: string; body: string } {
         return {
           title: 'Compte bloqué pour le moment',
           body: until
-            ? `Too many failed attempts. Try again after ${new Date(until).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}.`
+            ? `Trop d'essais. Réessayez après ${new Date(until).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}.`
             : 'Trop d\'essais. Attendez quelques minutes avant de réessayer.',
         };
       }
@@ -32,56 +33,6 @@ function loginErrorText(err: unknown): { title: string; body: string } {
     }
   }
   return { title: 'Connexion impossible', body: errorMessage(err) };
-}
-
-/**
- * Coastal dusk illustration for the sign-in panel. Flat colour fields rather than gradients: the sun sits low
- * over the Atlantic, with the village huts on the headland. Colours follow the Lunja mark (teal water, peach sun).
- */
-function CoastArtwork() {
-  return (
-    <svg viewBox="0 0 800 300" preserveAspectRatio="xMidYMax slice" className="h-full w-full" aria-hidden focusable="false">
-      {/* sky sun */}
-      <circle cx="596" cy="96" r="58" fill="#f0b27a" />
-      <circle cx="596" cy="96" r="58" fill="#b45a46" opacity="0.18" />
-      {/* far headland */}
-      <path d="M0 150 C 90 138, 150 122, 236 132 C 320 142, 360 160, 430 166 L 430 190 L 0 190 Z" fill="#132135" />
-      {/* village huts on the headland */}
-      <g>
-        <rect x="86" y="126" width="26" height="16" rx="1.5" fill="#f4ede0" />
-        <path d="M82 126 L99 113 L116 126 Z" fill="#e7dcc7" />
-        <rect x="96" y="132" width="5" height="10" fill="#b45a46" />
-        <rect x="128" y="120" width="22" height="14" rx="1.5" fill="#efe6d4" />
-        <path d="M124 120 L139 108 L154 120 Z" fill="#dccfb6" />
-        <rect x="136" y="125" width="4" height="9" fill="#0f6b78" />
-        <rect x="62" y="134" width="18" height="12" rx="1.5" fill="#e9dfcb" />
-        <path d="M59 134 L71 124 L83 134 Z" fill="#d6c8ae" />
-        <rect x="164" y="132" width="20" height="12" rx="1.5" fill="#efe6d4" />
-        <path d="M161 132 L174 122 L187 132 Z" fill="#dccfb6" />
-      </g>
-      {/* distant sea */}
-      <rect x="0" y="188" width="800" height="112" fill="#0c4453" />
-      {/* sun reflection */}
-      <g fill="#f0b27a">
-        <rect x="566" y="196" width="60" height="4" rx="2" opacity="0.55" />
-        <rect x="576" y="208" width="40" height="4" rx="2" opacity="0.42" />
-        <rect x="584" y="220" width="24" height="3" rx="1.5" opacity="0.32" />
-        <rect x="590" y="231" width="12" height="3" rx="1.5" opacity="0.24" />
-      </g>
-      {/* mid sea band */}
-      <path d="M0 224 C 120 214, 210 232, 330 224 C 450 216, 540 234, 660 226 C 720 222, 770 226, 800 224 L 800 300 L 0 300 Z" fill="#0b3a49" />
-      {/* wave lines */}
-      <g fill="none" stroke="#2b8a9a" strokeWidth="2" strokeLinecap="round" opacity="0.45">
-        <path d="M40 248 c 22 -8 42 -8 64 0 s 42 8 64 0" />
-        <path d="M250 266 c 22 -8 42 -8 64 0 s 42 8 64 0" />
-        <path d="M520 252 c 22 -8 42 -8 64 0 s 42 8 64 0" />
-        <path d="M110 280 c 22 -8 42 -8 64 0 s 42 8 64 0" />
-        <path d="M610 282 c 22 -8 42 -8 64 0 s 42 8 64 0" />
-      </g>
-      {/* right headland, closer */}
-      <path d="M800 236 C 748 232, 706 244, 668 262 C 642 274, 620 288, 606 300 L 800 300 Z" fill="#102a3b" />
-    </svg>
-  );
 }
 
 export default function LoginPage() {
@@ -161,58 +112,39 @@ export default function LoginPage() {
   };
 
   const errorBox = error ? (
-    <div role="alert" className="mt-6 rounded-xl border border-danger-600/25 bg-danger-100/70 px-3.5 py-3">
+    <div role="alert" className="mt-6 rounded-[18px] bg-danger-100/70 px-5 py-4">
       <div className="text-[15px] font-medium text-danger-700">{error.title}</div>
-      <div className="mt-0.5 text-xs leading-relaxed text-danger-700/90">{error.body}</div>
+      <div className="mt-0.5 text-[15px] leading-relaxed text-danger-700/90">{error.body}</div>
     </div>
   ) : null;
 
   return (
-    <div className="min-h-screen bg-canvas lg:grid lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)]">
-      {/* Identity panel */}
-      <aside className="relative hidden overflow-hidden bg-ink-950 text-white lg:flex lg:flex-col">
-        <header className="flex items-center gap-3 px-12 pt-10">
-          <LunjaMark className="h-10 w-10" />
-          <div>
-            <div className="font-display text-[19px] leading-tight font-medium tracking-tight">Lunja Village</div>
-            <div className="text-[14px] text-ink-300">Espace équipe</div>
-          </div>
-        </header>
-
-        <div className="flex flex-1 flex-col justify-center px-12 py-10 xl:px-16">
-          <h1 className="font-display max-w-[11ch] text-[46px] leading-[1.02] font-medium tracking-tight xl:text-[56px]">
-            Tout le village, au même endroit.
-          </h1>
-          <p className="mt-5 max-w-[44ch] text-[14.5px] leading-relaxed text-ink-200">
-            Réservations, arrivées, ménage, tarifs et finances de Lunja Village, au bord de l'Atlantique à Imi Ouaddar.
-          </p>
-          <p className="mt-8 text-[14px] text-ink-400">Imi Ouaddar, Agadir</p>
-        </div>
-
-        <div className="relative h-[32%] min-h-[190px] w-full shrink-0">
-          <CoastArtwork />
+    <div className="min-h-screen bg-canvas p-3 sm:p-5 lg:grid lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-5">
+      {/* the village, seen from the sky */}
+      <aside className="relative hidden overflow-hidden rounded-[32px] lg:block">
+        <img src={villagePhoto} alt="Lunja Village vu du ciel au coucher du soleil, face à l'océan" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: '50% 42%' }} />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 p-10 xl:p-12 text-white">
+          <p className="max-w-[16ch] text-[clamp(2.2rem,3.4vw,3.2rem)] leading-[1.08] tracking-tight">Tout le village, au même endroit.</p>
+          <p className="mt-4 max-w-[40ch] text-[17px] leading-relaxed text-white/85">Réservations, arrivées, calendriers et canaux de Lunja Village, à Imi Ouaddar.</p>
         </div>
       </aside>
 
-      {/* Form panel */}
-      <main className="flex min-h-screen flex-col">
-        <div className="flex items-center gap-2.5 px-6 pt-6 lg:hidden">
-          <LunjaMark className="h-9 w-9" />
-          <div>
-            <div className="font-display text-[17px] leading-tight font-medium tracking-tight text-ink-900">Lunja Village</div>
-            <div className="text-[14px] text-ink-500">Espace équipe</div>
-          </div>
+      {/* form */}
+      <main className="flex min-h-[calc(100vh-1.5rem)] flex-col rounded-[32px] bg-white sm:min-h-[calc(100vh-2.5rem)]">
+        <div className="px-7 pt-8 sm:px-10 sm:pt-10">
+          <img src={logoNavy} alt="Lunja Village" className="h-11 w-auto" />
         </div>
 
-        <div className="flex flex-1 items-center justify-center px-5 py-10 sm:px-10">
-          <div className="w-full max-w-[380px]">
+        <div className="flex flex-1 items-center justify-center px-7 py-10 sm:px-10">
+          <div className="w-full max-w-[420px]">
             {challenge ? (
               <>
                 <div className="flex items-center gap-2 text-primary-700">
                   <ShieldCheck size={18} aria-hidden />
                   <span className="text-[14px] font-medium">Double vérification</span>
                 </div>
-                <h1 className="font-display mt-2 text-[34px] leading-[1.08] font-medium tracking-tight text-ink-900">Entrez votre code</h1>
+                <h1 className="mt-2 text-[clamp(2rem,3vw,2.6rem)] leading-[1.08] tracking-tight text-ink-900">Entrez votre code</h1>
                 <p className="mt-2 text-[15px] leading-relaxed text-ink-600">
                   Tapez le code à 6 chiffres de votre application pour <strong className="font-medium text-ink-800">{email.trim()}</strong>.
                 </p>
@@ -234,7 +166,7 @@ export default function LoginPage() {
                       aria-invalid={!!error || undefined}
                     />
                   </Field>
-                  <Button type="submit" variant="primary" size="md" loading={submitting} className="h-11 w-full text-sm">
+                  <Button type="submit" variant="primary" size="md" loading={submitting} className="h-14 w-full text-[16px]">
                     Vérifier et se connecter
                   </Button>
                   <button
@@ -243,7 +175,7 @@ export default function LoginPage() {
                       setChallenge(null);
                       setError(null);
                     }}
-                    className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-600 hover:text-ink-900"
+                    className="inline-flex items-center gap-1.5 text-[15px] font-medium text-ink-600 hover:text-ink-900"
                   >
                     <ArrowLeft size={13} aria-hidden /> Utiliser un autre compte
                   </button>
@@ -251,9 +183,9 @@ export default function LoginPage() {
               </>
             ) : (
               <>
-                <h1 className="font-display text-[36px] leading-[1.05] font-medium tracking-tight text-ink-900">Se connecter</h1>
-                <p className="mt-2 text-[15px] leading-relaxed text-ink-600">
-                  Utilisez votre compte équipe. Ce que vous voyez dépend de votre rôle.
+                <h1 className="text-[clamp(2.2rem,3vw,2.8rem)] leading-[1.08] tracking-tight text-ink-900">Bon retour</h1>
+                <p className="mt-3 text-[17px] leading-relaxed text-ink-600">
+                  Connectez‑vous avec votre compte équipe.
                 </p>
 
                 {errorBox}
@@ -261,23 +193,23 @@ export default function LoginPage() {
                 <form onSubmit={onCredentials} className="mt-7 space-y-4" noValidate>
                   <Field label="E-mail professionnel" htmlFor="email" required>
                     <div className="relative">
-                      <Mail size={15} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-ink-400" aria-hidden />
+                      <Mail size={18} className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-ink-400" aria-hidden />
                       <Input
                         id="email"
                         type="email"
                         autoFocus
                         autoComplete="username"
-                        placeholder="you@lunjavillage.com"
+                        placeholder="vous@lunjavillage.com"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
-                        className="h-11 pl-9 text-sm"
+                        className="h-14 pl-11 text-[16px]"
                         aria-invalid={!!error || undefined}
                       />
                     </div>
                   </Field>
                   <Field label="Mot de passe" htmlFor="password" required>
                     <div className="relative">
-                      <Lock size={15} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-ink-400" aria-hidden />
+                      <Lock size={18} className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-ink-400" aria-hidden />
                       <Input
                         id="password"
                         type={showPassword ? 'text' : 'password'}
@@ -285,25 +217,25 @@ export default function LoginPage() {
                         placeholder="Votre mot de passe"
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
-                        className="h-11 pr-10 pl-9 text-sm"
+                        className="h-14 pr-12 pl-11 text-[16px]"
                         aria-invalid={!!error || undefined}
                       />
                       <button
                         type="button"
                         onClick={() => setShowPassword((s) => !s)}
-                        className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded p-1 text-ink-500 hover:bg-ink-100 hover:text-ink-800"
+                        className="absolute top-1/2 right-3 -translate-y-1/2 rounded-full p-2 text-ink-500 hover:bg-ink-100 hover:text-ink-800"
                         aria-label={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
                       >
-                        {showPassword ? <EyeOff size={15} aria-hidden /> : <Eye size={15} aria-hidden />}
+                        {showPassword ? <EyeOff size={18} aria-hidden /> : <Eye size={18} aria-hidden />}
                       </button>
                     </div>
                   </Field>
-                  <Button type="submit" variant="primary" size="md" loading={submitting} className="h-11 w-full text-sm">
+                  <Button type="submit" variant="primary" size="md" loading={submitting} className="h-14 w-full text-[16px]">
                     {submitting ? 'Connexion…' : 'Se connecter'}
                   </Button>
                 </form>
 
-                <p className="mt-7 text-[14px] leading-relaxed text-ink-500">
+                <p className="mt-7 text-[15px] leading-relaxed text-ink-500">
                   Mot de passe oublié ? Demandez à la direction.
                 </p>
               </>
@@ -311,8 +243,8 @@ export default function LoginPage() {
           </div>
         </div>
 
-        <footer className="px-5 pb-6 text-center text-[14px] text-ink-500">
-          © {new Date().getFullYear()} Lunja Village · Staff access
+        <footer className="px-7 pb-7 text-[14px] text-ink-500 sm:px-10">
+          © {new Date().getFullYear()} Lunja Village · Accès équipe
         </footer>
       </main>
     </div>
