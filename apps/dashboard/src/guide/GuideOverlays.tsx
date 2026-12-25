@@ -106,6 +106,31 @@ function LangSelect() {
   );
 }
 
+/** Puts the card right next to the highlighted element, with a small arrow pointing at it. */
+function placeCard(rect: Rect | null): { style: React.CSSProperties; arrow?: React.CSSProperties } {
+  const W = Math.min(400, window.innerWidth - 24);
+  const H = 250;
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  if (!rect) return { style: { left: (vw - W) / 2, top: Math.max(24, (vh - H) / 2) } };
+  const gap = 18;
+  const clampTop = (t: number) => Math.max(12, Math.min(t, vh - H - 12));
+  const clampLeft = (l: number) => Math.max(12, Math.min(l, vw - W - 12));
+  // right of the element (sidebar items)
+  if (rect.left + rect.width + gap + W < vw - 12) {
+    const top = clampTop(rect.top + rect.height / 2 - 60);
+    return { style: { left: rect.left + rect.width + gap, top }, arrow: { left: -7, top: Math.max(16, Math.min(rect.top + rect.height / 2 - top - 8, H - 30)) } };
+  }
+  // below the element (top bar buttons)
+  if (rect.top + rect.height + gap + H < vh) {
+    const left = clampLeft(rect.left + rect.width / 2 - W / 2);
+    return { style: { left, top: rect.top + rect.height + gap }, arrow: { top: -7, left: Math.max(16, Math.min(rect.left + rect.width / 2 - left - 8, W - 30)) } };
+  }
+  // above
+  const left = clampLeft(rect.left + rect.width / 2 - W / 2);
+  return { style: { left, top: Math.max(12, rect.top - gap - H) } };
+}
+
 /** Guided tutorial: spotlight highlight + skip controls + progress. */
 export function TourOverlay() {
   const g = useGuide();
@@ -133,6 +158,7 @@ export function TourOverlay() {
 
   if (!g.tourOpen || !step) return null;
   const total = Math.max(1, g.stepCount);
+  const pos = placeCard(target ? rect : null);
   const isLast = g.stepIndex >= total - 1;
 
   return (
@@ -143,10 +169,12 @@ export function TourOverlay() {
         aria-modal="true"
         aria-label={step.title[g.lang]}
         dir={g.dir}
-        className="fixed bottom-4 left-1/2 z-10 w-[min(470px,calc(100vw-1.5rem))] -translate-x-1/2 rounded-2xl bg-white p-4 shadow-2xl ring-1 ring-ink-900/10 sm:bottom-6 sm:p-5"
+        className="fixed z-10 w-[min(400px,calc(100vw-1.5rem))] rounded-[24px] bg-white p-5 shadow-2xl transition-all duration-200"
+        style={pos.style}
       >
+        {pos.arrow ? <span aria-hidden className="absolute h-4 w-4 rotate-45 bg-white" style={pos.arrow} /> : null}
         <div className="flex items-center justify-between gap-2">
-          <span className="text-[13px] font-bold tracking-wide text-primary-700 uppercase">
+          <span className="text-[14px] font-medium text-ink-500">
             {g.t.stepOf.replace('{n}', String(g.stepIndex + 1)).replace('{total}', String(total))}
           </span>
           <div className="flex items-center gap-1.5">
@@ -161,8 +189,8 @@ export function TourOverlay() {
             </button>
           </div>
         </div>
-        <h2 className="mt-2 text-[17px] leading-snug font-extrabold tracking-tight text-ink-900">{step.title[g.lang]}</h2>
-        <p className="mt-1.5 text-[15px] leading-relaxed whitespace-pre-line text-ink-600">{step.body[g.lang]}</p>
+        <h2 className="mt-2 font-display text-[34px] leading-none uppercase text-ink-900">{step.title[g.lang]}</h2>
+        <p className="mt-2 text-[16px] leading-relaxed whitespace-pre-line text-ink-700">{step.body[g.lang]}</p>
         <div className="mt-3 h-1 overflow-hidden rounded-full bg-ink-100" aria-hidden>
           <div className="h-full rounded-full bg-primary-600 transition-all" style={{ width: `${((g.stepIndex + 1) / total) * 100}%` }} />
         </div>

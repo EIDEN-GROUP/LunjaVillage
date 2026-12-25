@@ -245,14 +245,6 @@ function SidebarFoot() {
   if (!user) return null;
   return (
     <div className="space-y-3 px-4 pb-5">
-      <div className="grid grid-cols-2 gap-1.5 rounded-[18px] bg-[#E2F0CC] p-1.5">
-        <button type="button" onClick={g.startTour} className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-white px-2 py-2.5 text-[14px] font-medium text-ink-900 hover:bg-ink-100">
-          <GraduationCap size={16} aria-hidden /> Visite
-        </button>
-        <button type="button" onClick={() => g.setChatOpen(!g.chatOpen)} className="whitespace-nowrap rounded-full px-2 py-2.5 text-[14px] font-medium text-ink-800 hover:bg-white/60">
-          Question ?
-        </button>
-      </div>
       <div className="flex items-center gap-3 border-t border-ink-100 px-1 pt-4">
         <Avatar name={user.fullName} />
         <span className="min-w-0 flex-1">
@@ -699,6 +691,7 @@ function Topbar({ onOpenMenu, onOpenSearch }: { onOpenMenu: () => void; onOpenSe
   const location = useLocation();
   const page = resolvePage(location.pathname);
   const { can } = useAuth();
+  const guide = useGuide();
   return (
     <header className="relative z-40 flex min-h-[64px] items-center gap-3 bg-canvas px-4 pt-4 sm:px-6 lg:px-8 lg:pt-7">
       <button
@@ -718,7 +711,7 @@ function Topbar({ onOpenMenu, onOpenSearch }: { onOpenMenu: () => void; onOpenSe
             type="button"
             onClick={onOpenSearch}
             data-tour="global-search"
-            className="hidden h-14 w-64 items-center gap-3 rounded-full bg-white px-5 text-left text-[16px] text-ink-400 transition-colors hover:text-ink-600 md:flex xl:w-80"
+            className="hidden h-14 w-64 items-center gap-3 rounded-full bg-white px-5 text-left text-[16px] text-ink-400 transition-colors hover:text-ink-600 md:flex md:w-56 2xl:w-80"
             aria-label="Ouvrir la recherche"
           >
             <Search size={20} aria-hidden />
@@ -731,12 +724,20 @@ function Topbar({ onOpenMenu, onOpenSearch }: { onOpenMenu: () => void; onOpenSe
             <Search size={17} aria-hidden />
           </button>
         ) : null}
+        <div data-tour="guide-buttons" className="hidden items-center gap-1 rounded-full bg-[#E2F0CC] p-1.5 sm:flex">
+          <button type="button" onClick={guide.startTour} className="inline-flex h-11 items-center gap-2 rounded-full bg-white px-4 text-[15px] font-medium text-ink-900 hover:bg-ink-100">
+            <GraduationCap size={18} aria-hidden /> Visite
+          </button>
+          <button type="button" onClick={() => guide.setChatOpen(!guide.chatOpen)} className="inline-flex h-11 items-center rounded-full px-4 text-[15px] font-medium text-ink-900 hover:bg-white/60">
+            Aide
+          </button>
+        </div>
         <Link to="/contact-messages" className="hidden h-14 w-14 items-center justify-center rounded-full bg-white text-ink-900 hover:bg-ink-100 sm:inline-flex" aria-label="Messages">
           <MessageSquare size={21} strokeWidth={1.7} aria-hidden />
         </Link>
         <NotificationsMenu />
         {can('reservations:write') ? (
-          <Link to="/reservations?new=1" className="inline-flex h-12 items-center gap-2 rounded-full bg-ink-900 px-4 text-[16px] font-medium text-white hover:bg-ink-800 sm:h-14 sm:px-7">
+          <Link to="/reservations?new=1" data-tour="new-booking" className="inline-flex h-12 items-center gap-2 rounded-full bg-ink-900 px-4 text-[16px] font-medium text-white hover:bg-ink-800 sm:h-14 sm:px-7">
             <Plus size={20} aria-hidden /> <span className="hidden sm:inline">Nouvelle réservation</span>
           </Link>
         ) : null}
