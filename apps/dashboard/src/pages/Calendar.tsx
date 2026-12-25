@@ -1,3 +1,6 @@
+import { Link } from 'react-router-dom';
+import { Globe } from 'lucide-react';
+import { BookingLogo, ExpediaLogo } from '../components/ChannelLogos';
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { CalendarPlus, ChevronLeft, ChevronRight, CalendarRange } from 'lucide-react';
@@ -51,11 +54,21 @@ export default function CalendarPage() {
   return (
     <div>
       <PageHeader
-        title="Calendrier des réservations"
+        title="Calendrier, tous canaux"
         subtitle="Deux semaines d'un coup d'œil : occupation, arrivées et départs par logement."
         actions={
-          <>
-          </>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-[15px] text-ink-600">Calendrier par canal :</span>
+            <Link to="/canaux/site?vue=calendrier" className="inline-flex h-11 items-center gap-2 rounded-full bg-white px-4 text-[15px] font-medium text-ink-800 hover:bg-ink-100">
+              <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#C9BBF7]"><Globe size={14} aria-hidden /></span> Site web
+            </Link>
+            <Link to="/canaux/booking?vue=calendrier" className="inline-flex h-11 items-center gap-2 rounded-full bg-white px-4 text-[15px] font-medium text-ink-800 hover:bg-ink-100">
+              <BookingLogo size={22} /> Booking.com
+            </Link>
+            <Link to="/canaux/expedia?vue=calendrier" className="inline-flex h-11 items-center gap-2 rounded-full bg-white px-4 text-[15px] font-medium text-ink-800 hover:bg-ink-100">
+              <ExpediaLogo size={22} /> Expedia
+            </Link>
+          </div>
         }
       />
 

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
-import { CalendarCheck2, CalendarX2, Inbox, LogIn, Wallet } from 'lucide-react';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { CalendarCheck2, CalendarDays, CalendarX2, ChevronLeft, ChevronRight, Inbox, List, LogIn, Wallet } from 'lucide-react';
 import type { AllocationBoard, ReservationSummary } from '@lunja/contracts';
 import { api, apiList } from '../lib/api';
 import { addDays, formatDate, formatMoney, localized, todayInTz } from '../lib/format';
@@ -55,6 +55,14 @@ export default function ChannelPanelPage() {
   const navigate = useNavigate();
   const today = todayInTz(user?.property.timezone);
   const [view, setView] = useState<View>('upcoming');
+  const [params, setParams] = useSearchParams();
+  const mode = params.get('vue') === 'calendrier' ? 'calendar' : 'list';
+  const setMode = (m: 'list' | 'calendar') => {
+    const next = new URLSearchParams(params);
+    if (m === 'calendar') next.set('vue', 'calendrier');
+    else next.delete('vue');
+    setParams(next, { replace: true });
+  };
 
   const upcoming = useAsync(
     () =>
@@ -117,7 +125,7 @@ export default function ChannelPanelPage() {
         {(Object.keys(CHANNEL_PANELS) as ChannelPanelKey[]).map((k) => (
           <Link
             key={k}
-            to={`/canaux/${k}`}
+            to={`/canaux/${k}${mode === 'calendar' ? '?vue=calendrier' : ''}`}
             aria-current={k === key ? 'page' : undefined}
             className={`inline-flex h-12 items-center gap-2.5 rounded-full px-5 text-[16px] font-medium transition-colors ${
               k === key ? 'bg-ink-900 text-white' : 'bg-white text-ink-800 hover:bg-ink-100'
@@ -172,6 +180,38 @@ export default function ChannelPanelPage() {
         </div>
       </div>
 
+      <div className="inline-flex rounded-full bg-white p-1.5" role="tablist" aria-label="Affichage">
+        {(
+          [
+            ['list', 'Réservations', List],
+            ['calendar', 'Calendrier', CalendarDays],
+          ] as const
+        ).map(([m, label, Icon]) => (
+          <button
+            key={m}
+            type="button"
+            role="tab"
+            aria-selected={mode === m}
+            onClick={() => setMode(m)}
+            className={`inline-flex h-11 items-center gap-2 rounded-full px-5 text-[16px] font-medium transition-colors ${
+              mode === m ? 'bg-[#C9BBF7] text-ink-900' : 'text-ink-700 hover:bg-canvas'
+            }`}
+          >
+            <Icon size={18} aria-hidden /> {label}
+          </button>
+        ))}
+      </div>
+
+      {mode === 'calendar' ? (
+        <ChannelCalendar
+          name={cfg.name}
+          tint={cfg.tint}
+          pool={cfg.pool}
+          today={today}
+          bookings={[...(upcoming.data?.data ?? []), ...(past.data?.data ?? [])]}
+          onOpen={(id) => navigate(`/reservations/${id}`)}
+        />
+      ) : (
       <SectionCard
         title={`Réservations ${key === 'site' ? 'du site' : `de ${cfg.name}`}`}
         action={
@@ -244,6 +284,7 @@ export default function ChannelPanelPage() {
           </ul>
         )}
       </SectionCard>
+      )}
     </div>
   );
 }
@@ -269,5 +310,136 @@ function ChannelMark({ k, size }: { k: ChannelPanelKey; size: number }) {
     <span className="inline-flex items-center justify-center rounded-full bg-[#C9BBF7] text-ink-900" style={{ width: size, height: size }}>
       <Globe size={Math.round(size * 0.6)} aria-hidden />
     </span>
+  );
+}
+
+/* ───────── one month, this channel only ───────── */
+
+const WEEK = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
+
+function ChannelCalendar({
+  name,
+  tint,
+  pool,
+  today,
+  bookings,
+  onOpen,
+}: {
+  name: string;
+  tint: string;
+  pool: string;
+  today: string;
+  bookings: ReservationSummary[];
+  onOpen: (id: string) => void;
+}) {
+  const [month, setMonth] = useState(today.slice(0, 7)); // YYYY-MM
+  const first = `${month}-01`;
+  const y = Number(month.slice(0, 4));
+  const m = Number(month.slice(5, 7));
+  const daysIn = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const last = addDays(first, daysIn);
+  const lead = (new Date(`${first}T12:00:00Z`).getUTCDay() + 6) % 7;
+  const shift = (n: number) => {
+    const d = new Date(Date.UTC(y, m - 1 + n, 1));
+    setMonth(d.toISOString().slice(0, 7));
+  };
+
+  const board = useAsync(() => api<AllocationBoard>('/allocations/board', { query: { from: first, to: last } }), [first, last]);
+
+  // Share of this channel, per night, summed over the types of home that are split.
+  const shareByDay = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const d of board.data?.days ?? []) {
+      let a = 0;
+      let split = false;
+      for (const t of d.types) {
+        const p = t.pools.find((x) => x.channelCode === pool);
+        if (t.mode === 'allocated' && p) {
+          a += p.allocated;
+          split = true;
+        }
+      }
+      if (split) map.set(d.date, a);
+    }
+    return map;
+  }, [board.data, pool]);
+
+  const live = bookings.filter((b) => b.status !== 'cancelled');
+  const days = Array.from({ length: daysIn }, (_, i) => addDays(first, i));
+  const title = new Date(`${first}T12:00:00Z`).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+
+  return (
+    <SectionCard
+      title={`Calendrier ${name}`}
+      subtitle={`Uniquement les réservations de ${name}. Les autres canaux ont leur propre calendrier.`}
+      action={
+        <div className="flex items-center gap-2">
+          <button type="button" onClick={() => shift(-1)} aria-label="Mois précédent" className="grid h-11 w-11 place-items-center rounded-full bg-canvas hover:bg-ink-100">
+            <ChevronLeft size={20} />
+          </button>
+          <span className="min-w-[10rem] text-center text-[18px] capitalize text-ink-900">{title}</span>
+          <button type="button" onClick={() => shift(1)} aria-label="Mois suivant" className="grid h-11 w-11 place-items-center rounded-full bg-canvas hover:bg-ink-100">
+            <ChevronRight size={20} />
+          </button>
+        </div>
+      }
+    >
+      <div className="grid grid-cols-7 gap-1.5 text-center text-[14px] text-ink-500 md:gap-2">
+        {WEEK.map((w) => (
+          <span key={w} className="py-1">{w}</span>
+        ))}
+      </div>
+      <div className="mt-1 grid grid-cols-7 gap-1.5 md:gap-2">
+        {Array.from({ length: lead }, (_, i) => (
+          <span key={`e${i}`} />
+        ))}
+        {days.map((d) => {
+          const staying = live.filter((b) => b.checkIn <= d && b.checkOut > d);
+          const arriving = live.filter((b) => b.checkIn === d);
+          const rooms = staying.reduce((s, b) => s + (b.rooms || 1), 0);
+          const share = shareByDay.get(d);
+          const isToday = d === today;
+          const past = d < today;
+          return (
+            <div
+              key={d}
+              className={`flex min-h-[4.2rem] flex-col rounded-[14px] p-1.5 text-left md:min-h-[7.5rem] md:rounded-[18px] md:p-3 ${
+                past ? 'bg-canvas/60 text-ink-400' : 'bg-canvas'
+              } ${isToday ? 'ring-2 ring-ink-900' : ''}`}
+            >
+              <span className="text-[15px] text-ink-900 tabular-nums md:text-[17px]">{Number(d.slice(8))}</span>
+              {rooms > 0 ? (
+                <span className="mt-auto rounded-lg px-1.5 py-0.5 text-[14px] text-ink-900 md:px-2 md:py-1" style={{ background: tint }}>
+                  {rooms}
+                  <span className="hidden md:inline">{share !== undefined ? ` sur ${share}` : ''} {rooms > 1 ? 'occupés' : 'occupé'}</span>
+                </span>
+              ) : share !== undefined ? (
+                <span className="mt-auto hidden text-[14px] text-ink-500 md:block">0 sur {share}</span>
+              ) : null}
+              <span className="mt-1 hidden flex-col gap-1 md:flex">
+                {arriving.slice(0, 2).map((b) => (
+                  <button
+                    key={b.id}
+                    type="button"
+                    onClick={() => onOpen(b.id)}
+                    className="truncate rounded-md bg-white px-2 py-0.5 text-left text-[14px] text-ink-800 hover:bg-ink-100"
+                    title={`Arrivée : ${b.guest.firstName} ${b.guest.lastName}`}
+                  >
+                    <LogIn size={13} className="mr-1 inline" aria-hidden />
+                    {b.guest.lastName || b.guest.firstName}
+                  </button>
+                ))}
+                {arriving.length > 2 ? <span className="text-[14px] text-ink-500">+{arriving.length - 2} arrivées</span> : null}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+      <div className="mt-5 flex flex-wrap gap-5 text-[15px] text-ink-600">
+        <span className="flex items-center gap-2"><span className="h-4 w-4 rounded" style={{ background: tint }} /> Logements occupés par {name}</span>
+        <span className="flex items-center gap-2"><span className="inline-flex items-center gap-1 rounded bg-white px-1.5 text-[14px]"><LogIn size={13} aria-hidden /> Nom</span> Arrivée ce jour‑là</span>
+        <span className="flex items-center gap-2"><span className="h-4 w-4 rounded ring-2 ring-ink-900" /> Aujourd’hui</span>
+      </div>
+    </SectionCard>
   );
 }
