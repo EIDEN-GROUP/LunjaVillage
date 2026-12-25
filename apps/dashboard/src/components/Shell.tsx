@@ -253,12 +253,12 @@ function SidebarFoot() {
   if (!user) return null;
   return (
     <div className="space-y-3 px-4 pb-5">
-      <div className="flex items-center gap-2 rounded-[18px] bg-[#E2F0CC] p-2">
-        <button type="button" onClick={g.startTour} className="inline-flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-white px-3 py-2.5 text-[14px] font-medium text-ink-900 hover:bg-ink-100">
-          <GraduationCap size={17} aria-hidden /> Visite guidée
+      <div className="grid grid-cols-2 gap-1.5 rounded-[18px] bg-[#E2F0CC] p-1.5">
+        <button type="button" onClick={g.startTour} className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-white px-2 py-2.5 text-[14px] font-medium text-ink-900 hover:bg-ink-100">
+          <GraduationCap size={16} aria-hidden /> Visite
         </button>
-        <button type="button" onClick={() => g.setChatOpen(!g.chatOpen)} className="whitespace-nowrap rounded-full px-3 py-2.5 text-[14px] font-medium text-ink-800 hover:bg-white/60">
-          Une question ?
+        <button type="button" onClick={() => g.setChatOpen(!g.chatOpen)} className="whitespace-nowrap rounded-full px-2 py-2.5 text-[14px] font-medium text-ink-800 hover:bg-white/60">
+          Question ?
         </button>
       </div>
       <div className="flex items-center gap-3 border-t border-ink-100 px-1 pt-4">

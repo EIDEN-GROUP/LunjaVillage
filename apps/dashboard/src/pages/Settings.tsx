@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import {
+  Workflow,
   Building2,
   Check,
   Copy,
@@ -26,6 +27,7 @@ import { cn } from '../lib/cn';
 import { addDays, formatDateTime, minorToMadInput, parseMadToMinor, relativeTime, roleLabel, todayInTz } from '../lib/format';
 import { useAsync, useDebounced, useTabParam } from '../lib/hooks';
 import { Modal, useToast } from '../components/overlays';
+import { AutomationTab } from '../components/AutomationTab';
 import {
   Badge,
   Button,
@@ -45,7 +47,7 @@ import {
   Textarea,
 } from '../components/ui';
 
-const TABS = ['property', 'users', 'audit', 'security'] as const;
+const TABS = ['property', 'users', 'automation', 'audit', 'security'] as const;
 
 export default function SettingsPage() {
   const { can, user } = useAuth();
@@ -53,6 +55,7 @@ export default function SettingsPage() {
     const list: string[] = [];
     if (can('settings:manage')) list.push('property');
     if (can('users:manage')) list.push('users');
+    if (can('channels:read')) list.push('automation');
     if (can('audit:read')) list.push('audit');
     list.push('security');
     return list;
@@ -65,7 +68,7 @@ export default function SettingsPage() {
     <div>
       <PageHeader
         title="Réglages"
-        subtitle={`Property configuration, staff accounts, audit history and your account security${user ? ` · ${user.property.name}` : ''}`}
+        subtitle="L'établissement, l'équipe, n8n et votre compte."
       />
       <Tabs
         className="mb-4"
@@ -74,12 +77,14 @@ export default function SettingsPage() {
         tabs={[
           ...(can('settings:manage') ? [{ id: 'property' as const, label: 'Établissement', icon: Building2 }] : []),
           ...(can('users:manage') ? [{ id: 'users' as const, label: 'Équipe et rôles', icon: UserCog }] : []),
+          ...(can('channels:read') ? [{ id: 'automation' as const, label: 'Automatisation n8n', icon: Workflow }] : []),
           ...(can('audit:read') ? [{ id: 'audit' as const, label: 'Historique', icon: FileClock }] : []),
           { id: 'security' as const, label: 'Ma sécurité', icon: ShieldCheck },
         ]}
       />
       {tab === 'property' ? <PropertyTab /> : null}
       {tab === 'users' ? <UsersTab /> : null}
+      {tab === 'automation' ? <AutomationTab /> : null}
       {tab === 'audit' ? <AuditTab /> : null}
       {tab === 'security' ? <SecurityTab /> : null}
     </div>
