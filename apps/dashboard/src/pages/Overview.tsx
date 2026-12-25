@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, BedDouble, ChevronRight, CircleAlert, Sparkles, TriangleAlert, Wallet } from 'lucide-react';
+import { ArrowRight, BedDouble, CalendarCheck, ChevronRight, CircleAlert, TriangleAlert, Wallet } from 'lucide-react';
 import type { OverviewData, ReservationCalendar, ReservationSummary } from '@lunja/contracts';
 import { useSessionUser } from '../auth/AuthContext';
 import { api, apiList } from '../lib/api';
@@ -132,7 +132,7 @@ export default function OverviewPage() {
             chip={<Chip tone={k && k.unpaidCount > 0 ? 'sand' : 'blue'}>À encaisser</Chip>}
             note={k ? money(k.outstandingMinor) : ''}
           />
-          <Stat icon={Sparkles} label="Ménage" value={k ? String(k.housekeepingPending) : '…'} chip={<Chip>À faire</Chip>} note={k ? plural(k.maintenanceOpen, 'réparation', 'réparations') : ''} />
+          <Stat icon={CalendarCheck} label="Arrivées" value={k ? String(k.arrivalsToday) : '…'} chip={<Chip>Aujourd’hui</Chip>} note={k ? plural(k.departuresToday, 'départ', 'départs') : ''} />
         </div>
 
         <section className="flex flex-col rounded-[30px] bg-[#E2F0CC] p-6" aria-label="Chiffre d'affaires">

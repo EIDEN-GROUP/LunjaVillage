@@ -96,7 +96,6 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { to: '/guests', label: 'Clients', icon: Users, permission: 'guests:read', isActive: startsWith('/guests') },
       { to: '/contact-messages', label: 'Messages', icon: MessageSquare, permission: 'overview:read', isActive: startsWith('/contact-messages') },
-      { to: '/housekeeping', label: 'Ménage', icon: Sparkles, permission: 'housekeeping:read', isActive: startsWith('/housekeeping') },
       { to: '/maintenance', label: 'Maintenance', icon: Wrench, permission: 'maintenance:read', isActive: startsWith('/maintenance') },
       { to: '/rates', label: 'Tarifs', icon: Tags, permission: 'rates:read', isActive: startsWith('/rates') },
       { to: '/inventory', label: 'Logements', icon: Boxes, permission: 'inventory:read', isActive: startsWith('/inventory') },
@@ -182,7 +181,6 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   const counts: Record<string, number> = {
     '/frontdesk': (ov.data?.kpis.arrivalsToday ?? 0) + (ov.data?.kpis.departuresToday ?? 0),
     '/reservations': ov.data?.kpis.unpaidCount ?? 0,
-    '/housekeeping': ov.data?.kpis.housekeepingPending ?? 0,
   };
   const groups = useMemo(
     () =>

@@ -64,123 +64,159 @@ export default function GuestDetailPage() {
     );
   }
   const g = data!;
+  const name = `${g.firstName} ${g.lastName}`.trim();
+  const today = new Date().toISOString().slice(0, 10);
+  const stays = g.reservations ?? [];
+  const upcoming = stays.filter((r) => r.checkIn >= today && r.status !== 'cancelled' && r.status !== 'no_show').sort((a, b) => a.checkIn.localeCompare(b.checkIn));
+  const unpaid = stays.filter((r) => r.paymentStatus === 'unpaid' || r.paymentStatus === 'partial').length;
+  const since = new Intl.DateTimeFormat('fr-FR', { month: 'long', year: 'numeric' }).format(new Date(g.createdAt));
+  const email = displayContact(g.email, g.emailMasked);
+  const phone = displayContact(g.phone, g.phoneMasked);
+  const dm = (iso: string) => new Date(`${iso}T00:00:00Z`);
+  const day = (iso: string) => dm(iso).getUTCDate();
+  const mon = (iso: string) => new Intl.DateTimeFormat('fr-FR', { month: 'short', timeZone: 'UTC' }).format(dm(iso));
+  const facts: [string, string | null][] = [
+    ['Pays', g.country],
+    ['Ville', g.city],
+    ['Adresse', g.addressLine],
+    ['Langue', LANGUAGES.find((l) => l.id === g.preferredLanguage)?.label ?? g.preferredLanguage],
+    ['Nationalité', g.documentNationality],
+    ['Pièce d’identité', g.documentNumberMasked ? `${g.documentType ?? 'Pièce'} ··${g.documentNumberMasked.slice(-4)}` : null],
+  ];
+  const PAY: Record<string, string> = { paid: 'bg-[#E2F0CC] text-[#3C5A12]', unpaid: 'bg-[#FCF1D2] text-[#8A6200]', partial: 'bg-[#FCF1D2] text-[#8A6200]' };
+  const PAYTXT: Record<string, string> = { paid: 'Payé', unpaid: 'Non payé', partial: 'Payé en partie', refunded: 'Remboursé', partially_refunded: 'Remboursé en partie' };
 
   return (
-    <div>
-      <PageHeader
-        title={`${g.firstName} ${g.lastName}`}
-        subtitle={`Guest profile · ${g.stays ?? 0} stay${(g.stays ?? 0) === 1 ? '' : 's'} · ${g.vip ? 'VIP' : 'Standard guest'}`}
-        actions={
-          <>
-            <Button icon={ArrowLeft} onClick={() => navigate('/guests')}>All guests</Button>
-            {canWrite ? <Button variant="primary" icon={Pencil} onClick={() => setEditOpen(true)}>Edit profile</Button> : null}
-          </>
-        }
-      />
-
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <div className="space-y-4">
-          <Card className="p-5">
-            <div className="flex items-center gap-3">
-              <Avatar name={`${g.firstName} ${g.lastName}`} size="lg" />
-              <div className="min-w-0">
-                <div className="truncate text-lg font-extrabold tracking-tight text-ink-900">{g.firstName} {g.lastName}</div>
-                <div className="mt-1 flex flex-wrap gap-1">
-                  {g.vip ? <Badge tone="clay" icon={Crown}>VIP</Badge> : null}
-                  {g.marketingConsent ? <Badge tone="info" icon={Star}>Marketing consent</Badge> : null}
-                  {!g.marketingConsent ? <Badge tone="neutral">No marketing consent</Badge> : null}
-                </div>
-              </div>
-            </div>
-            <div className="mt-4 space-y-2 text-[15px]">
-              <div className="flex items-center gap-2 text-ink-700"><Mail size={14} className="text-ink-400" aria-hidden />{displayContact(g.email, g.emailMasked) || '—'}</div>
-              <div className="flex items-center gap-2 text-ink-700"><Phone size={14} className="text-ink-400" aria-hidden />{displayContact(g.phone, g.phoneMasked) || '—'}</div>
-              <div className="flex items-center gap-2 text-ink-700"><ShieldCheck size={14} className="text-ink-400" aria-hidden />Document: {g.documentType ? `${g.documentType.toUpperCase()} · ${g.documentNumberMasked ?? '••••'}` : 'Not recorded'}</div>
-            </div>
-            <p className="mt-3 text-[13px] text-ink-500">
-              {g.email === null && g.emailMasked ? 'Contact details are masked for your role.' : 'Raw identity document numbers are never stored — only the last digits.'}
-            </p>
-          </Card>
-
-          <SectionCard title="Profile details">
-            <DL cols={1}>
-              <DLItem label="Country">{g.country ?? '—'}</DLItem>
-              <DLItem label="City">{g.city ?? '—'}</DLItem>
-              <DLItem label="Address">{[g.addressLine, g.postalCode].filter(Boolean).join(', ') || '—'}</DLItem>
-              <DLItem label="Preferred language">{LANGUAGES.find((l) => l.id === g.preferredLanguage)?.label ?? g.preferredLanguage}</DLItem>
-              <DLItem label="Document nationality">{g.documentNationality ?? '—'}</DLItem>
-              <DLItem label="Guest since">{formatDate(g.createdAt.slice(0, 10), { year: true, weekday: false })}</DLItem>
-              <DLItem label="Last updated">{relativeTime(g.updatedAt)}</DLItem>
-            </DL>
-          </SectionCard>
-
-          <SectionCard title="Internal notes">
-            {g.notes ? <p className="text-[15px] whitespace-pre-line text-ink-700">{g.notes}</p> : <p className="text-[15px] text-ink-400">No notes yet. Notes are visible to staff only.</p>}
-          </SectionCard>
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <Link to="/guests" className="inline-flex items-center gap-1.5 text-[15px] text-ink-500 hover:text-ink-900">
+            <ArrowLeft size={16} aria-hidden /> Clients
+          </Link>
+          <h1 className="mt-2 text-[clamp(2rem,3.4vw,2.9rem)] leading-tight tracking-tight text-ink-900">{name}</h1>
+          <p className="mt-1 text-[16px] text-ink-500">Client depuis {since}{g.vip ? ' · VIP' : ''}</p>
         </div>
-
-        <div className="space-y-4 lg:col-span-2">
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-            <Card className="p-4">
-              <div className="text-[13px] font-bold tracking-wide text-ink-400 uppercase">Completed stays</div>
-              <div className="mt-1 text-2xl font-extrabold tabular-nums text-ink-900">{g.stays ?? 0}</div>
-            </Card>
-            <Card className="p-4">
-              <div className="text-[13px] font-bold tracking-wide text-ink-400 uppercase">Lifetime value</div>
-              <div className="mt-1 text-2xl font-extrabold tabular-nums text-ink-900">{formatMoney(g.totalSpentMinor ?? 0)}</div>
-              <div className="text-[13px] text-ink-500">checked-out stays</div>
-            </Card>
-            <Card className="p-4">
-              <div className="text-[13px] font-bold tracking-wide text-ink-400 uppercase">Marketing consent</div>
-              <div className="mt-1 text-2xl font-extrabold text-ink-900">{g.marketingConsent ? 'Yes' : 'No'}</div>
-              <div className="text-[13px] text-ink-500">separate from booking notices</div>
-            </Card>
-          </div>
-
-          <SectionCard title="Stay history" subtitle="All reservations linked to this profile" noPadding>
-            {g.reservations.length === 0 ? (
-              <EmptyState icon={Users} title="No stays yet" description="Reservations created for this guest will show up here." />
-            ) : (
-              <div className="scroll-thin overflow-x-auto">
-                <table className="w-full min-w-[760px] border-collapse">
-                  <thead>
-                    <tr>
-                      <th className="th">Reference</th>
-                      <th className="th">Stay</th>
-                      <th className="th">Unit type</th>
-                      <th className="th">Channel</th>
-                      <th className="th">Status</th>
-                      <th className="th">Payment</th>
-                      <th className="th text-right">Total</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {g.reservations.map((r: GuestHistoryRow) => (
-                      <tr key={r.id} className="cursor-pointer transition-colors hover:bg-primary-50/40" onClick={() => navigate(`/reservations/${r.id}`)}>
-                        <td className="td font-mono text-[14px] font-semibold text-primary-700">{r.reference}</td>
-                        <td className="td tabular-nums">
-                          {formatDate(r.checkIn)} → {formatDate(r.checkOut)}
-                          <div className="text-[13px] text-ink-500">{r.nights} {r.nights === 1 ? 'night' : 'nights'}</div>
-                        </td>
-                        <td className="td">{localized(r.unitTypeName)}</td>
-                        <td className="td text-xs text-ink-600">{r.channelCode}</td>
-                        <td className="td"><ReservationStatusBadge status={r.status} /></td>
-                        <td className="td"><PaymentStatusBadge status={r.paymentStatus} /></td>
-                        <td className="td text-right font-semibold tabular-nums">{formatMoney(r.totalMinor, r.currency)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </SectionCard>
-
-          <div className="flex items-center justify-between text-xs text-ink-500">
-            <Link to="/guests" className="font-semibold text-primary-700 hover:underline">← Back to guest directory</Link>
-          </div>
+        <div className="flex flex-wrap gap-3">
+          {g.email ? (
+            <a href={`mailto:${g.email}`} className="inline-flex h-12 items-center gap-2 rounded-full border border-ink-900 px-5 text-[16px] text-ink-900 hover:bg-white">
+              <Mail size={18} aria-hidden /> Écrire
+            </a>
+          ) : null}
+          {canWrite ? (
+            <button type="button" onClick={() => setEditOpen(true)} className="inline-flex h-12 items-center gap-2 rounded-full bg-ink-900 px-6 text-[16px] text-white hover:bg-ink-800">
+              <Pencil size={17} aria-hidden /> Modifier
+            </button>
+          ) : null}
         </div>
       </div>
 
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[1.25fr_1fr_1fr_1fr] [&>*]:min-w-0">
+        <section className="relative overflow-hidden rounded-[30px] bg-[#C9BBF7] p-7 xl:row-span-1" aria-label="Client">
+          <div className="flex items-center gap-4">
+            <span className="inline-flex h-16 w-16 items-center justify-center rounded-full bg-white text-[22px] text-[#6A4EE6]">{(g.firstName[0] ?? '') + (g.lastName[0] ?? '')}</span>
+            <span className="rounded-full bg-white px-3 py-1 text-[15px] text-[#6A4EE6]">{g.marketingConsent ? 'Accepte nos nouvelles' : 'Pas de newsletter'}</span>
+          </div>
+          <p className="mt-6 text-[clamp(2.2rem,3vw,3rem)] leading-[1.05] tracking-tight text-ink-950">
+            {stays.length} <span className="rounded-full bg-white px-4 text-[#6A4EE6]">{stays.length === 1 ? 'séjour' : 'séjours'}</span>
+            <br />chez nous
+          </p>
+          <div className="mt-6 flex flex-col gap-2">
+            {email !== '—' ? (
+              <a href={g.email ? `mailto:${g.email}` : undefined} className="inline-flex w-fit max-w-full items-center gap-2 truncate rounded-full bg-white/80 px-4 py-2 text-[16px] text-ink-900">
+                <Mail size={16} aria-hidden /> {email}
+              </a>
+            ) : null}
+            {phone !== '—' ? (
+              <a href={g.phone ? `tel:${g.phone}` : undefined} className="inline-flex w-fit items-center gap-2 rounded-full bg-white/80 px-4 py-2 text-[16px] text-ink-900">
+                <Phone size={16} aria-hidden /> {phone}
+              </a>
+            ) : null}
+          </div>
+        </section>
+
+        {[
+          { icon: Star, label: 'Séjours', value: String(g.stays ?? 0), chip: stays.length ? `${stays.length} en tout` : 'Aucun', note: 'réservés chez nous' },
+          { icon: Crown, label: 'Dépensé', value: formatMoney(g.totalSpentMinor ?? 0, 'MAD', { decimals: 'never' }), chip: 'Séjours partis', note: 'sans les annulations' },
+          {
+            icon: ShieldCheck,
+            label: 'Prochaine arrivée',
+            value: upcoming[0] ? `${day(upcoming[0].checkIn)} ${mon(upcoming[0].checkIn)}` : '—',
+            chip: unpaid ? `${unpaid} non payée${unpaid > 1 ? 's' : ''}` : 'Tout est payé',
+            note: upcoming[0] ? localized(upcoming[0].unitTypeName).replace(' — ', ', ') : 'rien de prévu',
+            warn: unpaid > 0,
+          },
+        ].map((s) => (
+          <div key={s.label} className="flex flex-col rounded-[26px] bg-white p-6">
+            <div className="flex items-center gap-3 text-[16px] text-ink-700">
+              <span className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-canvas text-ink-900"><s.icon size={19} strokeWidth={1.6} aria-hidden /></span>
+              {s.label}
+            </div>
+            <div className="mt-6 text-[clamp(2rem,2.8vw,2.7rem)] leading-none tracking-tight text-ink-900 tabular-nums">{s.value}</div>
+            <div className="mt-auto flex flex-wrap items-center gap-2 pt-5 text-[14px] text-ink-500">
+              <span className={`rounded-lg px-2 py-0.5 text-[14px] font-medium ${'warn' in s && s.warn ? 'bg-[#FCF1D2] text-[#8A6200]' : 'bg-[#EEE9FD] text-ink-800'}`}>{s.chip}</span>
+              <span className="truncate">{s.note}</span>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[2fr_1fr] [&>*]:min-w-0">
+        <section className="rounded-[30px] bg-white p-7" aria-label="Ses séjours">
+          <h2 className="text-[clamp(1.6rem,2vw,2rem)] tracking-tight text-ink-900">Ses séjours</h2>
+          <p className="mt-1 text-[16px] text-ink-500">Toutes ses réservations, de la plus récente à la plus ancienne.</p>
+          {stays.length === 0 ? (
+            <p className="mt-6 rounded-2xl bg-canvas px-4 py-8 text-center text-[16px] text-ink-600">Aucune réservation pour l’instant.</p>
+          ) : (
+            <ul className="mt-6 space-y-2">
+              {stays.map((r, i) => (
+                <li key={r.id}>
+                  <Link to={`/reservations/${r.id}`} className={`flex flex-wrap items-center gap-4 rounded-[20px] p-3 pr-5 transition-colors sm:flex-nowrap ${i === 0 ? 'bg-[#EEE9FD]' : 'hover:bg-canvas'}`}>
+                    <span className="flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-2xl bg-white">
+                      <span className="text-[24px] leading-none text-ink-900 tabular-nums">{day(r.checkIn)}</span>
+                      <span className="text-[14px] text-ink-500">{mon(r.checkIn)}</span>
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[17px] text-ink-900">{localized(r.unitTypeName).replace(' — ', ', ')}</span>
+                      <span className="block text-[15px] text-ink-500">
+                        {r.nights} {r.nights === 1 ? 'nuit' : 'nuits'}, jusqu’au {day(r.checkOut)} {mon(r.checkOut)} · {r.reference}
+                      </span>
+                    </span>
+                    <ReservationStatusBadge status={r.status} />
+                    <span className={`rounded-lg px-2.5 py-1 text-[14px] ${PAY[r.paymentStatus] ?? 'bg-canvas text-ink-700'}`}>{PAYTXT[r.paymentStatus] ?? r.paymentStatus}</span>
+                    <span className="w-28 text-right text-[17px] text-ink-900 tabular-nums">{formatMoney(r.totalMinor, r.currency, { decimals: 'never' })}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <div className="space-y-5">
+          <section className="rounded-[30px] bg-white p-7" aria-label="Sa fiche">
+            <h2 className="text-[24px] tracking-tight text-ink-900">Sa fiche</h2>
+            <dl className="mt-4 divide-y divide-ink-100">
+              {facts.map(([k, v]) => (
+                <div key={k} className="flex items-baseline justify-between gap-4 py-3">
+                  <dt className="text-[15px] text-ink-500">{k}</dt>
+                  <dd className={v ? 'text-right text-[16px] text-ink-900' : 'text-right text-[15px] text-ink-400'}>
+                    {v ?? (canWrite ? <button type="button" onClick={() => setEditOpen(true)} className="underline-offset-4 hover:text-ink-900 hover:underline">À compléter</button> : 'Non renseigné')}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            <p className="mt-3 text-[14px] text-ink-400">Mis à jour {relativeTime(g.updatedAt)}. Seuls les derniers chiffres de la pièce sont gardés.</p>
+          </section>
+          <section className="rounded-[30px] bg-[#E2F0CC] p-7" aria-label="Notes">
+            <h2 className="text-[20px] text-ink-900">Notes de l’équipe</h2>
+            <p className="mt-2 whitespace-pre-line text-[16px] text-ink-800">{g.notes?.trim() || 'Rien pour l’instant. Ajoutez ses préférences, allergies ou habitudes.'}</p>
+            {canWrite ? (
+              <button type="button" onClick={() => setEditOpen(true)} className="mt-4 rounded-full bg-white px-4 py-2 text-[15px] text-ink-900 hover:bg-ink-100">
+                {g.notes?.trim() ? 'Modifier la note' : 'Ajouter une note'}
+              </button>
+            ) : null}
+          </section>
+        </div>
+      </div>
       {editOpen ? <EditGuestDrawer guest={g} onClose={() => setEditOpen(false)} onSaved={() => { setEditOpen(false); reload(); }} /> : null}
     </div>
   );
