@@ -3,21 +3,22 @@ import { bookingComCommitSchema, bookingComEmailSchema, bookingComPreviewSchema 
 import { getPool } from '../../db/pool.js';
 import { requireAuth, requirePermission, sessionOf } from '../../lib/auth.js';
 import { commitBookingComImport, OTA_LABELS, previewBookingComImport, type OtaChannelCode } from '../../lib/bookingcom-import.js';
+import { OTA_SLUG_TO_CHANNEL } from '../../lib/ota-channels.js';
 import { importBookingComEmail, listEmailImports, previewBookingComEmail } from '../../lib/bookingcom-email-import.js';
 import { ok, parse } from '../../lib/http.js';
 
 /**
- * Manual-mode OTA imports (Booking.com and Expedia).
+ * Manual-mode OTA imports for every OTA channel: Booking.com, Expedia, Airbnb, Agoda, Accor and Yanolja/eZee.
  *
- * Neither Booking.com nor Expedia gives a single property direct API access (connectivity APIs are for approved
- * providers), so the platform consumes the reservations report exported from the partner extranet and the
- * notification emails (new booking / cancellation) — no scraping, no extranet automation.
+ * None of these OTAs gives a single property self-serve API access (their APIs are for certified partners /
+ * connectivity providers only), so the platform consumes the reservations report exported from the partner
+ * extranet and the notification emails (new booking / cancellation) — no scraping, no extranet automation.
  *
- * Routes are exposed under both `/imports/bookingcom/*` and `/imports/expedia/*`.
+ * Routes are exposed under `/imports/{slug}/*` for every OTA slug: bookingcom, expedia, airbnb, agoda, accor, ezee.
  * Permissions: `reservations:write` (preview/commit), `reservations:read` (email log).
  */
 
-const SLUG_CHANNEL: Record<string, OtaChannelCode> = { bookingcom: 'booking_com', expedia: 'expedia' };
+const SLUG_CHANNEL: Record<string, OtaChannelCode> = { ...OTA_SLUG_TO_CHANNEL };
 
 export async function importsRoutes(app: FastifyInstance): Promise<void> {
   for (const [slug, channelCode] of Object.entries(SLUG_CHANNEL)) {

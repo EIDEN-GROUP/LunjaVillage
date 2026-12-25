@@ -322,6 +322,18 @@ export const SEED_LISTINGS: { channelCode: string; unitTypeCode: string; externa
   { channelCode: 'expedia', unitTypeCode: 'BUNG-SEA', externalListingId: 'lunja-village', externalRoomName: 'Bungalow-Sea View', externalRateName: 'Room Only', notes: 'Expedia room name.' },
   { channelCode: 'expedia', unitTypeCode: 'APT-GDN', externalListingId: 'lunja-village', externalRoomName: 'Apartment-Garden View', externalRateName: 'Room Only', notes: 'Expedia room name.' },
   { channelCode: 'expedia', unitTypeCode: 'APT-SEA', externalListingId: 'lunja-village', externalRoomName: 'Apartment-Sea View', externalRateName: 'Room Only', notes: 'Expedia room name.' },
+  // Airbnb — 5 room types (canonical names; adjust in the Airbnb listing if different)
+  { channelCode: 'airbnb', unitTypeCode: 'BUNG-GDN', externalListingId: 'lunja-village', externalRoomName: 'Bungalow-Garden View', externalRateName: 'Room Only', notes: 'Airbnb room name.' },
+  { channelCode: 'airbnb', unitTypeCode: 'BUNG-POOL', externalListingId: 'lunja-village', externalRoomName: 'Bungalow-Pool View', externalRateName: 'Room Only', notes: 'Airbnb room name.' },
+  { channelCode: 'airbnb', unitTypeCode: 'BUNG-SEA', externalListingId: 'lunja-village', externalRoomName: 'Bungalow-Sea View', externalRateName: 'Room Only', notes: 'Airbnb room name.' },
+  { channelCode: 'airbnb', unitTypeCode: 'APT-GDN', externalListingId: 'lunja-village', externalRoomName: 'Apartment-Garden View', externalRateName: 'Room Only', notes: 'Airbnb room name.' },
+  { channelCode: 'airbnb', unitTypeCode: 'APT-SEA', externalListingId: 'lunja-village', externalRoomName: 'Apartment-Sea View', externalRateName: 'Room Only', notes: 'Airbnb room name.' },
+  // Agoda — 5 room types
+  { channelCode: 'agoda', unitTypeCode: 'BUNG-GDN', externalListingId: 'lunja-village', externalRoomName: 'Bungalow-Garden View', externalRateName: 'Room Only', notes: 'Agoda room name.' },
+  { channelCode: 'agoda', unitTypeCode: 'BUNG-POOL', externalListingId: 'lunja-village', externalRoomName: 'Bungalow-Pool View', externalRateName: 'Room Only', notes: 'Agoda room name.' },
+  { channelCode: 'agoda', unitTypeCode: 'BUNG-SEA', externalListingId: 'lunja-village', externalRoomName: 'Bungalow-Sea View', externalRateName: 'Room Only', notes: 'Agoda room name.' },
+  { channelCode: 'agoda', unitTypeCode: 'APT-GDN', externalListingId: 'lunja-village', externalRoomName: 'Apartment-Garden View', externalRateName: 'Room Only', notes: 'Agoda room name.' },
+  { channelCode: 'agoda', unitTypeCode: 'APT-SEA', externalListingId: 'lunja-village', externalRoomName: 'Apartment-Sea View', externalRateName: 'Room Only', notes: 'Agoda room name.' },
   // Accor C477 — 5 room types
   { channelCode: 'accor', unitTypeCode: 'BUNG-GDN', externalListingId: 'C477', externalRoomName: '2-bedroom bungalow', externalRateName: null, notes: 'Accor C477 room type.' },
   { channelCode: 'accor', unitTypeCode: 'BUNG-POOL', externalListingId: 'C477', externalRoomName: 'Bungalow pool view', externalRateName: null, notes: 'Accor C477 room type.' },

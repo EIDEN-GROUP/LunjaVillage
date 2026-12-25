@@ -30,7 +30,9 @@ import type {
   EmailImportRecord,
   ChannelListing,
   ChannelRow,
+  ChannelOtaInfo,
   IcalFeed,
+  OtaChannelCode,
   RatePlanAdmin,
   ReservationDetail,
   SyncJob,
@@ -78,7 +80,7 @@ export default function DistributionPage() {
   const canWrite = can('channels:write');
   const [tab, setTab] = useTabParam(TABS, 'channels');
   const [pageParams] = useSearchParams();
-  const importChannel: ImportChannel = pageParams.get('channel') === 'expedia' ? 'expedia' : 'booking_com';
+  const requestedChannel = (pageParams.get('channel') ?? '').toLowerCase();
   const tz = user.property.timezone;
 
   const channels = useAsync(() => api<ChannelRow[]>('/channels'), []);
@@ -90,17 +92,35 @@ export default function DistributionPage() {
   const plans = useAsync(() => api<RatePlanAdmin[]>('/rates/plans'), []);
   const list = channels.data ?? [];
   const mockChannels = list.filter((c) => c.connectorType === 'mock');
+  const otaChannels = list.filter((c) => Boolean(c.ota));
+  const selectedOtaRow = otaChannels.find((c) => c.ota && (c.ota.slug === requestedChannel || c.code === requestedChannel));
+  const importChannel: OtaChannelCode = (selectedOtaRow?.code as OtaChannelCode | undefined) ?? 'booking_com';
+  const importChannelRow = otaChannels.find((c) => c.code === importChannel) ?? null;
+  const importChannelInfo: ChannelOtaInfo | null = importChannelRow?.ota ?? null;
 
   const [syncBusy, setSyncBusy] = useState<string | null>(null);
   const [inboundOpen, setInboundOpen] = useState(false);
   const [listingModal, setListingModal] = useState<{ open: boolean; row: ChannelListing | null }>({ open: false, row: null });
   const [icalModal, setIcalModal] = useState(false);
+  const [partnerChannel, setPartnerChannel] = useState<ChannelRow | null>(null);
+
+  const selectImportChannel = (code: OtaChannelCode) => {
+    const slug = otaChannels.find((c) => c.code === code)?.ota?.slug ?? code;
+    setTab('imports');
+    navigate(`/distribution?tab=imports&channel=${slug}`);
+  };
 
   const doSync = async (c: ChannelRow) => {
     setSyncBusy(c.code);
     try {
       const job = await api<SyncJob>(`/channels/${c.code}/sync`, { method: 'POST' });
-      toast.success(`${c.name} sync simulated`, `Job ${job.status} · ${job.operation}`);
+      if (job.status === 'failed') {
+        toast.error(`${c.name} partner API check failed`, job.lastError ?? 'The partner API rejected the credentials.');
+      } else if (job.operation === 'partner_api_verify') {
+        toast.success(`${c.name} partner API check passed`, 'Partner credentials accepted — no OTA data was modified.');
+      } else {
+        toast.success(`${c.name} sync simulated`, `Job ${job.status} · ${job.operation}`);
+      }
       channels.reload();
       jobs.reload();
     } catch (err) {
@@ -138,11 +158,11 @@ export default function DistributionPage() {
     <div>
       <PageHeader
         title="Distribution"
-        subtitle="Channel registry, listing mapping, sync activity and iCal exports. No OTA is connected live: Booking.com reservations arrive through the Extranet CSV importer."
+        subtitle="Channel registry, listing mapping, sync activity and iCal exports. Every OTA channel supports manual CSV/email import; live API sync is optional and opens only with a partner agreement."
       />
 
-      <InfoNote tone="warn" icon={ShieldAlert} className="mb-4">
-        <strong>Direct channels only, for now.</strong> The website, front desk and phone sell from your own inventory. Booking.com, Expedia, Airbnb, Agoda, Accor and the legacy Yanolja/eZee engine are listed as <em>pending approval</em>: they cannot sync until a partner agreement exists and return <code>409 CONNECTOR_NOT_APPROVED</code> otherwise. Until then, import the Booking.com Extranet report and share iCal exports to keep channel calendars in step.
+      <InfoNote tone="info" icon={ShieldAlert} className="mb-4">
+        <strong>Manual import works for every OTA.</strong> Booking.com, Expedia, Airbnb, Agoda, Accor and Yanolja/eZee are all available under <em>Channel imports</em> (reservations report or notification email). None of them gives a single property self-serve API access — their APIs are partner-only, so nothing syncs live by default. If you hold a partner agreement, open <em>Partner API</em> on a channel card to enable the optional connection with server-side credentials.
       </InfoNote>
 
       <Tabs
@@ -190,7 +210,40 @@ export default function DistributionPage() {
                 {c.lastError ? (
                   <p className={cn('mt-2 rounded-lg px-2.5 py-2 text-[11px] leading-snug', c.accountStatus === 'pending_approval' ? 'bg-warn-100/70 text-warn-700' : 'bg-danger-100/60 text-danger-700')}>{c.lastError}</p>
                 ) : null}
-                {canWrite || (can('reservations:write') && c.code === 'booking_com') ? (
+                {c.kind === 'ota' && c.ota ? (
+                  <div className="mt-3 space-y-2 border-t border-ink-100 pt-3">
+                    {c.ota.api.enabled ? (
+                      <div className="flex items-start gap-2 rounded-lg bg-success-100/60 px-2.5 py-2 text-[11px] leading-snug text-success-700">
+                        <KeyRound size={13} className="mt-0.5 shrink-0" aria-hidden />
+                        <span>
+                          <strong>Partner API enabled</strong>
+                          {c.ota.api.partnerId ? <> · partner {c.ota.api.partnerId}</> : null}
+                          {c.ota.api.lastCheck ? <> · last check {relativeTime(c.ota.api.lastCheck.at)}: {c.ota.api.lastCheck.ok ? 'credentials accepted' : 'failed'}</> : <> · not checked yet</>}
+                        </span>
+                      </div>
+                    ) : (
+                      <p className="flex items-start gap-1.5 rounded-lg bg-canvas px-2.5 py-2 text-[11px] leading-snug text-ink-600">
+                        <ShieldAlert size={13} className="mt-0.5 shrink-0 text-warn-700" aria-hidden />
+                        <span><strong>Not connected live</strong> — manual import &amp; email only. {c.ota.api.network} is partner-only.</span>
+                      </p>
+                    )}
+                    <div className="flex flex-wrap gap-1.5">
+                      {can('reservations:write') ? (
+                        <Button size="sm" variant="primary" icon={Upload} onClick={() => selectImportChannel(c.code as OtaChannelCode)}>
+                          Import {c.name} reservations
+                        </Button>
+                      ) : null}
+                      {c.ota.api.enabled && canWrite ? (
+                        <Button size="sm" icon={RefreshCw} loading={syncBusy === c.code} onClick={() => void doSync(c)}>Check partner API</Button>
+                      ) : null}
+                      {canWrite ? (
+                        <Button size="sm" variant="secondary" icon={KeyRound} onClick={() => setPartnerChannel(c)}>
+                          Partner API
+                        </Button>
+                      ) : null}
+                    </div>
+                  </div>
+                ) : canWrite || can('reservations:write') ? (
                   <div className="mt-3 flex flex-wrap gap-1.5 border-t border-ink-100 pt-3">
                     {c.connectorType === 'mock' ? (
                       canWrite ? (
@@ -200,29 +253,6 @@ export default function DistributionPage() {
                         </>
                       ) : (
                         <span className="text-[11px] text-ink-400">Mock connector — read-only for your role</span>
-                      )
-                    ) : c.kind === 'ota' ? (
-                      c.code === 'booking_com' || c.code === 'expedia' ? (
-                        <>
-                          <Button
-                            size="sm"
-                            variant="primary"
-                            icon={Upload}
-                            onClick={() => {
-                              setTab('imports');
-                              if (c.code === 'expedia') navigate('/distribution?tab=imports&channel=expedia');
-                            }}
-                          >
-                            Import {c.name} reservations
-                          </Button>
-                          <span className="inline-flex items-center gap-1.5 self-center text-[11px] font-medium text-ink-500">
-                            <ShieldAlert size={13} aria-hidden /> Live sync not approved — manual mode
-                          </span>
-                        </>
-                      ) : (
-                        <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-ink-500">
-                          <ShieldAlert size={13} aria-hidden /> Live sync not approved — manual mode only
-                        </span>
                       )
                     ) : (
                       <span className="text-[11px] text-ink-400">Internal channel — always available</span>
@@ -302,7 +332,18 @@ export default function DistributionPage() {
       ) : null}
 
       {tab === 'webhooks' ? <WebhooksTab canWrite={canWrite} tz={tz} /> : null}
-      {tab === 'imports' ? <BookingComImportTab key={importChannel} initialChannel={importChannel} canWrite={can('reservations:write')} tz={tz} onDone={() => { jobs.reload(); channels.reload(); }} /> : null}
+      {tab === 'imports' ? (
+        <BookingComImportTab
+          key={importChannel}
+          channel={importChannel}
+          otaChannels={otaChannels.map((c) => c.ota!).filter(Boolean)}
+          info={importChannelInfo}
+          canWrite={can('reservations:write')}
+          tz={tz}
+          onSelectChannel={selectImportChannel}
+          onDone={() => { jobs.reload(); channels.reload(); }}
+        />
+      ) : null}
 
       {inboundOpen ? (
         <MockInboundModal
@@ -328,6 +369,14 @@ export default function DistributionPage() {
           unitTypes={unitTypes.data ?? []}
           onClose={() => setListingModal({ open: false, row: null })}
           onSaved={() => { setListingModal({ open: false, row: null }); listings.reload(); channels.reload(); }}
+        />
+      ) : null}
+
+      {partnerChannel ? (
+        <PartnerApiModal
+          channel={partnerChannel}
+          onClose={() => setPartnerChannel(null)}
+          onSaved={() => { setPartnerChannel(null); channels.reload(); jobs.reload(); }}
         />
       ) : null}
 
@@ -1227,9 +1276,19 @@ function EndpointModal({ row, onClose, onSaved }: { row: WebhookEndpoint | null;
 
 /* ───────────────────────── Booking.com manual-mode importer ───────────────────────── */
 
-type ImportChannel = 'booking_com' | 'expedia';
+type OtaUiMeta = { code: OtaChannelCode; slug: string; label: string; exportPath: string; sampleSender: string; sampleSubject: string; sampleBookingNumber: string; numberLabel: string };
 
-function sampleChannelCsv(channel: ImportChannel): string {
+const OTA_FALLBACK: Record<OtaChannelCode, OtaUiMeta> = {
+  booking_com: { code: 'booking_com', slug: 'bookingcom', label: 'Booking.com', exportPath: 'Booking.com Extranet → Reservations → Download', sampleSender: 'Booking.com <noreply@booking.com>', sampleSubject: 'New booking confirmed - Lunja Village', sampleBookingNumber: '4829173654', numberLabel: 'Booking number' },
+  expedia: { code: 'expedia', slug: 'expedia', label: 'Expedia', exportPath: 'Expedia Partner Central → Reservations → Download list', sampleSender: 'Expedia <noreply@expedia.com>', sampleSubject: 'New reservation - Lunja Village', sampleBookingNumber: '7310045528816', numberLabel: 'Reservation ID' },
+  airbnb: { code: 'airbnb', slug: 'airbnb', label: 'Airbnb', exportPath: 'Airbnb → Reservations → Export (or the Airbnb confirmation email)', sampleSender: 'Airbnb <automated@airbnb.com>', sampleSubject: 'Reservation confirmed - Lunja Village', sampleBookingNumber: 'HMAB12CD34', numberLabel: 'Confirmation code' },
+  agoda: { code: 'agoda', slug: 'agoda', label: 'Agoda', exportPath: 'Agoda YCS → Bookings → Export', sampleSender: 'Agoda <noreply@agoda.com>', sampleSubject: 'New booking - Lunja Village', sampleBookingNumber: '918273645', numberLabel: 'Booking ID' },
+  accor: { code: 'accor', slug: 'accor', label: 'Accor (C477)', exportPath: 'Accor partner portal → reservations report', sampleSender: 'Accor <noreply@accor.com>', sampleSubject: 'New reservation - Lunja Village', sampleBookingNumber: 'AC7741289', numberLabel: 'Booking reference' },
+  yanolja_ezee: { code: 'yanolja_ezee', slug: 'ezee', label: 'Yanolja / eZee (legacy)', exportPath: 'eZee / Yanolja Cloud Solution extranet → reservations export', sampleSender: 'eZee <noreply@ezee.com>', sampleSubject: 'New reservation - Lunja Village', sampleBookingNumber: 'EZ5501937', numberLabel: 'Reservation No.' },
+};
+const OTA_ORDER: OtaChannelCode[] = ['booking_com', 'expedia', 'airbnb', 'agoda', 'accor', 'yanolja_ezee'];
+
+function sampleChannelCsv(channel: OtaChannelCode): string {
   const today = todayInTz('Africa/Casablanca');
   const d = (n: number) => addDays(today, n);
   const eu = (iso: string) => {
@@ -1237,35 +1296,50 @@ function sampleChannelCsv(channel: ImportChannel): string {
     return `${day}/${m}/${y}`;
   };
   const tag = `${Date.now()}`.slice(-7);
-  const prefix = channel === 'expedia' ? 'EXP' : 'BC';
-  const header =
-    channel === 'expedia'
-      ? 'Reservation ID;Booked on;Status;Guest name;Guest e-mail;Guest phone;Check-in;Check-out;Room description;Rate plan;Adults;Children;Rooms;Total price;Currency;Commission'
-      : 'Booking number;Booked on;Status;Guest name;Guest e-mail;Guest phone;Check-in;Check-out;Room type;Rate plan;Adults;Children;Rooms;Total price;Currency;Commission';
+  const prefix = ({ booking_com: 'BC', expedia: 'EXP', airbnb: 'AIR', agoda: 'AGD', accor: 'ACC', yanolja_ezee: 'EZE' } as Record<OtaChannelCode, string>)[channel];
+  const numberHeader = OTA_FALLBACK[channel].numberLabel;
+  const header = [numberHeader, 'Booked on', 'Status', 'Guest name', 'Guest e-mail', 'Guest phone', 'Check-in', 'Check-out', 'Room type', 'Rate plan', 'Adults', 'Children', 'Rooms', 'Total price', 'Currency', 'Commission'].join(';');
+  const newStatus = channel === 'expedia' ? 'Booked' : channel === 'booking_com' ? 'ok' : 'confirmed';
   const rows = [
-    [`${prefix}-${tag}-01`, `${today} 10:42:00`, 'ok', 'Claire Martin', `claire.martin.${tag}@example.test`, '+33 6 12 34 56 78', eu(d(45)), eu(d(48)), 'Bungalow-Garden View', 'Breakfast included', 2, 1, 1, '"MAD 4.380,00"', 'MAD', '"657,00"'].join(';'),
-    [`${prefix}-${tag}-02`, `${today} 16:05:00`, 'ok', 'Youssef El Amrani', `youssef.elamrani.${tag}@example.test`, '+212 6 61 22 33 44', eu(d(52)), eu(d(54)), 'Bungalow-Pool View', 'Non-refundable', 2, 0, 1, '"3,560.00"', 'MAD', '"534.00"'].join(';'),
+    [`${prefix}-${tag}-01`, `${today} 10:42:00`, newStatus, 'Claire Martin', `claire.martin.${tag}@example.test`, '+33 6 12 34 56 78', eu(d(45)), eu(d(48)), 'Bungalow-Garden View', 'Breakfast included', 2, 1, 1, '"MAD 4.380,00"', 'MAD', '"657,00"'].join(';'),
+    [`${prefix}-${tag}-02`, `${today} 16:05:00`, newStatus, 'Youssef El Amrani', `youssef.elamrani.${tag}@example.test`, '+212 6 61 22 33 44', eu(d(52)), eu(d(54)), 'Bungalow-Pool View', 'Non-refundable', 2, 0, 1, '"3,560.00"', 'MAD', '"534.00"'].join(';'),
     [`${prefix}-${tag}-03`, `${today} 09:15:00`, 'cancelled', 'Lena Hoffmann', `lena.hoffmann.${tag}@example.test`, '+49 151 23456789', eu(d(58)), eu(d(61)), 'Apartment-Sea View', 'Half board', 2, 0, 1, '"5,400.00"', 'MAD', '"0.00"'].join(';'),
   ];
   return [header, ...rows].join('\n');
 }
 
-function BookingComImportTab({ canWrite, tz, onDone, initialChannel = 'booking_com' }: { canWrite: boolean; tz: string; onDone: () => void; initialChannel?: ImportChannel }) {
+function BookingComImportTab({
+  channel,
+  otaChannels,
+  info,
+  canWrite,
+  tz,
+  onSelectChannel,
+  onDone,
+}: {
+  channel: OtaChannelCode;
+  otaChannels: ChannelOtaInfo[];
+  info: ChannelOtaInfo | null;
+  canWrite: boolean;
+  tz: string;
+  onSelectChannel: (code: OtaChannelCode) => void;
+  onDone: () => void;
+}) {
   const toast = useToast();
-  const [channel, setChannel] = useState<ImportChannel>(initialChannel);
-  const slug = channel === 'expedia' ? 'expedia' : 'bookingcom';
-  const label = channel === 'expedia' ? 'Expedia' : 'Booking.com';
-  const switchChannel = (next: ImportChannel) => {
-    if (next === channel) return;
-    setChannel(next);
-    setCsvText('');
-    setFileName(null);
-    setMapping({});
-    setPreview(null);
-    setResult(null);
-    setError(null);
-  };
   const navigate = useNavigate();
+  const fallback = OTA_FALLBACK[channel];
+  const slug = info?.slug ?? fallback.slug;
+  const label = info?.label ?? fallback.label;
+  const exportPath = info?.exportPath ?? fallback.exportPath;
+  const apiEnabled = Boolean(info?.api.enabled);
+  const uiChannels: { code: OtaChannelCode; label: string; slug: string; apiEnabled: boolean }[] = OTA_ORDER.map((code) => {
+    const ci = otaChannels.find((o) => o.slug === OTA_FALLBACK[code].slug);
+    return { code, label: ci?.label ?? OTA_FALLBACK[code].label, slug: ci?.slug ?? OTA_FALLBACK[code].slug, apiEnabled: Boolean(ci?.api.enabled) };
+  });
+  const switchChannel = (next: OtaChannelCode) => {
+    if (next === channel) return;
+    onSelectChannel(next);
+  };
   const unitTypes = useAsync(() => api<UnitTypeAdmin[]>('/unit-types'), []);
   const plans = useAsync(() => api<RatePlanAdmin[]>('/rates/plans'), []);
   const [csvText, setCsvText] = useState('');
@@ -1354,7 +1428,7 @@ function BookingComImportTab({ canWrite, tz, onDone, initialChannel = 'booking_c
   const loadSample = () => {
     const text = sampleChannelCsv(channel);
     setCsvText(text);
-    setFileName(`${channel === 'expedia' ? 'expedia' : 'bookingcom'}-reservations-sample.csv`);
+    setFileName(`${slug}-reservations-sample.csv`);
     setMapping({});
     resetPreview();
     void analyse({ csv: text, mappingOverride: {} });
@@ -1399,14 +1473,25 @@ function BookingComImportTab({ canWrite, tz, onDone, initialChannel = 'booking_c
   return (
     <div className="space-y-4">
       {/* Channel selector + manual-mode notice */}
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="text-[12px] font-semibold text-ink-500">Import from</span>
-        <Button size="sm" variant={channel === 'booking_com' ? 'primary' : 'secondary'} icon={Globe} onClick={() => switchChannel('booking_com')}>Booking.com</Button>
-        <Button size="sm" variant={channel === 'expedia' ? 'primary' : 'secondary'} icon={Globe} onClick={() => switchChannel('expedia')}>Expedia</Button>
-        <span className="text-[11.5px] text-ink-400">CSV report or notification email — no extranet automation or scraping.</span>
+      <div className="space-y-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-[12px] font-semibold text-ink-500">Import from</span>
+          {uiChannels.map((o) => (
+            <Button key={o.code} size="sm" variant={channel === o.code ? 'primary' : 'secondary'} icon={Globe} title={o.apiEnabled ? `${o.label} — partner API enabled` : `${o.label} — manual import only (not connected live)`} onClick={() => switchChannel(o.code)}>
+              {o.label}
+            </Button>
+          ))}
+          <span className="text-[11.5px] text-ink-400">CSV report or notification email — no extranet automation or scraping.</span>
+        </div>
+        {!apiEnabled ? (
+          <p className="flex items-start gap-1.5 text-[11.5px] font-medium text-warn-700">
+            <ShieldAlert size={13} className="mt-0.5 shrink-0" aria-hidden />
+            <span><strong>{label} is not connected live</strong> — this channel is manual only here (no automatic sync). Import its CSV report or notification email below; nothing is sent to {label}.</span>
+          </p>
+        ) : null}
       </div>
       <InfoNote tone="info" icon={FileSpreadsheet}>
-        <strong>{label} manual mode.</strong> {label} does not give single properties direct API access (connectivity APIs are reserved for approved providers). Export the reservations report from {channel === 'expedia' ? 'Expedia Partner Central (Reservations → Download)' : 'the Booking.com Extranet (Reservations → Download)'}, then load the CSV here. The importer maps room names to our unit types through the listing mappings / name heuristics, stores the {label} booking number as external reference (idempotent re-import), keeps the file amounts and commission, flags overbookings instead of rejecting them, and emits the usual <code>reservation.*</code> webhooks to n8n. You can also paste a {label} confirmation or cancellation email below (or drop <code>.eml</code> files in <code>data/inbox</code>): the booking is created or cancelled automatically.
+        <strong>{label} manual mode.</strong> {label} does not give single properties self-serve API access — its API is partner-only. Export the reservations report from {exportPath}, then load the CSV here. The importer maps room names to our unit types through the listing mappings / name heuristics, stores the {label} booking reference as external reference (idempotent re-import), keeps the file amounts and commission, flags overbookings instead of rejecting them, and emits the usual <code>reservation.*</code> webhooks to n8n. You can also paste a {label} confirmation or cancellation email below (or drop <code>.eml</code> files in <code>data/inbox</code>): the booking is created or cancelled automatically.
       </InfoNote>
 
       {/* Step 1 — file */}
@@ -1600,7 +1685,7 @@ function BookingComImportTab({ canWrite, tz, onDone, initialChannel = 'booking_c
           </div>
         </SectionCard>
       ) : null}
-      <BookingComEmailPanel canWrite={canWrite} onDone={onDone} slug={slug} label={label} channel={channel} />
+      <BookingComEmailPanel canWrite={canWrite} onDone={onDone} slug={slug} label={label} channel={channel} info={info} />
       <p className="text-[11px] text-ink-400">Times are shown in {tz}. Imported reservations appear in Reservations with channel <code>{channel}</code> and source <code>import</code>; status changes in later reports (cancelled / no-show) are applied to already-imported bookings.</p>
     </div>
   );
@@ -1615,7 +1700,7 @@ const EMAIL_KIND_LABEL: Record<string, string> = {
   unknown: 'Unrecognised',
 };
 
-function BookingComEmailPanel({ canWrite, onDone, slug, label, channel }: { canWrite: boolean; onDone: () => void; slug: string; label: string; channel: ImportChannel }) {
+function BookingComEmailPanel({ canWrite, onDone, slug, label, channel, info }: { canWrite: boolean; onDone: () => void; slug: string; label: string; channel: OtaChannelCode; info: ChannelOtaInfo | null }) {
   const toast = useToast();
   const [tick, setTick] = useState(0);
   const [raw, setRaw] = useState('');
@@ -1697,7 +1782,7 @@ function BookingComEmailPanel({ canWrite, onDone, slug, label, channel }: { canW
   return (
     <SectionCard
       title={`Or track an email from ${label}`}
-      subtitle={`Paste a ${label} confirmation or cancellation email (or load a .eml file). Confirmations create the reservation, cancellations release the room. The same email is never applied twice. The channel is detected from the email itself.`}
+      subtitle={`Paste a ${label} confirmation or cancellation email (or load a .eml file). Confirmations create the reservation, cancellations release the room. The same email is never applied twice. The channel is detected from the email itself — Booking.com, Expedia, Airbnb, Agoda, Accor and eZee emails are all recognised.`}
       action={
         <label className={cn('btn btn-outline btn-sm cursor-pointer', (!canWrite || analysing || importing) && 'pointer-events-none opacity-50')}>
           <Upload size={14} aria-hidden /> Load .eml file
@@ -1720,7 +1805,7 @@ function BookingComEmailPanel({ canWrite, onDone, slug, label, channel }: { canW
             setPreview(null);
             setOutcome(null);
           }}
-          placeholder={`Paste the full ${label} email here (headers and body), for example:\nFrom: ${channel === 'expedia' ? 'Expedia <noreply@expedia.com>' : 'Booking.com <noreply@booking.com>'}\nSubject: ${channel === 'expedia' ? 'New reservation' : 'New booking confirmed'} - Lunja Village\n\n${channel === 'expedia' ? 'Reservation ID' : 'Booking number'}: ${channel === 'expedia' ? '71820394' : '4829173654'}\nGuest name: Claire Martin\nCheck-in: 12 January 2027\nCheck-out: 15 January 2027\nRoom type: Bungalow-Garden View\nTotal price: MAD 4,380.00`}
+          placeholder={`Paste the full ${label} email here (headers and body), for example:\nFrom: ${info?.sampleSender ?? OTA_FALLBACK[channel].sampleSender}\nSubject: ${info?.sampleSubject ?? OTA_FALLBACK[channel].sampleSubject}\n\n${info?.numberLabel ?? OTA_FALLBACK[channel].numberLabel}: ${info?.sampleBookingNumber ?? OTA_FALLBACK[channel].sampleBookingNumber}\nGuest name: Claire Martin\nCheck-in: 12 January 2027\nCheck-out: 15 January 2027\nRoom type: Bungalow-Garden View\nTotal price: MAD 4,380.00`}
           disabled={!canWrite || analysing || importing}
           aria-label={`${label} email source`}
         />
@@ -1880,11 +1965,127 @@ function BookingComEmailPanel({ canWrite, onDone, slug, label, channel }: { canW
         </div>
 
         <InfoNote tone="neutral" icon={Mail}>
-          <strong>Unattended tracking.</strong> Drop <code>.eml</code> / <code>.txt</code> {label} emails into <code>data/inbox</code>, configure an IMAP mailbox (<code>IMAP_URL</code>, polled by the worker) or let an email automation such as n8n POST them to <code>/api/v1/automation/inbox/ota</code> with the bearer token. Confirmations create the booking, cancellations cancel it and release the room; every message is deduplicated by Message-ID and booking number.
+          <strong>Unattended tracking.</strong> Drop <code>.eml</code> / <code>.txt</code> OTA emails into <code>data/inbox</code>, configure an IMAP mailbox (<code>IMAP_URL</code>, polled by the worker — it watches Booking.com, Expedia, Airbnb, Agoda, Accor and eZee senders) or let an email automation such as n8n POST them to <code>/api/v1/automation/inbox/ota</code> with the bearer token. Confirmations create the booking, cancellations cancel it and release the room; every message is deduplicated by Message-ID and booking number.
         </InfoNote>
       </div>
     </SectionCard>
   );
+}
+
+
+/* ───────────────────────── Optional Partner API modal ───────────────────────── */
+
+function PartnerApiModal({ channel, onClose, onSaved }: { channel: ChannelRow; onClose: () => void; onSaved: () => void }) {
+  const toast = useToast();
+  const ota = channel.ota ?? null;
+  const [partnerId, setPartnerId] = useState(ota?.api.partnerId ?? '');
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  if (!ota) return null;
+  const apiInfo = ota.api;
+  const save = async (enabled: boolean) => {
+    setSaving(true);
+    setError(null);
+    try {
+      await api(`/channels/${channel.code}/api-partner`, { method: 'PUT', body: { enabled, partnerId: partnerId.trim() || null } });
+      toast.success(
+        enabled ? `${ota.label} Partner API enabled` : `${ota.label} Partner API disabled`,
+        enabled ? 'Use “Check partner API” on the channel card to verify the credentials.' : 'Manual import and email capture remain available.',
+      );
+      onSaved();
+    } catch (err) {
+      setError(errorMessage(err));
+    } finally {
+      setSaving(false);
+    }
+  };
+  return (
+    <Modal
+      open
+      onClose={onClose}
+      title={`${ota.label} — Partner API (optional)`}
+      description="Only approved partners can use the OTA API. Leave this off to keep using manual CSV import and email capture."
+      size="lg"
+      busy={saving}
+      footer={
+        <>
+          <Button variant="secondary" onClick={onClose} disabled={saving}>Close</Button>
+          {apiInfo.enabled ? (
+            <Button variant="danger" loading={saving} onClick={() => void save(false)}>Disable Partner API</Button>
+          ) : (
+            <Button variant="primary" icon={KeyRound} loading={saving} disabled={!apiInfo.credentialsConfigured} onClick={() => void save(true)}>
+              Enable Partner API
+            </Button>
+          )}
+        </>
+      }
+    >
+      <div className="space-y-3 text-[12.5px] leading-relaxed text-ink-700">
+        <InfoNote tone="warn" icon={ShieldAlert}>
+          <strong>{apiInfo.network} is partner-only.</strong> {apiInfo.requirements}
+        </InfoNote>
+
+        <dl className="grid grid-cols-1 gap-x-4 gap-y-2 rounded-xl border border-ink-200/70 bg-canvas/40 p-3.5 sm:grid-cols-2">
+          <div><dt className="text-[10.5px] font-bold tracking-wide text-ink-400 uppercase">Network &amp; protocol</dt><dd className="font-semibold text-ink-800">{apiInfo.network} · {apiInfo.protocol}</dd></div>
+          <div><dt className="text-[10.5px] font-bold tracking-wide text-ink-400 uppercase">Authentication</dt><dd className="text-ink-800">{apiInfo.auth}</dd></div>
+          <div><dt className="text-[10.5px] font-bold tracking-wide text-ink-400 uppercase">Token endpoint</dt><dd className="break-all font-mono text-[11px] text-ink-700">{apiInfo.tokenUrl ?? 'supplied by the partner (*_API_TOKEN_URL)'}</dd></div>
+          <div><dt className="text-[10.5px] font-bold tracking-wide text-ink-400 uppercase">Base URL</dt><dd className="break-all font-mono text-[11px] text-ink-700">{apiInfo.baseUrl ?? 'supplied by the partner (*_API_BASE_URL)'}</dd></div>
+          <div className="sm:col-span-2"><dt className="text-[10.5px] font-bold tracking-wide text-ink-400 uppercase">Published rate limits</dt><dd className="text-ink-700">{apiInfo.rateLimits}</dd></div>
+          <div className="sm:col-span-2"><dt className="text-[10.5px] font-bold tracking-wide text-ink-400 uppercase">Notes</dt><dd className="text-ink-700">{apiInfo.notes}</dd></div>
+          <div className="sm:col-span-2">
+            <a href={apiInfo.docsUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 font-semibold text-primary-700 hover:underline">
+              <Link2 size={13} aria-hidden /> Official documentation
+            </a>
+            <span className="ms-2 break-all text-[11px] text-ink-400">{apiInfo.docsUrl}</span>
+          </div>
+        </dl>
+
+        <div className={cn('rounded-xl border p-3.5', apiInfo.credentialsConfigured ? 'border-success-500/25 bg-success-100/40' : 'border-warn-500/30 bg-warn-100/50')}>
+          <div className="text-[11px] font-bold tracking-wide text-ink-600 uppercase">Server credentials checklist</div>
+          <ul className="mt-2 space-y-1.5">
+            {apiInfo.requiredEnv.map((name) => {
+              const missing = apiInfo.missingEnv.includes(name);
+              return (
+                <li key={name} className="flex items-center gap-2 text-[12px]">
+                  <span className={cn('inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[10px] font-bold', missing ? 'bg-danger-100 text-danger-700' : 'bg-success-100 text-success-700')}>{missing ? '✕' : '✓'}</span>
+                  <code className="font-mono text-[11.5px] text-ink-800">{name}</code>
+                  <span className="text-[11px] text-ink-500">{missing ? 'not set in the server environment' : 'configured'}</span>
+                </li>
+              );
+            })}
+          </ul>
+          <p className="mt-2 text-[11.5px] text-ink-600">
+            {apiInfo.credentialsConfigured
+              ? 'Credentials are present in the server environment (they are never stored in the database or shown here).'
+              : 'Add the missing variables to the API server .env and restart the API before enabling Partner API. Manual import / email capture works without them.'}
+          </p>
+        </div>
+
+        <Field label="Partner ID (optional)" hint="Your provider / partner identifier, kept for reference and written to the audit log.">
+          <Input value={partnerId} onChange={(e) => setPartnerId(e.target.value)} maxLength={120} disabled={saving || apiInfo.enabled} placeholder="e.g. provider 1507 · property 17930643" />
+        </Field>
+
+        {apiInfo.enabled ? (
+          <InfoNote tone="success" icon={CheckCircle2}>
+            <strong>Partner API is enabled for {ota.label}.</strong>
+            {apiInfo.partnerId ? <> Partner ID <code>{apiInfo.partnerId}</code>.</> : null}
+            {apiInfo.enabledAt ? <> Enabled {formatDateTime(apiInfo.enabledAt, timezoneLabel())}.</> : null}
+            {apiInfo.lastCheck ? (
+              <> Last check {relativeTime(apiInfo.lastCheck.at)} — {apiInfo.lastCheck.ok ? 'credentials accepted' : `failed: ${apiInfo.lastCheck.message}`}.</>
+            ) : (
+              <> Run “Check partner API” on the channel card to verify the credentials.</>
+            )}
+          </InfoNote>
+        ) : null}
+
+        {error ? <div role="alert" className="rounded-lg border border-danger-600/25 bg-danger-100 px-3.5 py-2.5 text-[12.5px] font-semibold text-danger-700">{error}</div> : null}
+      </div>
+    </Modal>
+  );
+}
+
+function timezoneLabel(): string {
+  return 'Africa/Casablanca';
 }
 
 void ConfirmDialog;

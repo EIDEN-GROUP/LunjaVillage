@@ -1,17 +1,20 @@
-# OTA limits, rate limits and account-suspension risk (Booking.com · Expedia · mailboxes)
+# OTA limits, rate limits, partner APIs and account-suspension risk (Booking.com · Expedia · Airbnb · Agoda · Accor · Yanolja/eZee · mailboxes)
 
-Last reviewed: 23 December 2026. This note answers three questions: **which limits exist** on Booking.com, Expedia and
-the email providers; **how the platform behaves against them**; and **whether anything the platform does could put the
-Booking.com or Expedia accounts at risk of suspension**.
+Last reviewed: 25 December 2026. This note answers three questions: **which limits exist** on the six OTA channels and
+the email providers; **how the platform behaves against them**; and **whether anything the platform does could put an
+OTA account at risk of suspension**.
 
-> **Short answer.** Yes, Booking.com and Expedia both have documented **rate limits — but only on their partner /
-> connectivity APIs**, which are reserved for approved connectivity providers; a single property cannot call them, and
-> the platform never does. The property's working integration is **manual mode**: staff download the reservation
-> report from the extranet and the platform imports the CSV; OTA notification emails are read from the property's own
-> mailbox. Reading your own mailbox and importing a report you downloaded by hand does not touch the OTA systems in a
-> way their terms restrict. The account-ban risks come from **automating the extranets** (bots, headless logins,
-> scrapers, unofficial APIs), **sharing login credentials**, or **overloading the sites** — none of which the platform
-> does. Our own API rate limits, file-size limits and mailbox limits are listed below.
+> **Short answer.** Every OTA listed has documented **rate limits — but only on their partner / connectivity APIs**,
+> which are reserved for approved connectivity providers or software partners; a single property cannot get a
+> self-serve key. The platform therefore works in **manual mode + email capture for all six channels** (Booking.com,
+> Expedia, Airbnb, Agoda, Accor, Yanolja/eZee): staff download the reservation report from the extranet and the platform
+> imports the CSV; OTA notification emails are detected by sender/body and read from the property's own mailbox.
+> **Optional Partner API mode** exists per channel and opens only when (a) the property holds a partner agreement and
+> (b) the partner credentials are set in the API server environment; enabling it performs the official token exchange
+> and never falls back to scraping. Reading your own mailbox and importing a report you downloaded by hand does not
+> touch the OTA systems in a way their terms restrict. The account-ban risks come from **automating the extranets**
+> (bots, headless logins, scrapers, unofficial APIs), **sharing login credentials**, or **overloading the sites** — none
+> of which the platform does. Our own API rate limits, file-size limits and mailbox limits are listed below.
 
 ---
 
@@ -21,9 +24,10 @@ Booking.com or Expedia accounts at risk of suspension**.
 |---|---|---|
 | Log in to Booking.com Extranet / Expedia Partner Central automatically | **No** — never | No OTA credentials exist in the repository, `.env`, database or logs. Staff log in manually in their own browser |
 | Scrape, crawl or headless-browse OTA pages | **No** | The blueprint and codebase forbid it; iCal is export-only, no outbound URL fetching |
-| Call Booking.com Connectivity / Demand APIs or Expedia Lodging Supply / Rapid APIs | **No** | Those require an approved provider account; new Booking.com providers are paused |
-| Import a reservations CSV exported by staff | Yes | `POST /api/v1/imports/{bookingcom|expedia}/preview|commit` and the dashboard Channel imports tab |
-| Parse OTA notification emails | Yes | From the dashboard (paste/upload), `data/inbox`, an IMAP mailbox configured by the operator (`IMAP_URL`) or the automation endpoint (e.g. n8n Gmail/IMAP trigger) |
+| Call OTA APIs without partnership | **No** — never | Connectivity / supply APIs require an approved partner account; new Booking.com providers are paused |
+| Optional Partner API mode | Only when you enable it | `PUT /api/v1/channels/{code}/api-partner` → 422 `PARTNER_CREDENTIALS_MISSING` unless the partner credentials exist in the server env; `POST /channels/{code}/sync` then performs the official **token exchange only** (no booking data is pushed or pulled by the check; token never stored/logged) |
+| Import a reservations CSV exported by staff | Yes | `POST /api/v1/imports/{bookingcom|expedia|airbnb|agoda|accor|ezee}/preview|commit` and the dashboard Channel imports tab |
+| Parse OTA notification emails | Yes | All six channels detected by sender/body — dashboard (paste/upload), `data/inbox`, IMAP mailbox (`IMAP_URL`) or the automation endpoint (`/api/v1/automation/inbox/ota` + per-channel aliases) |
 | Send guest emails | Yes | Transactional only (confirmation, cancellation, internal ops alerts) via `SMTP_URL`; no marketing emails |
 | Outbound webhooks | Yes | To the operator's own n8n (`http://127.0.0.1:5678` locally); booking events only |
 
@@ -89,6 +93,38 @@ Published per-provider limits (developers.booking.com/connectivity/docs):
 
 ---
 
+## 3b. Airbnb, Agoda, Accor and Yanolja/eZee — API access & limits
+
+None of these OTAs offers a self-serve API key to an individual property; all four expose their APIs to approved
+partners only. The facts below are recorded in `apps/api/src/lib/ota-channels.ts` and shown in the dashboard's
+**Partner API** dialog.
+
+| OTA | Partner API programme | Auth / endpoint (verified from official docs) | Partner requirements | Published limits |
+|---|---|---|---|---|
+| **Airbnb** | Airbnb API (software partner programme), REST/JSON + OAuth2 | OAuth2 client issued per approved partner; endpoints are partner-issued (`AIRBNB_API_TOKEN_URL`, `AIRBNB_API_BASE_URL`) | Approved Airbnb software partner (property management / channel management). No self-serve API keys. | Per partner agreement (not public) |
+| **Agoda** | Agoda Direct Supply / YCS API, XML & JSON | OAuth 2.0 client credentials (`POST https://supply.agoda.com/token-based-authentication/v2/exchange`, form-encoded) → Bearer token valid **1 h**, IP whitelist in YCS; API-key URL auth is cut off **end of 2026** | Tech partner onboarding + certification (`GetProduct`, `SetAriV2`, `GetBookingList`, `GetBookingDetails`) and a pilot on live properties | **Per Client ID:** 100 requests/hour (90 successful) and 2,100/day (2,000 successful). **Per IP:** 220/hour, 4,400/day. Over-limit blocks access until the rolling window clears |
+| **Accor** | Accor Hotel Interface Hub, REST/JSON | Partner credentials issued by Accor; integration host `https://dev-api.accor.com` (production per agreement) | Referenced as an Accor “Hotel Interface” Partner; Accor point of contact opens a ticket per hotel | Per partnership agreement (not published) |
+| **Yanolja / eZee** | Yanolja Cloud Solution / eZee partner API, REST/JSON | Partner credentials issued by Yanolja Cloud Solution (eZee) | Partner agreement; API is a **paid add-on** arranged with the account manager | Per partnership agreement |
+
+Extranet reports for these channels (downloaded by a human, imported via the Channel imports tab): Airbnb →
+Reservations → Export (or its confirmation email); Agoda → YCS → Bookings → Export; Accor partner portal →
+reservations report; eZee / Yanolja extranet → reservations export. All six channels share the same import parser
+(header aliases for *Confirmation code / Booking ID / Booking reference / Reservation No.*, status words
+`ok · confirmed · booked · reserved · modified · cancelled · no-show`) and the same email parser.
+
+### 3c. Optional Partner API mode — how the platform gates it
+
+| Step | Behaviour |
+|---|---|
+| Default | Every OTA channel is `connector_type = none`, account `pending_approval`, `settings.manualImport = true`; sync returns **409 CONNECTOR_NOT_APPROVED**. The dashboard shows a small *“not connected live — manual import & email only”* warning on the channel card and in the imports tab |
+| Credentials | Read at request time from the **server environment only** (`BOOKING_COM_API_CLIENT_ID/SECRET`, `EXPEDIA_API_…`, `AIRBNB_API_…`, `AGODA_API_…`, `ACCOR_API_…`, `YANOLJA_EZEE_API_…`; plus `*_API_TOKEN_URL` / `*_API_BASE_URL` where the partner issues them). Never stored in the database, never returned by the API, never logged |
+| Enabling | `PUT /api/v1/channels/{code}/api-partner { enabled: true, partnerId? }` requires `channels:write`; without complete env credentials it fails **422 PARTNER_CREDENTIALS_MISSING** and lists the missing variables. On success the account becomes `active`, connector `api`, and an audit row `channel.api_partner_enable` is written |
+| Connection check | `POST /api/v1/channels/{code}/sync` performs the documented token exchange (Booking.com JSON machine-account exchange; Agoda and the others OAuth2 `client_credentials` form POST). Result recorded in `sync_jobs` (`partner_api_verify`), `channel_accounts.settings.apiPartner.lastCheck`, audit `channel.sync`; the access token is discarded |
+| Disabling | `PUT … { enabled: false }` returns the channel to manual mode (`pending_approval`, `connector_type = none`, last error explains manual mode). Manual CSV/email import is never affected |
+| What it does **not** do | It does not scrape the extranet, does not store OTA passwords, and does not push/pull reservation data without a certified partner adapter; full ARI/reservation sync still requires the partner programme's certification (Booking.com/Expedia/Agoda) or the channel manager the property is contracted with |
+
+---
+
 ## 4. Mailbox & email limits (they matter for email capture and sending)
 
 | Provider | Limit / rule | What to do |
@@ -99,8 +135,9 @@ Published per-provider limits (developers.booking.com/connectivity/docs):
 | Generic SMTP relay | Per-provider daily/hourly rates | Retries in the worker honour `attempts² × 30 s` backoff, max 5 attempts |
 
 The worker polls IMAP at most once per `IMAP_POLL_SECONDS` (default 120 s), fetches at most `IMAP_MAX_PER_POLL`
-(default 20) UNSEEN messages per pass, only for senders matching booking.com / expedia.com, and marks handled messages
-`\Seen` — so bandwidth use is minimal (a few kB per notification email).
+(default 20) UNSEEN messages per pass, only for senders matching the OTA domains in the registry (booking.com,
+expedia.com / hotels.com, airbnb.com, agoda.com, accor.com / accorhotels.com, ezee.com / ezeetechnosys.com /
+yanolja.com), and marks handled messages `\Seen` — so bandwidth use is minimal (a few kB per notification email).
 
 ---
 
@@ -156,7 +193,8 @@ prohibitions.
 | Scenario | Risk to the OTA account | Why | What the platform does |
 |---|---|---|---|
 | Staff export a reservations report from the extranet and upload the CSV | **None / normal use** | It is a built-in partner feature used at human pace | Import only; the platform never contacts the OTA |
-| Reading OTA notification emails from the property mailbox (dashboard, `data/inbox`, IMAP) | **Very low** | It is the property's own mailbox; the OTA is not involved | IMAP searches only booking.com / expedia.com senders, small volume, marks `\Seen` |
+| Reading OTA notification emails from the property mailbox (dashboard, `data/inbox`, IMAP) | **Very low** | It is the property's own mailbox; the OTA is not involved | IMAP searches only OTA sender domains from the registry, small volume, marks `\Seen` |
+| Enabling Partner API mode with your own partner credentials | **None / expected** | You are an approved partner using the documented API and its published limits | Token exchange only when enabled; credentials stay in the server env; token never stored; disabling returns to manual mode |
 | Forwarding notifications into n8n → automation endpoint | **Very low** | Same as above, via your own automation | Bearer-authenticated endpoint, dedupe by Message-ID |
 | A staff member or vendor logs in to the extranet for a **one-off manual check** | Low if personal, no sharing | Normal partner access | Not automated; credentials never stored or shared by the platform |
 | Automating the extranet login / headless browsers / scraping / unofficial APIs (“make it sync automatically by bot”) | **High — prohibited** | Violates Booking.com platform terms A15 and Expedia Partner Central prohibited activities; likely to trigger blocks, CAPTCHA, 2FA challenges and account suspension | Deliberately not implemented; do not add it. For true live sync use an official **approved connectivity provider** (Booking.com onboarding currently paused; Expedia partner programme / vetted provider) |
@@ -175,7 +213,7 @@ messages to OTA guest addresses without separate consent.
 
 ---
 
-## 7. Sources (accessed 23 December 2026)
+## 7. Sources (accessed 25 December 2026)
 
 - Booking.com — Terms of Use (partner): https://www.booking.com/content/terms-of-use.html
 - Booking.com — Terms and Conditions (platform, A15 automated access): https://www.booking.com/content/terms.html
@@ -191,5 +229,11 @@ messages to OTA guest addresses without separate consent.
 - Gmail — bandwidth limits (2,500 MB IMAP/day): https://knowledge.workspace.google.com/admin/gmail/gmail-bandwidth-limits
 - Gmail — app passwords / 15 simultaneous IMAP connections / OAuth transition: https://support.google.com/mail/answer/7126229 · https://knowledge.workspace.google.com/admin/sync/transition-from-less-secure-apps-to-oauth
 - Microsoft — Outlook.com / Microsoft 365 IMAP requires OAuth2: https://support.microsoft.com/en-us/outlook/pop-imap-and-smtp-settings-for-outlook-com
+- Booking.com — token-based authentication (machine account, 1 h JWT, 30 tokens/h): https://developers.booking.com/connectivity/docs/token-based-authentication
+- Expedia Group — Lodging Supply APIs getting started & Connectivity Partner Program: https://connectivityportal.expediagroup.com/documentation/expedia/getting_started · https://developers.expediagroup.com/supply/lodging/cpp/overview
+- Airbnb — software partners & channel-manager partners: https://www.airbnb.com/software-partners · https://www.airbnb.com/help/article/3304 · https://developer.airbnb.com/
+- Agoda — OAuth authorization (v2 client credentials, rate limits, IP whitelist): https://developer.agoda.com/supply/docs/authentication-2025 · certification: https://developer.agoda.com/supply/docs/certification-3
+- Accor — Hotel Interface Hub / partner onboarding: https://developer.accor.com/api-portfolio/hotel-interface/101 · https://developer.accor.com/blog/create-hotel-interface
+- Yanolja / eZee — Yanolja Cloud Solution partner integrations: https://www.ezeetechnosys.com/
 
 *This is an operational/technical summary, not legal advice; the full current terms of each platform govern.*

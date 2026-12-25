@@ -5,6 +5,7 @@ import {
   listingCreateSchema,
   listingUpdateSchema,
   mockInboundSchema,
+  partnerApiUpdateSchema,
   type ChannelHealth,
   type ChannelRow,
 } from '@lunja/contracts';
@@ -14,7 +15,9 @@ import { actorFromRequest, diffOf, writeAudit } from '../../lib/audit.js';
 import { hasPermission, requireAuth, requirePermission, sessionOf } from '../../lib/auth.js';
 import { getTypeAvailability, lockInventory } from '../../lib/availability.js';
 import { sha256 } from '../../lib/crypto.js';
-import { Errors } from '../../lib/errors.js';
+import { AppError, Errors } from '../../lib/errors.js';
+import { buildOtaInfo, exchangePartnerToken } from '../../lib/partner-api.js';
+import { OTA_PROFILES, isOtaChannel, partnerApiEnvState, readApiPartnerSettings } from '../../lib/ota-channels.js';
 import { emitWebhookEvent, getReservationEventData } from '../../lib/webhooks.js';
 import { postInitialFolio, recalcReservationPayments } from '../../lib/folio.js';
 import { ok, parse } from '../../lib/http.js';
@@ -32,66 +35,175 @@ import {
 
 const listingsQuerySchema = z.object({ channelCode: z.string().optional() });
 
+const CHANNEL_SELECT = `
+  SELECT ch.id, ch.code, ch.name, ch.kind, ch.commission_percent, ch.connector_type, ch.active, ch.sort_order,
+         COALESCE(ca.status, 'not_connected') AS account_status,
+         ca.last_sync_at, ca.last_error, ca.settings,
+         (SELECT count(*)::int FROM channel_listings cl
+           WHERE cl.property_id = $1 AND cl.channel_id = ch.id) AS listings_count,
+         (SELECT count(*)::int FROM reservations r
+           WHERE r.property_id = $1 AND r.channel_code = ch.code) AS reservations_count
+    FROM channels ch
+    LEFT JOIN channel_accounts ca ON ca.channel_id = ch.id AND ca.property_id = $1`;
+
 function connectorFlag(code: string): boolean | undefined {
   const map = env.connectors as Record<string, boolean>;
   return Object.prototype.hasOwnProperty.call(map, code) ? Boolean(map[code]) : undefined;
 }
 
+function mapChannelRow(r: Record<string, unknown>, now = Date.now()): ChannelRow {
+  const code = r.code as string;
+  const accountStatus = r.account_status as string;
+  const lastSyncAt = r.last_sync_at as Date | string | null;
+  let health: ChannelHealth;
+  if (accountStatus === 'mock') {
+    const syncMs = lastSyncAt ? new Date(lastSyncAt).getTime() : NaN;
+    // Never synced yet → still "mock" (not stale); stale only when a previous sync is older than 45 minutes.
+    health = !Number.isFinite(syncMs) || now - syncMs <= 45 * 60_000 ? 'mock' : 'stale';
+  } else if (accountStatus === 'active' && Boolean(r.active)) {
+    health = 'healthy';
+  } else if (accountStatus === 'pending_approval') {
+    health = 'pending';
+  } else if (accountStatus === 'error') {
+    health = 'error';
+  } else {
+    health = 'disabled';
+  }
+  const row: ChannelRow = {
+    id: r.id as string,
+    code,
+    name: r.name as string,
+    kind: r.kind as ChannelRow['kind'],
+    commissionPercent: num(r.commission_percent),
+    connectorType: r.connector_type as ChannelRow['connectorType'],
+    active: Boolean(r.active),
+    accountStatus,
+    lastSyncAt: toIsoOrNull(lastSyncAt),
+    lastError: (r.last_error as string | null) ?? null,
+    health,
+    listingsCount: num(r.listings_count),
+    reservationsCount: num(r.reservations_count),
+    ota: isOtaChannel(code) ? buildOtaInfo(code, r.settings) : null,
+  };
+  const flag = connectorFlag(code);
+  if (flag !== undefined) row.configFlag = flag;
+  return row;
+}
+
 export async function channelsRoutes(app: FastifyInstance): Promise<void> {
   app.get('/channels', { preHandler: [requireAuth, requirePermission('channels:read')] }, async (request) => {
     const user = sessionOf(request);
+    const res = await getPool().query(`${CHANNEL_SELECT} ORDER BY ch.sort_order ASC, ch.code ASC`, [user.property.id]);
+    return ok(res.rows.map((r) => mapChannelRow(r)));
+  });
+
+  /**
+   * Optional Partner API mode — only for OTA channels and only when the operator holds a partner agreement.
+   * Enabling requires the channel's partner credentials in the server environment (never stored in the database);
+   * without them the request fails with 422 PARTNER_CREDENTIALS_MISSING and the dashboard lists the missing env vars.
+   */
+  app.put('/channels/:code/api-partner', { preHandler: [requireAuth, requirePermission('channels:write')] }, async (request) => {
+    const user = sessionOf(request);
     const propertyId = user.property.id;
-    const res = await getPool().query(
-      `SELECT ch.id, ch.code, ch.name, ch.kind, ch.commission_percent, ch.connector_type, ch.active, ch.sort_order,
-              COALESCE(ca.status, 'not_connected') AS account_status,
-              ca.last_sync_at, ca.last_error,
-              (SELECT count(*)::int FROM channel_listings cl
-                WHERE cl.property_id = $1 AND cl.channel_id = ch.id) AS listings_count,
-              (SELECT count(*)::int FROM reservations r
-                WHERE r.property_id = $1 AND r.channel_code = ch.code) AS reservations_count
-         FROM channels ch
-         LEFT JOIN channel_accounts ca ON ca.channel_id = ch.id AND ca.property_id = $1
-        ORDER BY ch.sort_order ASC, ch.code ASC`,
-      [propertyId],
-    );
-    const now = Date.now();
-    const rows: ChannelRow[] = res.rows.map((r) => {
-      const accountStatus = r.account_status as string;
-      const lastSyncAt = r.last_sync_at as Date | string | null;
-      let health: ChannelHealth;
-      if (accountStatus === 'mock') {
-        const syncMs = lastSyncAt ? new Date(lastSyncAt).getTime() : NaN;
-        // Never synced yet → still "mock" (not stale); stale only when a previous sync is older than 45 minutes.
-        health = !Number.isFinite(syncMs) || now - syncMs <= 45 * 60_000 ? 'mock' : 'stale';
-      } else if (accountStatus === 'active' && Boolean(r.active)) {
-        health = 'healthy';
-      } else if (accountStatus === 'pending_approval') {
-        health = 'pending';
-      } else if (accountStatus === 'error') {
-        health = 'error';
-      } else {
-        health = 'disabled';
+    const params = request.params as { code: string };
+    const input = parse(partnerApiUpdateSchema, request.body ?? {});
+    if (!isOtaChannel(params.code)) {
+      throw Errors.badRequest('Partner API mode is only available for OTA channels', undefined, 'NOT_AN_OTA_CHANNEL');
+    }
+    const code = params.code;
+    const profile = OTA_PROFILES[code];
+    const envState = partnerApiEnvState(code);
+
+    return tx(async (c) => {
+      const chRes = await c.query(`SELECT id, code, name FROM channels WHERE code = $1 FOR UPDATE`, [code]);
+      const channel = chRes.rows[0];
+      if (!channel) throw Errors.notFound('Channel');
+      const accRes = await c.query(
+        `SELECT id, settings, status FROM channel_accounts WHERE property_id = $1 AND channel_id = $2 FOR UPDATE`,
+        [propertyId, channel.id],
+      );
+      const acc = accRes.rows[0];
+      let existingSettings: Record<string, unknown> = {};
+      if (acc?.settings) {
+        existingSettings = typeof acc.settings === 'string' ? JSON.parse(acc.settings as string) : { ...(acc.settings as Record<string, unknown>) };
       }
-      const row: ChannelRow = {
-        id: r.id as string,
-        code: r.code as string,
-        name: r.name as string,
-        kind: r.kind as ChannelRow['kind'],
-        commissionPercent: num(r.commission_percent),
-        connectorType: r.connector_type as ChannelRow['connectorType'],
-        active: Boolean(r.active),
-        accountStatus,
-        lastSyncAt: toIsoOrNull(lastSyncAt),
-        lastError: (r.last_error as string | null) ?? null,
-        health,
-        listingsCount: num(r.listings_count),
-        reservationsCount: num(r.reservations_count),
-      };
-      const flag = connectorFlag(r.code as string);
-      if (flag !== undefined) row.configFlag = flag;
-      return row;
+      const prev = readApiPartnerSettings(existingSettings);
+      const nowIso = new Date().toISOString();
+
+      if (input.enabled) {
+        if (!envState.configured) {
+          throw new AppError(
+            'PARTNER_CREDENTIALS_MISSING',
+            `Partner API for ${profile.label} needs partner credentials in the server environment before it can be enabled. Missing: ${envState.missing.join(', ')}.`,
+            422,
+            { missingEnv: envState.missing, requiredEnv: envState.requiredEnv, docsUrl: profile.api.docsUrl },
+          );
+        }
+        const nextSettings = {
+          ...existingSettings,
+          manualImport: true,
+          apiPartner: {
+            enabled: true,
+            partnerId: input.partnerId ?? prev.partnerId ?? null,
+            enabledAt: nowIso,
+            enabledBy: user.email,
+            lastCheck: prev.lastCheck ?? null,
+          },
+        };
+        if (acc) {
+          await c.query(
+            `UPDATE channel_accounts SET settings = $3::jsonb, status = 'active', last_error = NULL, updated_at = now()
+              WHERE property_id = $1 AND channel_id = $2`,
+            [propertyId, channel.id, JSON.stringify(nextSettings)],
+          );
+        } else {
+          await c.query(
+            `INSERT INTO channel_accounts (property_id, channel_id, status, settings, last_error) VALUES ($1, $2, 'active', $3::jsonb, NULL)`,
+            [propertyId, channel.id, JSON.stringify(nextSettings)],
+          );
+        }
+        await c.query(`UPDATE channels SET connector_type = 'api' WHERE id = $1`, [channel.id]);
+        await writeAudit(c, {
+          propertyId,
+          ...actorFromRequest(request),
+          action: 'channel.api_partner_enable',
+          entityType: 'channel',
+          entityId: channel.id as string,
+          summary: `Partner API enabled for ${profile.label}`,
+          diff: { before: { enabled: prev.enabled, connectorType: 'none' }, after: { enabled: true, partnerId: nextSettings.apiPartner.partnerId, connectorType: 'api' } },
+        });
+      } else {
+        const nextSettings = {
+          ...existingSettings,
+          manualImport: true,
+          apiPartner: { enabled: false, partnerId: prev.partnerId, enabledAt: null, enabledBy: null, lastCheck: prev.lastCheck ?? null },
+        };
+        if (acc) {
+          await c.query(
+            `UPDATE channel_accounts SET settings = $3::jsonb, status = 'pending_approval', last_error = $4, updated_at = now()
+              WHERE property_id = $1 AND channel_id = $2`,
+            [propertyId, channel.id, JSON.stringify(nextSettings), profile.manualLastError],
+          );
+        } else {
+          await c.query(
+            `INSERT INTO channel_accounts (property_id, channel_id, status, settings, last_error) VALUES ($1, $2, 'pending_approval', $3::jsonb, $4)`,
+            [propertyId, channel.id, JSON.stringify(nextSettings), profile.manualLastError],
+          );
+        }
+        await c.query(`UPDATE channels SET connector_type = 'none' WHERE id = $1`, [channel.id]);
+        await writeAudit(c, {
+          propertyId,
+          ...actorFromRequest(request),
+          action: 'channel.api_partner_disable',
+          entityType: 'channel',
+          entityId: channel.id as string,
+          summary: `Partner API disabled for ${profile.label} — manual import / email capture remains available`,
+          diff: { before: { enabled: prev.enabled, connectorType: 'api' }, after: { enabled: false, connectorType: 'none' } },
+        });
+      }
+      const updated = await c.query(`${CHANNEL_SELECT} WHERE ch.code = $2`, [propertyId, code]);
+      return ok(mapChannelRow(updated.rows[0]));
     });
-    return ok(rows);
   });
 
   app.post('/channels/:code/sync', { preHandler: [requireAuth, requirePermission('channels:write')] }, async (request, reply) => {
@@ -99,14 +211,88 @@ export async function channelsRoutes(app: FastifyInstance): Promise<void> {
     const propertyId = user.property.id;
     const params = request.params as { code: string };
     const channelRes = await getPool().query(
-      `SELECT id, code, name, connector_type FROM channels WHERE code = $1`,
-      [params.code],
+      `SELECT ch.id, ch.code, ch.name, ch.connector_type, COALESCE(ca.status, 'not_connected') AS account_status, ca.settings
+         FROM channels ch
+         LEFT JOIN channel_accounts ca ON ca.channel_id = ch.id AND ca.property_id = $2
+        WHERE ch.code = $1`,
+      [params.code, propertyId],
     );
     const channel = channelRes.rows[0];
     if (!channel) throw Errors.notFound('Channel');
-    const flag = connectorFlag(channel.code as string);
+    const code = channel.code as string;
+    const flag = connectorFlag(code);
+
+    // ── Optional Partner API: only when the channel is approved for API mode and credentials exist ──
+    if (channel.connector_type === 'api') {
+      if (!isOtaChannel(code)) throw Errors.conflict('CONNECTOR_NOT_APPROVED', `${channel.name as string} has no partner API connector`);
+      const partner = readApiPartnerSettings(channel.settings);
+      if (!partner.enabled) {
+        throw Errors.conflict('CONNECTOR_NOT_APPROVED', `Partner API is not enabled for ${channel.name as string}. Enable it with partner credentials or use manual import.`);
+      }
+      const check = await exchangePartnerToken(code);
+      const nowIso = new Date();
+      const job = await tx(async (c) => {
+        const result = {
+          mode: 'partner_api',
+          tokenObtained: check.tokenObtained,
+          latencyMs: check.latencyMs,
+          expiresInSeconds: check.expiresInSeconds,
+          note: check.ok
+            ? 'Partner credentials verified against the documented token endpoint — no OTA data was modified.'
+            : check.message,
+        };
+        const inserted = await c.query(
+          `INSERT INTO sync_jobs
+             (property_id, channel_id, direction, operation, status, payload, result, last_error, attempts, started_at, finished_at, created_at)
+           VALUES ($1, $2, 'inbound', 'partner_api_verify', $3, $4::jsonb, $5::jsonb, $6, 1, now(), now(), now())
+           RETURNING id`,
+          [propertyId, channel.id, check.ok ? 'succeeded' : 'failed', JSON.stringify({ mode: 'partner_api' }), JSON.stringify(result), check.ok ? null : check.message],
+        );
+        const jobId = inserted.rows[0].id as string;
+        const settingsRes = await c.query(`SELECT settings FROM channel_accounts WHERE property_id = $1 AND channel_id = $2`, [propertyId, channel.id]);
+        let settings: Record<string, unknown> = {};
+        if (settingsRes.rows[0]?.settings) {
+          const raw = settingsRes.rows[0].settings;
+          settings = typeof raw === 'string' ? JSON.parse(raw as string) : { ...(raw as Record<string, unknown>) };
+        }
+        const prev = readApiPartnerSettings(settings);
+        const nextSettings = {
+          ...settings,
+          apiPartner: {
+            enabled: true,
+            partnerId: prev.partnerId,
+            enabledAt: prev.enabledAt,
+            enabledBy: prev.enabledBy,
+            lastCheck: { at: nowIso.toISOString(), ok: check.ok, message: check.message },
+          },
+        };
+        await c.query(
+          `UPDATE channel_accounts
+              SET settings = $3::jsonb, last_error = $4,
+                  last_sync_at = CASE WHEN $5 THEN now() ELSE last_sync_at END,
+                  updated_at = now()
+            WHERE property_id = $1 AND channel_id = $2`,
+          [propertyId, channel.id, JSON.stringify(nextSettings), check.ok ? null : check.message, check.ok],
+        );
+        await writeAudit(c, {
+          propertyId,
+          ...actorFromRequest(request),
+          action: 'channel.sync',
+          entityType: 'sync_job',
+          entityId: jobId,
+          summary: `Partner API check ${check.ok ? 'succeeded' : 'failed'} for ${channel.name as string}`,
+          diff: { channelCode: code, result },
+        });
+        const mapped = await getSyncJobById(c, propertyId, jobId);
+        if (!mapped) throw Errors.notFound('Sync job');
+        return mapped;
+      });
+      return reply.status(201).send(ok(job));
+    }
+
     if (channel.connector_type !== 'mock' || flag !== true) {
-      throw Errors.conflict('CONNECTOR_NOT_APPROVED', `${channel.name as string} is not an approved connector for live sync`);
+      const suffix = isOtaChannel(code) ? ' Use manual import / email capture, or enable Partner API with a partner agreement.' : '';
+      throw Errors.conflict('CONNECTOR_NOT_APPROVED', `${channel.name as string} is not an approved connector for live sync.${suffix}`);
     }
 
     const job = await tx(async (c) => {
@@ -150,7 +336,7 @@ export async function channelsRoutes(app: FastifyInstance): Promise<void> {
         entityType: 'sync_job',
         entityId: jobId,
         summary: `Mock sync completed for ${channel.name as string}`,
-        diff: { channelCode: channel.code as string, result },
+        diff: { channelCode: code, result },
       });
       const mapped = await getSyncJobById(c, propertyId, jobId);
       if (!mapped) throw Errors.notFound('Sync job');

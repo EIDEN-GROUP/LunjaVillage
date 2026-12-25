@@ -392,8 +392,9 @@ Write audit `reports.export` (summary `Exported <report> CSV for <from> → <to>
 
 | Method | Path | Permission | Returns |
 |---|---|---|---|
-| GET | `/channels` | `channels:read` | `ChannelRow[]` (ordered by channels.sort_order) |
-| POST | `/channels/:code/sync` | `channels:write` | 201 `SyncJob`; non-mock connectors → 409 `CONNECTOR_NOT_APPROVED`; unknown channel 404 |
+| GET | `/channels` | `channels:read` | `ChannelRow[]` (ordered by channels.sort_order). OTA rows include `ota: ChannelOtaInfo` — slug, exportPath, email sample fields, sender domains and `ota.api`: partner-only API metadata (`network, protocol, auth, docsUrl, baseUrl, tokenUrl, requirements, rateLimits, notes, requiredEnv, missingEnv, credentialsConfigured, enabled, partnerId, enabledAt, lastCheck`); non-OTA rows have `ota: null` |
+| PUT | `/channels/:code/api-partner` | `channels:write` | Optional Partner API mode. Body `{ enabled: boolean, partnerId?: string \| null }`. OTA channels only (else 400 `NOT_AN_OTA_CHANNEL`). Enabling requires partner credentials in the server environment → else 422 `PARTNER_CREDENTIALS_MISSING` with `details.missingEnv / requiredEnv / docsUrl`; on success `connector_type='api'`, account `active`, audit `channel.api_partner_enable`. Disabling returns `connector_type='none'`, account `pending_approval`, manual-mode `lastError`, audit `channel.api_partner_disable`. Returns the updated `ChannelRow` |
+| POST | `/channels/:code/sync` | `channels:write` | 201 `SyncJob`; mock connector → simulated job `mock_sync`; channel in Partner API mode → performs the documented token exchange and records `partner_api_verify` (`status: succeeded` or `failed` with `lastError`, `result { mode: 'partner_api', tokenObtained, latencyMs, expiresInSeconds }`, updates `settings.apiPartner.lastCheck` / `last_error` / `last_sync_at`); any other connector → 409 `CONNECTOR_NOT_APPROVED`; unknown channel 404 |
 | POST | `/channels/:code/mock-inbound` | `channels:write` | 201 `ReservationDetail` (+meta `{ duplicate: false }`) or 200 (existing, meta `{ duplicate: true }`) · body `mockInboundSchema` |
 | GET | `/channels/listings?channelCode` | `channels:read` | `ChannelListing[]` (ordered channel sort, unit type sort) |
 | POST | `/channels/listings` | `channels:write` | 201 `ChannelListing` · `listingCreateSchema`; audit |
@@ -642,17 +643,24 @@ Booking.com does not expose a live API to single properties, so the platform lea
 ## 19g. Multi-OTA imports (Booking.com + Expedia), SMTP/IMAP, metrics & health
 
 **Expedia import parity** — the same modules serve both channels (`Booking.com` and `Expedia`) under two route slugs:
-`/imports/bookingcom/*` and `/imports/expedia/*` (both in `modules/imports/routes.ts`):
+`/imports/{slug}/*` for all six OTA slugs — `bookingcom`, `expedia`, `airbnb`, `agoda`, `accor`, `ezee` (all in `modules/imports/routes.ts`; `ezee` maps to channel `yanolja_ezee`):
 
 | Method | Path | Notes |
 |---|---|---|
-| POST | `/imports/:slug/preview` · `/imports/:slug/commit` | `:slug` = `bookingcom` (channel `booking_com`) or `expedia` (channel `expedia`). Same `BookingComImport*` schemas/DTOs. Extra header aliases for Expedia: `Reservation ID`, `Itinerary number/id`, `Room description`, `Room name`, `Rate plan`, `Primary guest`, `Traveler name`, statuses `Booked` / `Modified`; channel commission from the registry is used when the file has none. Reservation rows get `channel_code = slug's channel`, `external_ref` = Booking.com number or Expedia itinerary/reservation id; `price_snapshot.imported = { source: '<channel>_csv', channel, … }`; audit `import.bookingcom` / `import.expedia`; webhook extra `source: '<channel>_import'`. |
-| POST | `/imports/:slug/email/preview` · `/imports/:slug/email/commit` | Email parser auto-detects the channel (`parsed.channel` = `booking_com` \| `expedia` from `@booking.com` / `@expedia.com` / `Expedia` wording). `email_imports.channel_code` stores it; cancellation uses the matching channel and cancels with reason `Cancelled at <label> (email notification)`. |
-| GET | `/imports/:slug/emails?limit=` | Email log filtered by channel (record includes `channelCode` and `source`: `api`, `inbox`, `automation`, `imap`). |
-| POST | `/automation/inbox/ota` (alias of `/automation/inbox/bookingcom`) | Bearer `AUTOMATION_TOKEN`; body `{ raw }` or `{ from?, subject?, text }`; channel detected from the email. |
+| POST | `/imports/:slug/preview` · `/imports/:slug/commit` | `:slug` ∈ `bookingcom` (`booking_com`), `expedia`, `airbnb`, `agoda`, `accor`, `ezee` (`yanolja_ezee`). Same `BookingComImport*` schemas/DTOs. Header aliases cover all channels: `Reservation ID`, `Itinerary number/id`, `Confirmation code`, `Booking ID`, `Reservation No.`, `Booking reference`, `Room description`, `Room name`, `Rate plan`, `Primary guest`, `Traveler name`; statuses `ok` / `confirmed` / `Booked` / `Reserved` / `Modified` → confirmed, `cancelled`, `no show`; channel commission from the registry is used when the file has none. Reservation rows get `channel_code = slug's channel`, `external_ref` = the channel booking number; `price_snapshot.imported = { source: '<channel>_csv', channel, … }`; audit `import.bookingcom` / `import.<channel>`; webhook extra `source: '<channel>_import'`. `preview.fields` labels the booking-number field per channel (`Reservation ID` Expedia, `Confirmation code` Airbnb, `Booking ID` Agoda, `Booking reference` Accor, `Reservation No.` eZee). |
+| POST | `/imports/:slug/email/preview` · `/imports/:slug/email/commit` | Any channel route accepts any OTA email: the parser auto-detects the channel (`parsed.channel` ∈ `booking_com`, `expedia`, `airbnb`, `agoda`, `accor`, `yanolja_ezee` from sender domains/body). `email_imports.channel_code` stores it; cancellation uses the matching channel and cancels with reason `Cancelled at <label> (email notification)`. |
+| GET | `/imports/:slug/emails?limit=` | Email log filtered by channel code (record includes `channelCode` ∈ the six OTA codes and `source`: `api`, `inbox`, `automation`, `imap`). |
+| POST | `/automation/inbox/ota` + per-channel aliases `/automation/inbox/{bookingcom\|expedia\|airbnb\|agoda\|accor\|ezee}` | Bearer `AUTOMATION_TOKEN`; body `{ raw }` or `{ from?, subject?, text }`; channel detected from the email (all six OTAs). |
 
-**Limits (why the integration is manual mode).** Booking.com and Expedia connectivity APIs are only for approved
-connectivity providers (not single properties). Published limits: Booking.com Connectivity APIs — 10,000 calls/min in
+**Optional Partner API mode.** `PUT /channels/:code/api-partner` is the only way to turn on live API status; it is
+partner-gated and requires server-side credentials (`{BOOKING_COM|EXPEDIA|AIRBNB|AGODA|ACCOR|YANOLJA_EZEE}_API_CLIENT_ID`
+and `…_API_CLIENT_SECRET`, plus `…_API_TOKEN_URL` where the partner issues the token endpoint). `POST /channels/:code/sync`
+performs the documented token exchange only (Booking.com JSON `client_id/client_secret` → token; OAuth2
+`client_credentials` form POST for the others) and never stores the token. See `docs/OTA_LIMITS_AND_BAN_RISK.md` §3b–3c
+for the verified API facts and limits of every channel.
+
+**Limits (why the integration is manual by default).** OTA APIs are only for approved partners / connectivity
+providers (not single properties). Published limits: Booking.com Connectivity APIs — 10,000 calls/min in
 total, `/xml/reservationssummary` 700/min, Read-to-Book endpoints 200/min (warnings from 170), Report API 10/min,
 Historical Reservations API 250 requests/provider/property per rolling day; Expedia Lodging Supply GraphQL — 50 TPS
 per partner plus per-operation limits (HTTP 200 `RATE_LIMIT_EXCEEDED`), shopping APIs use per-minute + daily capacities

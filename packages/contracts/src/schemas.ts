@@ -552,3 +552,9 @@ export const bookingComEmailAutomationSchema = z
   })
   .refine((v) => Boolean(v.raw || v.text), { message: 'Provide raw (full email source) or text (email body)', path: ['raw'] });
 export type BookingComEmailAutomationInput = z.infer<typeof bookingComEmailAutomationSchema>;
+
+export const partnerApiUpdateSchema = z.object({
+  enabled: z.boolean(),
+  partnerId: z.string().trim().max(120).optional().nullable(),
+});
+export type PartnerApiUpdateInput = z.infer<typeof partnerApiUpdateSchema>;

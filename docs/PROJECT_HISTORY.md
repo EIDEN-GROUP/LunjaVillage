@@ -26,8 +26,8 @@ phase was verified. It is written to be read on its own: no prior conversation i
 | 9 | Booking.com email tracking | Inbound Booking.com confirmation/cancellation emails parsed and imported (dashboard, inbox folder, automation endpoint) |
 | 10 | Enterprise operations | SMTP delivery with retries, IMAP automated capture, Expedia import parity, separate login subdomain, Prometheus metrics + worker heartbeat + ops-monitor alerts, Postgres rate-limit store, CI/CD templates (inactive) + deploy script |
 
-Test growth across the phases: **54 → 65 → 73 → 81 → 90 → 99 → 100 → 101 API integration tests** (6 → 12 files) and
-**12 → 13 → 14 → 15 → 16 Playwright E2E tests**.
+Test growth across the phases: **54 → 65 → 73 → 81 → 90 → 99 → 100 → 101 → 106 API integration tests** (6 → 13 files) and
+**12 → 13 → 14 → 15 → 16 → 17 Playwright E2E tests**.
 
 ---
 
@@ -539,6 +539,64 @@ metrics + health checks, ops monitor de-dup alerts and counter cleanup, PgRateLi
 and an E2E test for the Expedia channel selector + sample CSV import. Full `pnpm verify`: **99/99 API tests (12 files),
 16/16 E2E, builds green**.
 
+## 10c. Phase 11 — Multi-OTA channels, email capture for every OTA & optional Partner API (25 December 2026)
+
+**Goal.** Treat every OTA channel as a first-class citizen (not just Booking.com and Expedia), make the OTA API path
+available *only* as an optional partner-gated mode, set up email capture for all channels, and make the dashboard
+honest and clear about which channels are manual-only.
+
+**Verified API facts (from official documentation, recorded in `apps/api/src/lib/ota-channels.ts`):**
+
+| OTA | Programme / protocol | Auth & endpoint | Requirements | Published limits |
+|---|---|---|---|---|
+| Booking.com | Connectivity APIs — XML (OTA 2003B / B.XML) + JSON | Machine account Client ID/Secret → JWT via `POST https://connectivity-authentication.booking.com/token-based-authentication/exchange` (token 1 h, max 30/h) | Certified Connectivity Partner; new providers paused | 10,000/min all endpoints; reservationssummary 700/min; notification endpoints 75/min; RtB 200/min; Report API 10/min; Historical 250/provider/property/day |
+| Expedia | Lodging Supply GraphQL API | OAuth2 bearer token (partner-issued token endpoint; base `https://services.expediapartnercentral.com`) | API License Agreement + connectivity partner certification | 50 TPS + per-operation limits (HTTP 200 `RATE_LIMIT_EXCEEDED`) |
+| Airbnb | Software partner API — REST/JSON + OAuth2 | OAuth2 client issued per approved partner | Approved software partner (property/channel management); no self-serve keys | Per agreement |
+| Agoda | Direct Supply / YCS API — XML + JSON | OAuth 2.0 client credentials `POST https://supply.agoda.com/token-based-authentication/v2/exchange` → Bearer 1 h; IP whitelist; API-key auth ends 2026 | Partner onboarding + certification (GetProduct, SetAriV2, GetBookingList, GetBookingDetails) + pilot | Client ID 100/h & 2,100/day (90/h, 2,000/day successful); IP 220/h & 4,400/day |
+| Accor | Hotel Interface Hub — REST/JSON | Credentials issued by Accor; integration host `https://dev-api.accor.com` | Accor “Hotel Interface” Partner + per-hotel ticket | Per agreement |
+| Yanolja / eZee | Partner API — REST/JSON | Credentials issued by Yanolja Cloud Solution | Partner agreement; paid add-on | Per agreement |
+
+**What was built:**
+- **OTA registry** (`apps/api/src/lib/ota-channels.ts`): one source of truth for the six channels — slug, label, email
+  sender domains, extranet export path, sample email fields, channel-specific number label/hint, manual-mode message
+  and the verified partner-API profile; reads partner credentials from `process.env` at call time.
+- **Optional Partner API mode** (`lib/partner-api.ts`, `modules/channels/routes.ts`):
+  `GET /channels` adds `ota: ChannelOtaInfo` (API facts, docs URL, requirements, limits, required/missing env vars,
+  `credentialsConfigured`, `enabled`, `partnerId`, `lastCheck`). `PUT /channels/:code/api-partner` (OTA channels only;
+  `channels:write`) enables/disables; enabling without server credentials returns `422 PARTNER_CREDENTIALS_MISSING`
+  with the missing variable names, success sets `connector_type='api'`, account `active`, audit
+  `channel.api_partner_enable`. `POST /channels/:code/sync` performs the documented token exchange only (Booking.com
+  JSON exchange; OAuth2 `client_credentials` for the others), records a `partner_api_verify` job, `lastCheck`,
+  `last_error`/`last_sync_at` and audit `channel.sync`; the access token is never stored or logged. Disabling returns
+  to manual mode; every other sync still returns `409 CONNECTOR_NOT_APPROVED`.
+- **Email capture for all six OTAs** (`bookingcom-email.ts`, `bookingcom-email-import.ts`): channel detection from
+  sender domains/body across Booking.com, Expedia/Hotels.com, Airbnb, Agoda, Accor and eZee/Yanolja; OTA sender
+  addresses are never captured as guest emails; IMAP polls UNSEEN mail from every OTA sender domain; inbox folder and
+  automation endpoint (`/automation/inbox/ota` + aliases `bookingcom|expedia|airbnb|agoda|accor|ezee`) import under
+  the detected channel; confirmation and cancellation both work.
+- **Manual imports for all six channels**: `/imports/{bookingcom|expedia|airbnb|agoda|accor|ezee}/*` share the parser;
+  header aliases and status words extended for all channels; the booking-number field label is channel-aware
+  (Reservation ID, Confirmation code, Booking ID, Booking reference, Reservation No., Booking number); audit
+  `import.<channel>`; `import.yanolja_ezee` for eZee.
+- **Bootstrap / demo seed**: 5 room-name mappings per OTA (**30 listings** in production bootstrap; demo seed adds
+  Airbnb and Agoda too), `manualImport: true` on all six channel accounts, optional external hotel IDs
+  (`ACCOR_HOTEL_ID` default C477, `YANOLJA_EZEE_HOTEL_ID` default 46558), uniform manual-mode channel messages.
+- **Dashboard (Distribution)**: channel cards show *Not connected live — manual import & email only* (with the network
+  name) or *Partner API enabled* + **Check partner API**, **Import {name} reservations** for every OTA and a
+  **Partner API** modal (docs link, auth/endpoint, requirements, rate limits, env-var checklist, optional partner ID,
+  enable/disable). The Channel imports tab has a six-channel selector (URL-driven), a small warning when the selected
+  channel is not connected live, a sample CSV generator per channel and channel-aware email placeholder; E2E now 17
+  tests (new Airbnb/Agoda warning + selector test).
+- **Config / docs**: `.env.example` documents all optional partner API variables; README, API contract, operations,
+  security, decisions (ADR 027), docs index and `OTA_LIMITS_AND_BAN_RISK.md` (sections 3b–3c + sources) updated.
+
+**Verification:** `pnpm verify` → typecheck 0 errors · API **106 / 106 in 13 files** (new `ota_channels.test.ts`: 5 tests
+— Airbnb/Agoda/Accor/eZee email detection + import + Airbnb cancellation; Airbnb + eZee CSV imports with channel audit;
+Partner API metadata + gating for all six channels; Booking.com token exchange against a local fake server incl.
+rejected credentials, sync job, audit, disable; Agoda OAuth2 form exchange) · Playwright **17 / 17** · production builds.
+
+---
+
 ## 11. Bugs found & fixed — consolidated list
 
 | Area | Bug | Fix |
@@ -574,7 +632,7 @@ and an E2E test for the Expedia channel selector + sample CSV import. Full `pnpm
 **Running locally** (`pnpm dev`): API :4000, worker, website :5173, dashboard :5174, n8n :5678.
 Database `lunja_village` is the **production baseline**: 1 administrator (`admin@lunjavillage.com`, General
 Manager), 284 units in 5 categories, 4 rate plans, 8,220 rate-calendar rows, 9 channels (Booking.com, Expedia, …),
-10 channel listings (5 Booking.com + 5 Expedia), 1 outbound webhook endpoint, **0 guests, 0 reservations, 0 payments**. The synthetic demo dataset exists only in
+30 channel listings (5 room-name mappings × 6 OTA channels), 1 outbound webhook endpoint, **0 guests, 0 reservations, 0 payments**. The synthetic demo dataset exists only in
 the dedicated `lunja_village_e2e` database and via the explicit `pnpm db:seed:demo` command.
 
 **n8n (local instance)**: two active workflows — “Lunja Village — Booking webhooks → event log”
@@ -583,11 +641,13 @@ tables `lunja_booking_events` and `lunja_daily_briefings`.
 
 **Verification (`pnpm verify` → exit 0)**
 - TypeScript typecheck: api, website, dashboard — 0 errors.
-- API integration tests: **101 / 101 in 12 files** against `lunja_village_test`: `booking`, `inventory_rates`,
+- API integration tests: **106 / 106 in 13 files** against `lunja_village_test`: `booking`, `inventory_rates`,
   `operations`, `finance_reports`, `auth_hardening`, `webhooks` (8), `hardening` (6), `bookingcom_import` (6),
   `automation` (5), `allocations` (8), `bookingcom_email` (9), `production_ops` (11: SMTP, IMAP, Expedia CSV/email,
-  monitoring, rate-limit store, production bootstrap OTA parity, shipped sample CSV parity).
-- Playwright E2E: **16 / 16** on `lunja_village_e2e` with production preview builds (:4100 / :5273 / :5274).
+  monitoring, rate-limit store, production bootstrap OTA parity, shipped sample CSV parity), `ota_channels` (5:
+  six-channel email detection/import, Airbnb/eZee CSV + audit, Partner API gating + token exchange for Booking.com
+  and Agoda against a local fake server).
+- Playwright E2E: **17 / 17** on `lunja_village_e2e` with production preview builds (:4100 / :5273 / :5274).
 - Production builds: `apps/website/dist`, `apps/dashboard/dist`.
 - Backup → reset → restore drill on the production baseline: backup `lunja-20261223-133725.sql.gz` (272 KB,
   SHA-256 verified) → `pnpm db:reset` (1 admin / 284 units / 0 reservations) → `pnpm restore` (checksum OK);
@@ -644,10 +704,10 @@ tables `lunja_booking_events` and `lunja_daily_briefings`.
 │   ├── OPERATIONS.md                 # processes, setup/bootstrap, config, backups, jobs, procedures, deploy
 │   ├── SECURITY.md                   # threat model, controls, verification, backlog
 │   ├── COMPLIANCE.md                 # Morocco: Law 80-14, Law 09-08/CNDP, VAT, tourist tax, payments
-│   └── DECISIONS.md                  # ADR 001–026
+│   └── DECISIONS.md                  # ADR 001–027
 ├── deploy/                           # Caddyfile (website/app/login/api), systemd units (API, worker), deployment steps
 ├── ci/                               # GitHub Actions CI/CD templates (inactive until enabled) + README
-├── samples/bookingcom-reservations-sample.csv
+├── samples/bookingcom-reservations-sample.csv, expedia-reservations-sample.csv
 ├── scripts/                          # db-setup.sh, db-reset.sh, backup.sh, restore.sh, verify.sh, deploy.sh, generate-art.py
 ├── tests/e2e/                        # website.spec.ts, dashboard.spec.ts, helpers.ts, global-setup.ts
 ├── packages/contracts/               # shared constants (roles, permissions, labels), types, Zod schemas
@@ -655,13 +715,13 @@ tables `lunja_booking_events` and `lunja_daily_briefings`.
 │   ├── api/src/
 │   │   ├── app.ts, server.ts, worker.ts, worker-lib.ts, env.ts
 │   │   ├── db/ { bootstrap.ts, bootstrap-data.ts, seed.ts, seed-data.ts, migrate.ts, migrations/001…009 }
-│   │   ├── lib/ { auth, audit, availability, allocations, channel-pools, bookingcom-import, bookingcom-email,
+│   │   ├── lib/ { auth, audit, availability, allocations, channel-pools, ota-channels, partner-api, bookingcom-import, bookingcom-email,
 │   │   │          bookingcom-email-import, smtp, imap, metrics, rate-limit-store, ops-monitor, crypto, errors,
 │   │   │          folio, http, notify, pricing, time, webhooks }
 │   │   ├── modules/ { allocations, audit, auth, automation, channels, finance, frontdesk, guests, housekeeping,
 │   │   │             imports, integrations, inventory, maintenance, notifications, overview, public, rates,
 │   │   │             reports, reservations, search, settings, users, webhooks }
-│   │   └── test/ { 12 Vitest suites + helpers.ts }
+│   │   └── test/ { 13 Vitest suites + helpers.ts }
 │   ├── website/                      # React 19 + Vite 8 SPA — FR/EN/AR, 13 routes, owned SVG illustrations
 │   └── dashboard/                    # React 19 + Vite 8 SPA — Lunja OS: 18 page components incl. Allocation
 └── data/                             # git-ignored runtime: outbox/, inbox/, uploads/
@@ -670,6 +730,8 @@ tables `lunja_booking_events` and `lunja_daily_briefings`.
 **Scripts:** `pnpm dev` · `pnpm build` · `pnpm typecheck` · `pnpm test` · `pnpm test:e2e` · `pnpm verify` ·
 `pnpm db:setup` · `pnpm db:migrate` · `pnpm db:bootstrap` · `pnpm db:reset` · `pnpm db:seed:demo` · `pnpm backup` ·
 `pnpm restore <file>`.
+
+**Environment additions (phase 11):** optional Partner API credentials — `{BOOKING_COM|EXPEDIA|AIRBNB|AGODA|ACCOR|YANOLJA_EZEE}_API_CLIENT_ID`, `…_API_CLIENT_SECRET`, `…_API_TOKEN_URL`, `…_API_BASE_URL`; `ACCOR_HOTEL_ID`, `YANOLJA_EZEE_HOTEL_ID` (bootstrap defaults C477 / 46558).
 
 **Environment additions (phase 10):** `SMTP_ALLOW_PLAINTEXT`, `ALERT_EMAIL`, `IMAP_URL`, `IMAP_MAILBOX`,
 `IMAP_POLL_SECONDS`, `IMAP_MAX_PER_POLL`, `LOGIN_URL`, `COOKIE_DOMAIN`, `METRICS_TOKEN`, `RATE_LIMIT_MAX`,

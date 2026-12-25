@@ -56,9 +56,9 @@ test.describe('staff dashboard (Lunja OS)', () => {
     await expect(page.getByText('Metric definitions')).toBeVisible({ timeout: 12_000 });
     await expect(page.getByText('Revenue by channel').first()).toBeVisible();
 
-    // Distribution is honest about mock-only connectivity
+    // Distribution is honest about connectivity: manual import for every OTA, partner-only APIs not live by default
     await navTo(page, '/distribution');
-    await expect(page.getByText('Direct channels only, for now.').first()).toBeVisible();
+    await expect(page.getByText('Manual import works for every OTA.').first()).toBeVisible();
     await expect(page.getByText('Mock connector').first()).toBeVisible();
     await expect(page.getByText('Pending approval').first()).toBeVisible();
   });
@@ -401,6 +401,32 @@ test.describe('staff dashboard (Lunja OS)', () => {
     const body = await page.locator('body').innerText();
     expect(body).toContain('Expedia');
     expect(body).toContain('Imported from Expedia report');
+  });
+
+  test('Airbnb manual import: selector warns the channel is not connected live, sample CSV previews for every OTA', async ({ page }) => {
+    await dashboardLogin(page, 'reservations@lunja.local');
+    await navTo(page, '/distribution?tab=imports&channel=airbnb');
+    await expect(page.getByText('Airbnb manual mode.').first()).toBeVisible({ timeout: 12_000 });
+    await expect(page.getByText('Airbnb is not connected live').first()).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Load the Airbnb reservations CSV/ })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Or track an email from Airbnb' })).toBeVisible();
+
+    // All six OTA channels are selectable in the imports tab
+    for (const label of ['Booking.com', 'Expedia', 'Airbnb', 'Agoda', 'Accor (C477)', 'Yanolja / eZee (legacy)']) {
+      await expect(page.getByRole('button', { name: label, exact: true })).toBeVisible();
+    }
+
+    await page.getByRole('button', { name: /Load sample CSV/ }).click();
+    await expect(page.getByText('3 new').first()).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole('button', { name: /Import 3 reservations/ })).toBeVisible();
+    // Confirmation code label is channel-aware for Airbnb
+    await expect(page.getByText('Confirmation code').first()).toBeVisible();
+
+    // Switching channel via the selector updates the URL and warnings (Agoda is not connected live either)
+    await page.getByRole('button', { name: 'Agoda', exact: true }).click();
+    await expect(page).toHaveURL(/channel=agoda/);
+    await expect(page.getByText('Agoda manual mode.').first()).toBeVisible();
+    await expect(page.getByText('Agoda is not connected live').first()).toBeVisible();
   });
 
   test('role-based access: housekeeper has a minimal nav and cannot open Finance', async ({ browser }) => {

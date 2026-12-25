@@ -229,8 +229,8 @@ export async function automationRoutes(app: FastifyInstance): Promise<void> {
     });
     return ok(outcome);
   };
-  // OTA email tracking for n8n / mail rules. The channel (Booking.com or Expedia) is detected from the email.
-  for (const path of ['/automation/inbox/bookingcom', '/automation/inbox/ota']) {
+  // OTA email tracking for n8n / mail rules. The channel (Booking.com, Expedia, Airbnb, Agoda, Accor, eZee) is detected from the email.
+  for (const path of ['/automation/inbox/ota', '/automation/inbox/bookingcom', '/automation/inbox/expedia', '/automation/inbox/airbnb', '/automation/inbox/agoda', '/automation/inbox/accor', '/automation/inbox/ezee']) {
     app.post(path, { bodyLimit: 2_000_000, config: { rateLimit: { max: 600, timeWindow: '1 minute' } } }, inboundEmail);
   }
 

@@ -244,7 +244,7 @@ describe('Booking.com email parser', () => {
     const p2 = parseBookingComEmail(spam);
     expect(p2.recognized).toBe(false);
     expect(p2.bookingNumber).toBe('');
-    expect(p2.issues.join(' ')).toMatch(/does not look like a Booking.com/i);
+    expect(p2.issues.join(' ')).toMatch(/does not look like an OTA reservation notification email/i);
     // deterministic message id for header-less messages, so re-pasting the same email is deduplicated
     expect(p2.messageId).toMatch(/^sha256:[0-9a-f]{64}$/);
     expect(parseBookingComEmail(spam).messageId).toBe(p2.messageId);
@@ -408,7 +408,7 @@ describe('Booking.com email import API', () => {
     const bad = await call(app, 'POST', '/api/v1/imports/bookingcom/email/commit', { as: gm, body: emailBody(spam) });
     expect(bad.statusCode).toBe(422);
     expect(json(bad).error.code).toBe('EMAIL_NOT_RECOGNIZED');
-    expect(json(bad).error.details.issues.join(' ')).toMatch(/does not look like a Booking\.com/i);
+    expect(json(bad).error.details.issues.join(' ')).toMatch(/does not look like an OTA reservation notification email/i);
     expect(await countRows('email_imports')).toBe(0);
 
     // looks like Booking.com but dates cannot be read → refused with the list of missing fields

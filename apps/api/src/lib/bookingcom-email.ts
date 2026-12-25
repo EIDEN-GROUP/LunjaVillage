@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import type { BookingComEmailParsed } from '@lunja/contracts';
-import { parseFlexibleDate, parseMoneyToMinor, type OtaChannelCode } from './bookingcom-import.js';
+import { parseFlexibleDate, parseMoneyToMinor } from './bookingcom-import.js';
+import { OTA_CHANNELS, OTA_PROFILES, type OtaChannelCode } from './ota-channels.js';
 
 /**
  * Booking.com email tracking — parser for Booking.com notification emails (new booking confirmations,
@@ -253,6 +254,41 @@ function detectCurrency(text: string, amountSource?: string | null): string {
   return code ? code.toUpperCase() : '';
 }
 
+const OTA_BODY_HINTS: Record<OtaChannelCode, RegExp> = {
+  booking_com: /booking\.com/i,
+  expedia: /expedia(\.com| group| partner)?|hotels\.com|itinerary number|partner central/i,
+  airbnb: /airbnb/i,
+  agoda: /agoda/i,
+  accor: /accor|accorhotels/i,
+  yanolja_ezee: /yanolja|\be?zee\b|ezeetechnosys|ipms247/i,
+};
+
+/** Detects which OTA a notification email came from. Sender/subject domains win; body markers break ties. */
+export function detectOtaChannel(headerHaystack: string, fullHaystack = headerHaystack): OtaChannelCode {
+  const head = headerHaystack.toLowerCase();
+  for (const code of OTA_CHANNELS) {
+    for (const domain of OTA_PROFILES[code].senderDomains) {
+      if (head.includes(domain)) return code;
+    }
+  }
+  // "expedia" / "airbnb" brand words in the subject line (e.g. "Your Airbnb reservation")
+  for (const code of OTA_CHANNELS) {
+    const label = OTA_PROFILES[code].label.toLowerCase().split(/[\s(]/)[0];
+    if (label.length >= 4 && head.includes(label)) return code;
+  }
+  for (const code of OTA_CHANNELS) {
+    if (OTA_BODY_HINTS[code].test(fullHaystack)) return code;
+  }
+  return 'booking_com';
+}
+
+/** True when the text/address belongs to an OTA itself (must not be used as the guest's e-mail). */
+export function isOtaDomainAddress(value: string): boolean {
+  const v = value.toLowerCase();
+  if (v.includes('lunjavillage.com')) return true;
+  return OTA_CHANNELS.some((code) => OTA_PROFILES[code].senderDomains.some((d) => v.includes(d)));
+}
+
 /* ───────────────────────── Main parser ───────────────────────── */
 
 export function parseBookingComEmail(raw: string): BookingComEmailParsed {
@@ -270,8 +306,8 @@ export function parseBookingComEmail(raw: string): BookingComEmailParsed {
   const messageIdHeader = headers['message-id']?.replace(/^<|>$/g, '').trim();
   const messageId = messageIdHeader || `sha256:${crypto.createHash('sha256').update(`${subject}\n${bodyText}`).digest('hex')}`;
 
-  // Channel detection (Booking.com or Expedia notification)
-  const channel: OtaChannelCode = /expedia\.com|expediagroup|expedia group|expedia partner|partner central/i.test(haystack) ? 'expedia' : 'booking_com';
+  // Channel detection across every OTA in the registry (sender/subject first, then body markers).
+  const channel: OtaChannelCode = detectOtaChannel(`${from}\n${subject}`, haystack);
 
   // Booking number: "Booking number: 4829173654", "Reservation ID 71820394", "Itinerary number 7310045528816", "Confirmation number 4829 1736 54"
   let bookingNumber = '';
@@ -313,7 +349,7 @@ export function parseBookingComEmail(raw: string): BookingComEmailParsed {
     [
       /(?:guest(?:'s)?\s*name|name\s+of\s+(?:the\s+)?guest|lead\s+guest|main\s+guest|primary\s+guest|guest\s+full\s+name|booked\s+by)\s*[:\-]\s*([^\n]{2,120})/i,
       /(?:nom\s+du\s+client|nom\s+du\s+voyageur|voyageur|client)\s*[:\-]\s*([^\n]{2,120})/i,
-      /^\s*guest\s*[:\-]\s*([^\n]{2,120})/im,
+      /^\s*(?:guest|guest name|travell?er|primary guest|lead guest)\s*[:\-]\s*([^\n]{2,120})/im,
       /^\s*name\s*[:\-]\s*([^\n]{2,120})/im,
     ],
     (v) => cleanName(v),
@@ -324,7 +360,7 @@ export function parseBookingComEmail(raw: string): BookingComEmailParsed {
   let email = '';
   for (const match of text.matchAll(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi)) {
     const candidate = match[0].toLowerCase();
-    if (candidate.includes('booking.com') || candidate.includes('lunjavillage.com')) continue;
+    if (isOtaDomainAddress(candidate)) continue;
     email = candidate;
     break;
   }
@@ -370,11 +406,11 @@ export function parseBookingComEmail(raw: string): BookingComEmailParsed {
   else if (/(booking\s*(?:is\s*)?confirmed|booking\s*confirmed|new booking|you have a new booking|new reservation|you have a new reservation|reservation confirmed|nouvelle réservation|réservation confirmée|bestätigt|confirmed!)/i.test(top)) kind = 'confirmation';
   else if (bookingNumber && checkIn && checkOut) kind = 'confirmation';
 
-  const otaSender = /booking\.com|expedia\.com|expediagroup/i.test(`${from} ${subject} ${text}`);
+  const otaSender = OTA_CHANNELS.some((code) => OTA_PROFILES[code].senderDomains.some((d) => `${from}\n${subject}`.toLowerCase().includes(d)));
   const recognized = otaSender || Boolean(bookingNumber && (checkIn || kind !== 'unknown'));
 
   const issues: string[] = [];
-  if (!recognized) issues.push('This does not look like a Booking.com or Expedia notification email.');
+  if (!recognized) issues.push('This does not look like an OTA reservation notification email (Booking.com, Expedia, Airbnb, Agoda, Accor, eZee).');
   if (!bookingNumber) issues.push('Booking number not found in the email.');
   if (kind === 'unknown') issues.push('Could not tell whether this is a confirmation or a cancellation email.');
   if (kind !== 'cancellation' && kind !== 'unknown') {

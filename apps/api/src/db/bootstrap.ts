@@ -384,9 +384,13 @@ export async function bootstrapDatabase(opts: BootstrapOptions = {}): Promise<Bo
             ? envText('BOOKING_COM_HOTEL_ID', 'lunja-village')
             : ch.code === 'expedia'
               ? envText('EXPEDIA_HOTEL_ID', '') || null
-              : null,
+              : ch.code === 'accor'
+                ? envText('ACCOR_HOTEL_ID', 'C477') || null
+                : ch.code === 'yanolja_ezee'
+                  ? envText('YANOLJA_EZEE_HOTEL_ID', '46558') || null
+                  : null,
         last_error: ch.lastError,
-        settings: ch.code === 'booking_com' || ch.code === 'expedia' ? { manualImport: true } : {},
+        settings: ch.kind === 'ota' ? { manualImport: true } : {},
       });
       channelByCode.set(ch.code, ch);
     }
@@ -441,7 +445,7 @@ async function main(): Promise<void> {
   const reset = process.argv.includes('--reset');
   try {
     const s = await bootstrapDatabase({ reset });
-    console.log(`[bootstrap] ${s.propertyName} (${s.propertyCode}) initialised in ${s.timezone} · ${s.units} units in ${s.unitTypes} categories · ${s.ratePlans} rate plans · ${s.rateCalendarRows} rate calendar rows · ${s.channels} channels · ${s.listings} channel listings (Booking.com + Expedia)`);
+    console.log(`[bootstrap] ${s.propertyName} (${s.propertyCode}) initialised in ${s.timezone} · ${s.units} units in ${s.unitTypes} categories · ${s.ratePlans} rate plans · ${s.rateCalendarRows} rate calendar rows · ${s.channels} channels · ${s.listings} channel listings (Booking.com, Expedia, Airbnb, Agoda, Accor, Yanolja/eZee)`);
     console.log(`[bootstrap] outbound webhook endpoint: ${s.webhookEndpoint ? 'created (N8N_WEBHOOK_URL)' : 'not created (N8N_WEBHOOK_URL empty)'}`);
     console.log(`[bootstrap] administrator: ${s.adminEmail}${s.generatedPassword ? ` · generated password (shown once): ${s.generatedPassword}` : ' · password from ADMIN_PASSWORD'}`);
     console.log('[bootstrap] start the app with `pnpm dev` and sign in at the dashboard (/login). Add staff accounts from Settings → Users.');

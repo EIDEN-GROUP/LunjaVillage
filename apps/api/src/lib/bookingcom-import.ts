@@ -20,12 +20,9 @@ import { emitWebhookEvent, getReservationEventData } from './webhooks.js';
  * - Amounts come from the file when present (authoritative OTA value), otherwise our pricing engine is used.
  */
 
-export type OtaChannelCode = 'booking_com' | 'expedia';
-export const OTA_CHANNELS: OtaChannelCode[] = ['booking_com', 'expedia'];
-export const OTA_LABELS: Record<OtaChannelCode, string> = { booking_com: 'Booking.com', expedia: 'Expedia' };
-export function isOtaChannel(value: string | null | undefined): value is OtaChannelCode {
-  return value === 'booking_com' || value === 'expedia';
-}
+import { OTA_CHANNELS, OTA_LABELS, OTA_PROFILES, isOtaChannel, type OtaChannelCode } from './ota-channels.js';
+export { OTA_CHANNELS, OTA_LABELS, OTA_PROFILES, isOtaChannel };
+export type { OtaChannelCode };
 
 export const IMPORT_FIELDS: ImportFieldOption[] = [
   { key: 'bookingNumber', label: 'Booking number', required: true, hint: 'Unique Booking.com confirmation number' },
@@ -47,8 +44,8 @@ export const IMPORT_FIELDS: ImportFieldOption[] = [
 ];
 
 const ALIASES: Record<string, string[]> = {
-  bookingNumber: ['bookingnumber', 'bookingno', 'reservationnumber', 'confirmationnumber', 'confirmation', 'bookingid', 'reservationid', 'bookingreference', 'reference', 'itinerarynumber', 'itineraryid', 'itinerary', 'tripid', 'tripnumber', 'expediaid'],
-  status: ['status', 'bookingstatus', 'reservationstatus', 'state', 'reservationstatusname'],
+  bookingNumber: ['bookingnumber', 'bookingno', 'reservationnumber', 'confirmationnumber', 'confirmation', 'bookingid', 'reservationid', 'bookingreference', 'reference', 'itinerarynumber', 'itineraryid', 'itinerary', 'tripid', 'tripnumber', 'expediaid', 'confirmationcode', 'reservationcode', 'bookingcode', 'bookingreferencecode', 'agodabookingid', 'reservationno'],
+  status: ['status', 'bookingstatus', 'reservationstatus', 'state', 'reservationstatusname', 'bookingstate', 'reservationstate'],
   guestName: ['guestname', 'guest', 'name', 'bookername', 'customername', 'leadguest', 'mainguest', 'guestfullname', 'fullname', 'customer', 'travelername', 'primaryguest'],
   email: ['guestemail', 'email', 'emailaddress', 'contactemail', 'guestemailaddress', 'emailaddressofguest'],
   phone: ['guestphone', 'phone', 'telephone', 'phonenumber', 'mobile', 'contactphone', 'guestphonenumber', 'phone'],
@@ -231,7 +228,7 @@ export function mapBookingComStatus(raw: string | null | undefined): 'confirmed'
   if (s.includes('cancel')) return 'cancelled';
   if (s.includes('noshow') || s.includes('no_show') || s === 'ns') return 'no_show';
   if (s.includes('pending') || s.includes('awaiting')) return 'pending';
-  if (s.includes('ok') || s.includes('confirm') || s.includes('new') || s.includes('modif') || s.includes('chang') || s.includes('booked') || s.includes('itinerary')) return 'confirmed';
+  if (s.includes('ok') || s.includes('confirm') || s.includes('new') || s.includes('modif') || s.includes('chang') || s.includes('amend') || s.includes('alter') || s.includes('booked') || s.includes('reserv') || s.includes('itinerary')) return 'confirmed';
   return null; // unknown status → error (the operator must review it)
 }
 
@@ -394,6 +391,7 @@ async function analyzeImport(db: Db, propertyId: string, input: { csv: string; m
   const suggested = suggestMapping(columns);
   const mapping = normalizeMapping(suggested, input.mapping, columns.length);
   const ctx = await loadMappingContext(db, propertyId, input.defaultUnitTypeId ?? null, input.defaultRatePlanId ?? null, input.channelCode ?? 'booking_com');
+  const label = OTA_LABELS[input.channelCode ?? 'booking_com'];
 
   const dataRows = parsed.rows.slice(1);
   const cell = (row: string[], field: string): string => {
@@ -418,7 +416,7 @@ async function analyzeImport(db: Db, propertyId: string, input: { csv: string; m
     const line = i + 2; // 1-based line in the file (header = line 1)
     const issues: string[] = [];
     const warnings: string[] = [];
-    if (mapping.bookingNumber === undefined || mapping.bookingNumber < 0) issues.push('No column is mapped to the Booking.com booking number.');
+    if (mapping.bookingNumber === undefined || mapping.bookingNumber < 0) issues.push(`No column is mapped to the ${label} booking number.`);
     const bookingNumber = cell(raw, 'bookingNumber');
     if (mapping.bookingNumber >= 0 && !bookingNumber) issues.push('Missing booking number.');
     if (bookingNumber && seenInFile.has(bookingNumber)) issues.push(`Duplicate booking number in this file (first seen on line ${seenInFile.get(bookingNumber)}).`);
@@ -435,8 +433,8 @@ async function analyzeImport(db: Db, propertyId: string, input: { csv: string; m
     if (checkIn && checkOut && checkOut <= checkIn) issues.push('Check-out must be after check-in.');
     const nights = checkIn && checkOut && checkOut > checkIn ? daysBetween(checkIn, checkOut) : null;
 
-    const guestName = cell(raw, 'guestName') || 'Booking.com guest';
-    if (!cell(raw, 'guestName')) warnings.push('No guest name in the file — using “Booking.com guest”.');
+    const guestName = cell(raw, 'guestName') || `${label} guest`;
+    if (!cell(raw, 'guestName')) warnings.push(`No guest name in the file — using “${label} guest”.`);
 
     const adultsRaw = cell(raw, 'adults');
     const adults = adultsRaw ? Math.max(1, parseIntSafe(adultsRaw, 2, 1, 12)) : 2;
@@ -515,10 +513,9 @@ export async function previewBookingComImport(
   const warningRows = a.rows.filter((r) => r.warnings.length > 0).length;
   const rows: BookingComPreviewRow[] = a.rows.slice(0, PREVIEW_LIMIT).map(({ bookedAt: _b, currencyExplicit: _c, ...previewRow }) => previewRow);
   const channelCode = input.channelCode ?? 'booking_com';
+  const otaProfile = OTA_PROFILES[channelCode];
   const fields = IMPORT_FIELDS.map((f) =>
-    f.key === 'bookingNumber' && channelCode === 'expedia'
-      ? { ...f, label: 'Reservation ID', hint: 'Unique Expedia itinerary number' }
-      : f,
+    f.key === 'bookingNumber' ? { ...f, label: otaProfile.numberLabel, hint: otaProfile.numberHint } : f,
   );
   return {
     columns: a.columns,
@@ -561,10 +558,10 @@ function rebaseNightly<T extends { priceMinor: number; basePriceMinor: number }>
 
 /* ───────────────────────── Commit ───────────────────────── */
 
-function splitGuestName(fullName: string): { firstName: string; lastName: string } {
+function splitGuestName(fullName: string, fallbackLabel = 'Booking.com'): { firstName: string; lastName: string } {
   const clean = fullName.replace(/\s+/g, ' ').trim();
   const parts = clean.split(' ').filter(Boolean);
-  if (parts.length === 0) return { firstName: 'Booking.com', lastName: 'Guest' };
+  if (parts.length === 0) return { firstName: fallbackLabel, lastName: 'Guest' };
   if (parts.length === 1) return { firstName: parts[0], lastName: '—' };
   return { firstName: parts[0], lastName: parts.slice(1).join(' ') };
 }
@@ -574,7 +571,7 @@ async function upsertGuest(c: Tx, propertyId: string, row: AnalyzedRow, channelC
     const existing = await c.query(`SELECT id FROM guests WHERE property_id = $1 AND email = $2`, [propertyId, row.email]);
     if (existing.rows[0]) return existing.rows[0].id as string;
   }
-  const { firstName, lastName } = splitGuestName(row.guestName);
+  const { firstName, lastName } = splitGuestName(row.guestName, OTA_LABELS[channelCode]);
   const ins = await c.query(
     `INSERT INTO guests (property_id, first_name, last_name, email, phone, preferred_language, notes)
      VALUES ($1, $2, $3, $4, $5, 'fr', $6) RETURNING id`,
@@ -648,7 +645,7 @@ export async function commitBookingComImport(
               );
             } else {
               await c.query(
-                `UPDATE reservations SET status = 'no_show', updated_at = now(), internal_notes = COALESCE(internal_notes || E'\n', '') || 'No-show reported by Booking.com' WHERE id = $1`,
+                `UPDATE reservations SET status = 'no_show', updated_at = now(), internal_notes = COALESCE(internal_notes || E'\n', '') || 'No-show reported by ${label}' WHERE id = $1`,
                 [existing.id],
               );
             }
@@ -858,7 +855,7 @@ export async function commitBookingComImport(
             checkIn,
             checkOut,
             nightly,
-            ratePlanLabel: String(rpRow.name_en ?? rpRow.name_fr ?? 'Booking.com rate'),
+            ratePlanLabel: String(rpRow.name_en ?? rpRow.name_fr ?? `${label} rate`),
             rooms: row.rooms,
             discountMinor: 0,
             promoCode: null,

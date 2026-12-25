@@ -25,17 +25,28 @@ export const PROD_LEGAL_TEXTS = {
     "إلغاء مجاني حتى 48 ساعة قبل الوصول للأسعار القابلة للاسترداد (المرن، مع الإفطار، نصف إقامة). الأسعار غير القابلة للاسترداد لا تُرد ولا تُعدّل. في حالة الإلغاء المتأخر أو عدم الحضور للأسعار القابلة للاسترداد، قد يتم احتساب قيمة الليلة الأولى. تتم أي مبالغ مستردة بنفس طريقة الدفع المستخدمة عند الحجز.",
 };
 
-/** Production channel registry: direct channels active, OTAs recorded honestly as not connected. */
+import { OTA_PROFILES } from '../lib/ota-channels.js';
+
+const OTA_MANUAL_ERROR = {
+  booking_com: OTA_PROFILES.booking_com.manualLastError,
+  expedia: OTA_PROFILES.expedia.manualLastError,
+  airbnb: OTA_PROFILES.airbnb.manualLastError,
+  agoda: OTA_PROFILES.agoda.manualLastError,
+  accor: OTA_PROFILES.accor.manualLastError,
+  yanolja_ezee: OTA_PROFILES.yanolja_ezee.manualLastError,
+};
+
+/** Production channel registry: direct channels active, OTAs honest (manual import by default, optional partner API). */
 export const PROD_CHANNELS = [
   { id: '30000000-0000-4000-8000-000000000501', code: 'website', name: 'Direct website', kind: 'direct', commissionPercent: 0, connectorType: 'none', sortOrder: 1, accountStatus: 'active', lastError: null as string | null },
   { id: '30000000-0000-4000-8000-000000000502', code: 'front_desk', name: 'Front desk', kind: 'manual', commissionPercent: 0, connectorType: 'none', sortOrder: 2, accountStatus: 'active', lastError: null },
   { id: '30000000-0000-4000-8000-000000000503', code: 'phone', name: 'Phone / email', kind: 'manual', commissionPercent: 0, connectorType: 'none', sortOrder: 3, accountStatus: 'active', lastError: null },
-  { id: '30000000-0000-4000-8000-000000000505', code: 'booking_com', name: 'Booking.com', kind: 'ota', commissionPercent: 15, connectorType: 'none', sortOrder: 5, accountStatus: 'pending_approval', lastError: 'No live API connection. Manual mode: import the Extranet reservations report (Distribution → Import Booking.com).' },
-  { id: '30000000-0000-4000-8000-000000000506', code: 'expedia', name: 'Expedia', kind: 'ota', commissionPercent: 15, connectorType: 'none', sortOrder: 6, accountStatus: 'pending_approval', lastError: 'No live API connection. Manual mode: import the Partner Central reservations report (Distribution → Channel imports → Expedia) or track Expedia notification emails.' },
-  { id: '30000000-0000-4000-8000-000000000507', code: 'airbnb', name: 'Airbnb', kind: 'ota', commissionPercent: 15, connectorType: 'none', sortOrder: 7, accountStatus: 'pending_approval', lastError: 'Partner programme only. iCal export can be used for mapped categories.' },
-  { id: '30000000-0000-4000-8000-000000000508', code: 'agoda', name: 'Agoda', kind: 'ota', commissionPercent: 17, connectorType: 'none', sortOrder: 8, accountStatus: 'pending_approval', lastError: 'Partner review required. No live connection.' },
-  { id: '30000000-0000-4000-8000-000000000509', code: 'accor', name: 'Accor (C477)', kind: 'ota', commissionPercent: 10, connectorType: 'none', sortOrder: 9, accountStatus: 'pending_approval', lastError: 'Contract-dependent CRS. Not connected.' },
-  { id: '30000000-0000-4000-8000-000000000510', code: 'yanolja_ezee', name: 'Yanolja / IPMS247 (legacy)', kind: 'ota', commissionPercent: 12, connectorType: 'none', sortOrder: 10, accountStatus: 'pending_approval', lastError: 'Legacy booking engine returned no availability. API is a paid add-on. Not connected.' },
+  { id: '30000000-0000-4000-8000-000000000505', code: 'booking_com', name: 'Booking.com', kind: 'ota', commissionPercent: 15, connectorType: 'none', sortOrder: 5, accountStatus: 'pending_approval', lastError: OTA_MANUAL_ERROR.booking_com },
+  { id: '30000000-0000-4000-8000-000000000506', code: 'expedia', name: 'Expedia', kind: 'ota', commissionPercent: 15, connectorType: 'none', sortOrder: 6, accountStatus: 'pending_approval', lastError: OTA_MANUAL_ERROR.expedia },
+  { id: '30000000-0000-4000-8000-000000000507', code: 'airbnb', name: 'Airbnb', kind: 'ota', commissionPercent: 15, connectorType: 'none', sortOrder: 7, accountStatus: 'pending_approval', lastError: OTA_MANUAL_ERROR.airbnb },
+  { id: '30000000-0000-4000-8000-000000000508', code: 'agoda', name: 'Agoda', kind: 'ota', commissionPercent: 17, connectorType: 'none', sortOrder: 8, accountStatus: 'pending_approval', lastError: OTA_MANUAL_ERROR.agoda },
+  { id: '30000000-0000-4000-8000-000000000509', code: 'accor', name: 'Accor (C477)', kind: 'ota', commissionPercent: 10, connectorType: 'none', sortOrder: 9, accountStatus: 'pending_approval', lastError: OTA_MANUAL_ERROR.accor },
+  { id: '30000000-0000-4000-8000-000000000510', code: 'yanolja_ezee', name: 'Yanolja / IPMS247 (legacy)', kind: 'ota', commissionPercent: 12, connectorType: 'none', sortOrder: 10, accountStatus: 'pending_approval', lastError: OTA_MANUAL_ERROR.yanolja_ezee },
 ] as const;
 
 /** Booking.com room-name → unit type mappings (used by the manual-mode reservations importer). */
@@ -52,4 +63,24 @@ export const PROD_LISTINGS = [
   { channelCode: 'expedia', unitTypeCode: 'BUNG-SEA', externalListingId: 'lunja-village', externalRoomName: 'Bungalow-Sea View', externalRateName: 'Room Only', notes: 'Expedia room name (adjust to Partner Central if different).' },
   { channelCode: 'expedia', unitTypeCode: 'APT-GDN', externalListingId: 'lunja-village', externalRoomName: 'Apartment-Garden View', externalRateName: 'Room Only', notes: 'Expedia room name (adjust to Partner Central if different).' },
   { channelCode: 'expedia', unitTypeCode: 'APT-SEA', externalListingId: 'lunja-village', externalRoomName: 'Apartment-Sea View', externalRateName: 'Room Only', notes: 'Expedia room name (adjust to Partner Central if different).' },
+  // Airbnb, Agoda, Accor and Yanolja/eZee use the same 5 canonical room names so manual CSV/email imports map
+  // cleanly out of the box. Rename in Distribution → Listing mapping to match each live listing.
+  ...(['airbnb', 'agoda', 'accor', 'yanolja_ezee'] as const).flatMap((channelCode) => {
+    const externalListingId = channelCode === 'accor' ? 'C477' : channelCode === 'yanolja_ezee' ? '46558' : 'lunja-village';
+    const rows: { channelCode: string; unitTypeCode: string; externalListingId: string; externalRoomName: string; externalRateName: string | null; notes: string }[] = [
+      { unitTypeCode: 'BUNG-GDN', externalRoomName: 'Bungalow-Garden View' },
+      { unitTypeCode: 'BUNG-POOL', externalRoomName: 'Bungalow-Pool View' },
+      { unitTypeCode: 'BUNG-SEA', externalRoomName: 'Bungalow-Sea View' },
+      { unitTypeCode: 'APT-GDN', externalRoomName: 'Apartment-Garden View' },
+      { unitTypeCode: 'APT-SEA', externalRoomName: 'Apartment-Sea View' },
+    ].map((r) => ({
+      channelCode,
+      unitTypeCode: r.unitTypeCode,
+      externalListingId,
+      externalRoomName: r.externalRoomName,
+      externalRateName: 'Room Only',
+      notes: 'Canonical room name — adjust to the live listing if different.',
+    }));
+    return rows;
+  }),
 ] as const;

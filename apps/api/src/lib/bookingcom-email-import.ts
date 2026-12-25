@@ -15,6 +15,7 @@ import { writeAudit } from './audit.js';
 import { lockInventory } from './availability.js';
 import { buildCsvFromBookingEmail, parseBookingComEmail } from './bookingcom-email.js';
 import { commitBookingComImport, OTA_LABELS, previewBookingComImport, type ImportActor, type OtaChannelCode } from './bookingcom-import.js';
+import { OTA_CHANNELS, OTA_PROFILES } from './ota-channels.js';
 import { AppError, Errors } from './errors.js';
 import { notify } from './notify.js';
 import { loc } from './pricing.js';
@@ -477,7 +478,7 @@ export async function processEmailInbox(pool: Pool, dirOverride?: string): Promi
     }
     const quick = parseBookingComEmail(raw);
     if (!quick.recognized) {
-      moveWithSidecar(file, ignoredDir, { status: 'ignored', reason: 'Not a Booking.com notification email', subject: quick.subject });
+      moveWithSidecar(file, ignoredDir, { status: 'ignored', reason: 'Not an OTA reservation notification email', subject: quick.subject });
       result.ignored += 1;
       continue;
     }
@@ -527,9 +528,10 @@ export interface ImapPollResult {
 
 /**
  * Automated mailbox capture (worker job `email.imap.poll`): opens the configured IMAP mailbox (IMAP_URL) and looks
- * for UNSEEN messages from Booking.com / Expedia, imports every OTA notification (confirmation / modification /
- * cancellation) with the system actor, marks handled messages as seen and leaves transient failures unseen so the
- * next poll retries them. Nothing else in the mailbox is read or modified.
+ * for UNSEEN messages from every OTA in the registry (Booking.com, Expedia, Airbnb, Agoda, Accor, Yanolja/eZee),
+ * imports every OTA notification (confirmation / modification / cancellation) with the system actor, marks handled
+ * messages as seen and leaves transient failures unseen so the next poll retries them. Nothing else in the mailbox
+ * is read or modified.
  */
 export async function pollImapInbox(pool: Pool, opts: { url?: string; mailbox?: string; limit?: number } = {}): Promise<ImapPollResult> {
   const rawUrl = (opts.url ?? env.imapUrl ?? '').trim();
@@ -543,7 +545,12 @@ export async function pollImapInbox(pool: Pool, opts: { url?: string; mailbox?: 
 
   await withImapSession(cfg, async (session) => {
     const uids = new Set<number>();
-    for (const sender of ['booking.com', 'expedia.com', 'expedia']) {
+    const senders = new Set<string>();
+    for (const code of OTA_CHANNELS) {
+      for (const domain of OTA_PROFILES[code].senderDomains) senders.add(domain);
+    }
+    senders.add('expedia');
+    for (const sender of senders) {
       try {
         for (const uid of await session.searchUnseenFrom(sender)) uids.add(uid);
       } catch (err) {

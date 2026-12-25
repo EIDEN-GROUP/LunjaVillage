@@ -723,6 +723,40 @@ export interface CashShift {
 /* ───────────────────────── Staff: channels & integrations ───────────────────────── */
 
 export type ChannelHealth = 'healthy' | 'mock' | 'pending' | 'disabled' | 'error' | 'stale';
+export type OtaChannelCode = 'booking_com' | 'expedia' | 'airbnb' | 'agoda' | 'accor' | 'yanolja_ezee';
+
+/** OTA channel integration details: manual import guidance + optional partner-only API status. */
+export interface ChannelOtaInfo {
+  slug: string;
+  label: string;
+  exportPath: string;
+  emailSupported: boolean;
+  sampleSender: string;
+  sampleSubject: string;
+  sampleBookingNumber: string;
+  numberLabel: string;
+  senderDomains: string[];
+  api: {
+    partnerOnly: true;
+    network: string;
+    protocol: string;
+    auth: string;
+    docsUrl: string;
+    baseUrl: string | null;
+    tokenUrl: string | null;
+    requirements: string;
+    rateLimits: string;
+    notes: string;
+    requiredEnv: string[];
+    missingEnv: string[];
+    credentialsConfigured: boolean;
+    enabled: boolean;
+    partnerId: string | null;
+    enabledAt: string | null;
+    lastCheck: { at: string; ok: boolean; message: string } | null;
+  };
+}
+
 export interface ChannelRow {
   id: string;
   code: string;
@@ -738,6 +772,8 @@ export interface ChannelRow {
   listingsCount: number;
   reservationsCount?: number;
   configFlag?: boolean;
+  /** Present for OTA channels only (manual import guidance + optional partner API state). */
+  ota?: ChannelOtaInfo | null;
 }
 export interface ChannelListing {
   id: string;
@@ -1230,7 +1266,7 @@ export interface AllocationPlanResult {
 
 export interface BookingComEmailParsed {
   /** OTA the notification came from (detected from the sender/subject/body). */
-  channel: 'booking_com' | 'expedia';
+  channel: OtaChannelCode;
   messageId: string;
   from: string;
   subject: string;
@@ -1292,7 +1328,7 @@ export interface BookingComEmailImportOutcome {
 
 export interface EmailImportRecord {
   id: string;
-  channelCode: 'booking_com' | 'expedia';
+  channelCode: OtaChannelCode;
   messageId: string | null;
   source: 'api' | 'inbox' | 'automation' | 'imap';
   fromEmail: string | null;
