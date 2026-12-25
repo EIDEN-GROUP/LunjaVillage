@@ -27,7 +27,7 @@ phase was verified. It is written to be read on its own: no prior conversation i
 | 10 | Enterprise operations | SMTP delivery with retries, IMAP automated capture, Expedia import parity, separate login subdomain, Prometheus metrics + worker heartbeat + ops-monitor alerts, Postgres rate-limit store, CI/CD templates (inactive) + deploy script |
 
 Test growth across the phases: **54 → 65 → 73 → 81 → 90 → 99 → 100 → 101 → 106 API integration tests** (6 → 13 files) and
-**12 → 13 → 14 → 15 → 16 → 17 Playwright E2E tests**.
+**12 → 13 → 14 → 15 → 16 → 17 → 18 Playwright E2E tests**.
 
 ---
 
@@ -593,7 +593,47 @@ honest and clear about which channels are manual-only.
 **Verification:** `pnpm verify` → typecheck 0 errors · API **106 / 106 in 13 files** (new `ota_channels.test.ts`: 5 tests
 — Airbnb/Agoda/Accor/eZee email detection + import + Airbnb cancellation; Airbnb + eZee CSV imports with channel audit;
 Partner API metadata + gating for all six channels; Booking.com token exchange against a local fake server incl.
-rejected credentials, sync job, audit, disable; Agoda OAuth2 form exchange) · Playwright **17 / 17** · production builds.
+rejected credentials, sync job, audit, disable; Agoda OAuth2 form exchange) · Playwright **18 / 18** · production builds.
+
+---
+
+## 10d. Phase 12 — Tutorial & offline how-to assistant (25 December 2026)
+
+**Goal.** Make the dashboard self-explanatory without touching hotel data: a skippable guided tutorial with simple
+highlights (bottom-right corner) and a small AI-style help chat that knows how the system works in every language.
+
+**What was built (`apps/dashboard/src/guide/`):**
+- **Tutorial** (`GuideOverlays.tsx`, `GuideDock.tsx`, steps in `i18n.ts`): floating bottom-right **Tutorial** button opens
+  a 13-step spotlight tour — welcome, sidebar navigation, search/notifications/account, Overview, Reservations, Front
+  desk, Housekeeping, Rates, Distribution, Allocation, Finance, Settings and finish. Each step navigates to its route,
+  measures the `[data-tour]` target and draws a dimmed cutout highlight (page-level steps spotlight the top region of
+  the page; navigation/top-bar steps spotlight the sidebar/top-bar tools). **Next / Back / Finish**, progress bar,
+  **Skip tour** + **Esc** (marks it done; the button reopens it anytime), arrow-key navigation and an in-tour language
+  selector. Steps the current role cannot access are skipped automatically (same permission check as the router).
+  Tour state is local to the browser; no API call is made.
+- **Assistant chat** (`AssistantChat.tsx`, `knowledge.ts`, `GuideContext.tsx`): **Ask Lunja** opens a compact chat panel
+  with 23 built-in how-to entries (setup checklist, reservations, front desk, housekeeping, maintenance, rates,
+  inventory, distribution imports, Partner API, email capture & sending, finance, users & roles, MFA/password,
+  overview, reports, calendar, guests, messages, search, distribution tabs, access/permissions, backups) plus greeting,
+  thanks and fallback replies. Each answer is rendered from the static manual only — **no network/API call and no access
+  to hotel, guest or session data** (stated in the UI: “How-to guide · no access to your data”, “Offline how-to guide”).
+  Answers can offer **Show me**: the chat closes, the dashboard navigates to the relevant page and a highlight card
+  spotlights it. Suggestion chips cover the most common questions.
+- **All languages:** English, French, Arabic (RTL — panel, bubbles and tour card set `dir="rtl"`) and Spanish. The
+  language is auto-detected from the browser (`navigator.language`), persisted in `localStorage` (`lunja.guide.lang`)
+  and switchable in the chat header and the tour card. Matching normalises accents, case, Arabic hamza/diacritics
+  (U+064B–U+065F, so `أستورد` → `استورد`) and the Arabic definite article (`الأسعار` ↔ `أسعار`), handles simple plurals
+  in titles and uses multilingual keyword phrases + high-signal intent boosts (import/CSV, partner/API, email/IMAP,
+  check-in/out) so the same topic is found from an English, French, Arabic or Spanish question.
+- **Shell integration:** `GuideProvider` wraps the dashboard shell, `GuideDock` sits at the bottom-right (z-70; chat
+  z-85; tour/highlight overlay z-100), `data-tour` anchors added to the sidebar, top-bar tools, global search and the
+  page-content region. Existing pages untouched apart from those attributes.
+- **Verification:** dedicated Playwright E2E test (tutorial opens → step 2 Navigation → Skip → reopen → Next ×4 lands on
+  Reservations with the step card → Esc; assistant answers “How do I import Booking.com reservations?” with “Channel
+  imports — CSV & email” → **Show me** navigates to `/distribution?tab=imports` and shows the highlight card → Got it;
+  French question returns the French answer; Arabic switches the panel to RTL). Matching unit-checked against 30+
+  questions across EN/FR/AR/ES via `tsx`. Live screenshots reviewed: dock, tour welcome/spotlight, chat open/answer,
+  Show-me highlight, French and Arabic (RTL) panels — no console errors.
 
 ---
 
@@ -647,7 +687,7 @@ tables `lunja_booking_events` and `lunja_daily_briefings`.
   monitoring, rate-limit store, production bootstrap OTA parity, shipped sample CSV parity), `ota_channels` (5:
   six-channel email detection/import, Airbnb/eZee CSV + audit, Partner API gating + token exchange for Booking.com
   and Agoda against a local fake server).
-- Playwright E2E: **17 / 17** on `lunja_village_e2e` with production preview builds (:4100 / :5273 / :5274).
+- Playwright E2E: **18 / 18** on `lunja_village_e2e` with production preview builds (:4100 / :5273 / :5274).
 - Production builds: `apps/website/dist`, `apps/dashboard/dist`.
 - Backup → reset → restore drill on the production baseline: backup `lunja-20261223-133725.sql.gz` (272 KB,
   SHA-256 verified) → `pnpm db:reset` (1 admin / 284 units / 0 reservations) → `pnpm restore` (checksum OK);
@@ -704,7 +744,7 @@ tables `lunja_booking_events` and `lunja_daily_briefings`.
 │   ├── OPERATIONS.md                 # processes, setup/bootstrap, config, backups, jobs, procedures, deploy
 │   ├── SECURITY.md                   # threat model, controls, verification, backlog
 │   ├── COMPLIANCE.md                 # Morocco: Law 80-14, Law 09-08/CNDP, VAT, tourist tax, payments
-│   └── DECISIONS.md                  # ADR 001–027
+│   └── DECISIONS.md                  # ADR 001–028
 ├── deploy/                           # Caddyfile (website/app/login/api), systemd units (API, worker), deployment steps
 ├── ci/                               # GitHub Actions CI/CD templates (inactive until enabled) + README
 ├── samples/bookingcom-reservations-sample.csv, expedia-reservations-sample.csv
@@ -723,7 +763,7 @@ tables `lunja_booking_events` and `lunja_daily_briefings`.
 │   │   │             reports, reservations, search, settings, users, webhooks }
 │   │   └── test/ { 13 Vitest suites + helpers.ts }
 │   ├── website/                      # React 19 + Vite 8 SPA — FR/EN/AR, 13 routes, owned SVG illustrations
-│   └── dashboard/                    # React 19 + Vite 8 SPA — Lunja OS: 18 page components incl. Allocation
+│   └── dashboard/                    # React 19 + Vite 8 SPA — Lunja OS: 18 page components incl. Allocation; guide/ (tutorial + offline assistant, EN/FR/AR/ES)
 └── data/                             # git-ignored runtime: outbox/, inbox/, uploads/
 ```
 

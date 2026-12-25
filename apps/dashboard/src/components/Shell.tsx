@@ -32,6 +32,8 @@ import {
 import type { ContactMessageRow, NotificationRow, Permission, SearchResults } from '@lunja/contracts';
 import { useAuth } from '../auth/AuthContext';
 import { api, apiList } from '../lib/api';
+import { GuideDock } from '../guide/GuideDock';
+import { GuideProvider } from '../guide/GuideContext';
 import { cn } from '../lib/cn';
 import { loginPortalHref, shouldUseLoginPortal } from '../lib/authUrls';
 import { relativeTime, roleLabel, titleCase } from '../lib/format';
@@ -209,6 +211,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
                     <Link
                       to={item.to}
                       onClick={onNavigate}
+                      data-tour={`nav-${item.to === '/' ? 'overview' : item.to.replace(/^\//, '').replace(/\//g, '-')}`}
                       aria-current={active ? 'page' : undefined}
                       className={cn(
                         'group relative flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-semibold transition-colors',
@@ -665,11 +668,12 @@ function Topbar({ onOpenMenu, onOpenSearch }: { onOpenMenu: () => void; onOpenSe
           <span className="truncate text-ink-600 sm:text-ink-400">{page.title}</span>
         </div>
       </div>
-      <div className="flex items-center gap-1.5 sm:gap-2">
+      <div className="flex items-center gap-1.5 sm:gap-2" data-tour="topbar-tools">
         {can('search:use') ? (
           <button
             type="button"
             onClick={onOpenSearch}
+            data-tour="global-search"
             className="hidden h-9 w-56 items-center gap-2 rounded-lg border border-ink-200 bg-white px-3 text-left text-xs text-ink-400 shadow-[0_1px_1px_rgba(20,26,41,0.03)] transition-colors hover:border-ink-300 hover:text-ink-600 md:flex xl:w-64"
             aria-label="Open global search"
           >
@@ -713,8 +717,9 @@ export function Shell() {
   }, [location.pathname]);
 
   return (
+    <GuideProvider>
     <div className="min-h-screen bg-canvas">
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 bg-ink-900 lg:block">
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 bg-ink-900 lg:block" data-tour="nav-sidebar">
         <SidebarContent />
       </aside>
 
@@ -737,13 +742,15 @@ export function Shell() {
 
       <div className="flex min-h-screen flex-col lg:pl-64">
         <Topbar onOpenMenu={() => setMobileNav(true)} onOpenSearch={openSearch} />
-        <main className="mx-auto w-full max-w-[1480px] flex-1 px-4 py-5 sm:px-6 lg:px-8 lg:py-6">
+        <main className="mx-auto w-full max-w-[1480px] flex-1 px-4 py-5 sm:px-6 lg:px-8 lg:py-6" data-tour="page-content">
           <Outlet />
         </main>
       </div>
 
       <SearchPalette open={searchOpen} onClose={() => setSearchOpen(false)} />
+      <GuideDock />
     </div>
+    </GuideProvider>
   );
 }
 

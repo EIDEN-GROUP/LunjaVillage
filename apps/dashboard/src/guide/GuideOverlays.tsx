@@ -1,0 +1,235 @@
+import { useEffect, useState, type ReactNode } from 'react';
+import { X } from 'lucide-react';
+import { Button } from '../components/ui';
+import { useGuide } from './GuideContext';
+import { GUIDE_LANGS, type GuideLang } from './i18n';
+
+interface Rect {
+  top: number;
+  left: number;
+  width: number;
+  height: number;
+}
+
+/**
+ * Tracks the bounding box of the `[data-tour="<target>"]` element.
+ * Retries briefly after a route change (pages can render asynchronously) and clamps the ring to the viewport.
+ */
+function useTargetRect(target: string | undefined, activeKey: string | number): Rect | null {
+  const [rect, setRect] = useState<Rect | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    let timer = 0;
+    let tries = 0;
+    if (!target) {
+      setRect(null);
+      return;
+    }
+    const measure = (): boolean => {
+      const el = document.querySelector<HTMLElement>(`[data-tour="${target}"]`);
+      if (!el) return false;
+      const r = el.getBoundingClientRect();
+      if (r.width < 8 || r.height < 8) return false;
+      const pad = 8;
+      const left = Math.max(r.left, pad);
+      const top = Math.max(r.top, pad);
+      const right = Math.min(r.right, window.innerWidth - pad);
+      const bottom = Math.min(r.bottom, window.innerHeight - pad);
+      if (right - left < 10 || bottom - top < 10) {
+        setRect(null);
+        return true;
+      }
+      // Whole-page steps spotlight the top region (page header + first card) so the rest of the screen dims visibly.
+      const cap = Math.min(340, Math.max(220, window.innerHeight * 0.42));
+      const height = target === 'page-content' ? Math.min(bottom - top, cap) : bottom - top;
+      setRect({ top, left, width: right - left, height });
+      return true;
+    };
+    const tick = () => {
+      if (cancelled) return;
+      if (measure()) return;
+      tries += 1;
+      if (tries < 32) timer = window.setTimeout(tick, 120);
+      else setRect(null);
+    };
+    timer = window.setTimeout(tick, 80);
+    const remeasure = () => measure();
+    window.addEventListener('resize', remeasure);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+      window.removeEventListener('resize', remeasure);
+    };
+  }, [target, activeKey]);
+  return rect;
+}
+
+function Spotlight({ rect, onDismiss, children }: { rect: Rect | null; onDismiss?: () => void; children: ReactNode }) {
+  return (
+    <div className="fixed inset-0 z-[100]" role="presentation">
+      <div className="absolute inset-0" onClick={onDismiss} aria-hidden />
+      {rect ? (
+        <div
+          className="pointer-events-none absolute rounded-xl ring-2 ring-primary-400 transition-all duration-150"
+          style={{
+            top: Math.max(0, rect.top - 4),
+            left: Math.max(0, rect.left - 4),
+            width: rect.width + 8,
+            height: rect.height + 8,
+            boxShadow: '0 0 0 9999px rgba(8,15,30,0.68)',
+          }}
+          aria-hidden
+        />
+      ) : (
+        <div className="pointer-events-none absolute inset-0 bg-ink-950/68" aria-hidden />
+      )}
+      {children}
+    </div>
+  );
+}
+
+function LangSelect() {
+  const g = useGuide();
+  return (
+    <select
+      aria-label={g.t.language}
+      value={g.lang}
+      onChange={(e) => g.setLang(e.target.value as GuideLang)}
+      className="h-7 rounded-lg border border-ink-200 bg-white px-1.5 text-[11px] font-semibold text-ink-600 outline-none focus:border-primary-400"
+    >
+      {GUIDE_LANGS.map((l) => (
+        <option key={l.code} value={l.code}>
+          {l.label} · {l.native}
+        </option>
+      ))}
+    </select>
+  );
+}
+
+/** Guided tutorial: spotlight highlight + skip controls + progress. */
+export function TourOverlay() {
+  const g = useGuide();
+  const step = g.step;
+  const target = step ? (step.target ?? (step.route ? 'page-content' : undefined)) : undefined;
+  const rect = useTargetRect(target, step?.id ?? 'none');
+
+  useEffect(() => {
+    if (!g.tourOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        g.stopTour(true);
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        g.nextStep();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        g.prevStep();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [g]);
+
+  if (!g.tourOpen || !step) return null;
+  const total = Math.max(1, g.stepCount);
+  const isLast = g.stepIndex >= total - 1;
+
+  return (
+    <Spotlight rect={target ? rect : null}>
+      <div
+        role="dialog"
+        data-guide="tour"
+        aria-modal="true"
+        aria-label={step.title[g.lang]}
+        dir={g.dir}
+        className="fixed bottom-4 left-1/2 z-10 w-[min(470px,calc(100vw-1.5rem))] -translate-x-1/2 rounded-2xl bg-white p-4 shadow-2xl ring-1 ring-ink-900/10 sm:bottom-6 sm:p-5"
+      >
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-[11px] font-bold tracking-wide text-primary-700 uppercase">
+            {g.t.stepOf.replace('{n}', String(g.stepIndex + 1)).replace('{total}', String(total))}
+          </span>
+          <div className="flex items-center gap-1.5">
+            <LangSelect />
+            <button
+              type="button"
+              onClick={() => g.stopTour(true)}
+              aria-label={g.t.close}
+              className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-ink-500 hover:bg-ink-100 hover:text-ink-900"
+            >
+              <X size={15} aria-hidden />
+            </button>
+          </div>
+        </div>
+        <h2 className="mt-2 text-[17px] leading-snug font-extrabold tracking-tight text-ink-900">{step.title[g.lang]}</h2>
+        <p className="mt-1.5 text-[13px] leading-relaxed whitespace-pre-line text-ink-600">{step.body[g.lang]}</p>
+        <div className="mt-3 h-1 overflow-hidden rounded-full bg-ink-100" aria-hidden>
+          <div className="h-full rounded-full bg-primary-600 transition-all" style={{ width: `${((g.stepIndex + 1) / total) * 100}%` }} />
+        </div>
+        <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2">
+          <Button size="sm" variant="ghost" onClick={() => g.stopTour(true)}>
+            {g.t.skip}
+          </Button>
+          <div className="flex items-center gap-2">
+            {g.stepIndex > 0 ? (
+              <Button size="sm" variant="secondary" onClick={g.prevStep}>
+                {g.t.back}
+              </Button>
+            ) : null}
+            <Button size="sm" variant="primary" onClick={g.nextStep}>
+              {isLast ? g.t.finish : g.t.next}
+            </Button>
+          </div>
+        </div>
+      </div>
+    </Spotlight>
+  );
+}
+
+/** Single highlight opened from an assistant answer (“Show me”). */
+export function HighlightOverlay() {
+  const g = useGuide();
+  const hl = g.highlight;
+  const rect = useTargetRect(hl?.target, hl?.id ?? 'none');
+
+  useEffect(() => {
+    if (!hl) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') g.clearHighlight();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [hl, g]);
+
+  if (!hl) return null;
+  return (
+    <Spotlight rect={hl.target ? rect : null} onDismiss={g.clearHighlight}>
+      <div
+        role="dialog"
+        data-guide="highlight"
+        aria-modal="true"
+        aria-label={hl.title}
+        dir={g.dir}
+        className="fixed bottom-4 left-1/2 z-10 w-[min(520px,calc(100vw-1.5rem))] -translate-x-1/2 rounded-2xl bg-white p-4 shadow-2xl ring-1 ring-ink-900/10 sm:bottom-6"
+      >
+        <div className="flex items-start justify-between gap-2">
+          <h2 className="text-[15px] leading-snug font-extrabold tracking-tight text-ink-900">{hl.title}</h2>
+          <button
+            type="button"
+            onClick={g.clearHighlight}
+            aria-label={g.t.close}
+            className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-ink-500 hover:bg-ink-100 hover:text-ink-900"
+          >
+            <X size={15} aria-hidden />
+          </button>
+        </div>
+        <div className="scroll-thin mt-2 max-h-[42vh] overflow-y-auto text-[13px] leading-relaxed whitespace-pre-line text-ink-700">{hl.text}</div>
+        <div className="mt-3 flex justify-end">
+          <Button size="sm" variant="primary" onClick={g.clearHighlight}>
+            {g.t.gotIt}
+          </Button>
+        </div>
+      </div>
+    </Spotlight>
+  );
+}

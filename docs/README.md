@@ -11,7 +11,7 @@ architecture blueprint in `research/`).
 | [`OPERATIONS.md`](OPERATIONS.md) | Processes and ports, first-time setup & bootstrap, configuration reference, backups/restore drill, worker jobs, everyday procedures (imports, email tracking, allocation, n8n), troubleshooting, production deployment shape | Running and operating the platform day to day |
 | [`SECURITY.md`](SECURITY.md) | Threat model, implemented controls (auth, RBAC, CSRF/CORS, rate limits, webhooks, SSRF, email parsing, allocation integrity), verification table, known gaps / hardening backlog | Reviewing security or preparing production |
 | [`COMPLIANCE.md`](COMPLIANCE.md) | Morocco: Law 80-14 guest declarations, Law 09-08 / CNDP data protection, VAT 10 %, tourist tax, payments — which duties are software-supported and which stay with the operator | Before loading real guest data |
-| [`DECISIONS.md`](DECISIONS.md) | Architecture decision records (ADR 001–027) and the business decisions left open on purpose | Wondering “why is it built this way?” |
+| [`DECISIONS.md`](DECISIONS.md) | Architecture decision records (ADR 001–028) and the business decisions left open on purpose | Wondering “why is it built this way?” |
 | [`OTA_LIMITS_AND_BAN_RISK.md`](OTA_LIMITS_AND_BAN_RISK.md) | Rate limits, partner API access and partner requirements for Booking.com, Expedia, Airbnb, Agoda, Accor and Yanolja/eZee; optional Partner API gating; mailbox limits; our own import rate limits; account-suspension risk analysis with a safe-use checklist | Connecting or importing from any OTA, enabling Partner API, or worried about account bans |
 | [`../research/Lunja_Platform_Blueprint.html`](../research/Lunja_Platform_Blueprint.html) | Research synthesis, live site audit, architecture diagrams, data model, flows, role/screen matrix, roadmap, open decisions (with the Model B addendum) | You want the original analysis and blueprint |
 | [`../deploy/README.md`](../deploy/README.md) | Single-VM production deployment: Caddyfile, systemd units, environment, bootstrap, release & backup checklist | Deploying to a server |
@@ -36,6 +36,7 @@ architecture blueprint in `research/`).
   (`ci/README.md`); `scripts/deploy.sh` can be run manually.
 - **“What are the OTA limits / partner API rules and can the account get banned?”** → `OTA_LIMITS_AND_BAN_RISK.md`.
 - **“How does the optional Partner API mode work and how do I enable it?”** → `OPERATIONS.md` §6 (*Optional Partner API mode*), `API_CONTRACT.md` §12 (`PUT /channels/:code/api-partner`, `/channels/:code/sync`), `OTA_LIMITS_AND_BAN_RISK.md` §3b–3c.
+- **“How do I use the dashboard / the tutorial / the assistant?”** → `README.md` §2.2 (*Tutorial & assistant*), `SECURITY.md` (client-side guide, no data access), `DECISIONS.md` ADR 027–028.
 - **“What was built, in what order, and what broke along the way?”** → `PROJECT_HISTORY.md` (timeline in §1, bug
   table in §11, current state in §12).
 - **“Is it ready for real guests?”** → README “Scope & limits”, `COMPLIANCE.md`, `SECURITY.md` §4 (backlog),

@@ -429,6 +429,60 @@ test.describe('staff dashboard (Lunja OS)', () => {
     await expect(page.getByText('Agoda is not connected live').first()).toBeVisible();
   });
 
+  test('guide: skippable tutorial highlights pages; assistant answers how-to questions, shows where features live and speaks FR/AR', async ({ page }) => {
+    await dashboardLogin(page, 'gm@lunja.local');
+    await navTo(page, '/');
+
+    // Tutorial opens from the bottom-right dock, highlights the page and can be skipped.
+    await page.locator('[data-guide="tutorial-button"]').click();
+    const tour = page.locator('[data-guide="tour"]');
+    await expect(tour).toBeVisible();
+    await expect(tour.getByText('Welcome to Lunja OS')).toBeVisible();
+    await expect(tour.getByText('Step 1 of 13')).toBeVisible();
+    await tour.getByRole('button', { name: 'Next' }).click();
+    await expect(tour.getByText('Step 2 of 13')).toBeVisible();
+    await expect(tour.getByRole('heading', { name: 'Navigation' })).toBeVisible();
+    await tour.getByRole('button', { name: 'Skip tour' }).click();
+    await expect(tour).toHaveCount(0);
+
+    // Reopen: stepping through navigates to the matching page and highlights it.
+    await page.locator('[data-guide="tutorial-button"]').click();
+    for (let i = 0; i < 4; i++) await tour.getByRole('button', { name: 'Next' }).click();
+    await expect(page).toHaveURL(/\/reservations$/);
+    await expect(tour.getByRole('heading', { name: 'Reservations & booking flow' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(tour).toHaveCount(0);
+
+    // Assistant: offline manual answer + “Show me” navigates and opens the highlight card.
+    await page.locator('[data-guide="ask-button"]').click();
+    const chat = page.locator('[data-guide="chat"]');
+    await expect(chat).toBeVisible();
+    await expect(chat.getByText('How-to guide · no access to your data')).toBeVisible();
+    await chat.getByRole('textbox').fill('How do I import Booking.com reservations?');
+    await chat.getByRole('button', { name: 'Send', exact: true }).click();
+    await expect(chat.getByText('Channel imports — CSV & email').first()).toBeVisible();
+    await expect(chat.getByText(/Choose CSV file/).first()).toBeVisible();
+    await chat.getByRole('button', { name: 'Show me' }).click();
+    const highlight = page.locator('[data-guide="highlight"]');
+    await expect(highlight).toBeVisible({ timeout: 10_000 });
+    await expect(page).toHaveURL(/\/distribution\?tab=imports/);
+    await expect(highlight.getByText('Channel imports — CSV & email')).toBeVisible();
+    await highlight.getByRole('button', { name: 'Got it' }).click();
+    await expect(highlight).toHaveCount(0);
+
+    // Language support: French answer, then Arabic RTL.
+    await page.locator('[data-guide="ask-button"]').click();
+    await chat.locator('header select').selectOption('fr');
+    await expect(chat.getByText('Assistant Lunja').first()).toBeVisible();
+    await chat.getByRole('textbox').fill('comment faire le check-in ?');
+    await chat.getByRole('button', { name: 'Envoyer', exact: true }).click();
+    await expect(chat.getByText('Réception — arrivées, départs, déclarations').first()).toBeVisible();
+    await chat.locator('header select').selectOption('ar');
+    await expect(chat).toHaveAttribute('dir', 'rtl');
+    await expect(chat.getByText('مساعد لونجا').first()).toBeVisible();
+    await expect(chat.getByRole('button', { name: 'إرسال', exact: true })).toBeVisible();
+  });
+
   test('role-based access: housekeeper has a minimal nav and cannot open Finance', async ({ browser }) => {
     const hkCtx = await browser.newContext({ baseURL: DASHBOARD, viewport: { width: 1440, height: 900 } });
     const page = await hkCtx.newPage();
