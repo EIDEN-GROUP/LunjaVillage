@@ -102,7 +102,7 @@ export async function channelsRoutes(app: FastifyInstance): Promise<void> {
    * Enabling requires the channel's partner credentials in the server environment (never stored in the database);
    * without them the request fails with 422 PARTNER_CREDENTIALS_MISSING and the dashboard lists the missing env vars.
    */
-  app.put('/channels/:code/api-partner', { preHandler: [requireAuth, requirePermission('channels:write')] }, async (request) => {
+  app.put('/channels/:code/api-partner', { config: { rateLimit: { max: 30, timeWindow: '1 minute' } }, preHandler: [requireAuth, requirePermission('channels:write')] }, async (request) => {
     const user = sessionOf(request);
     const propertyId = user.property.id;
     const params = request.params as { code: string };
@@ -206,7 +206,7 @@ export async function channelsRoutes(app: FastifyInstance): Promise<void> {
     });
   });
 
-  app.post('/channels/:code/sync', { preHandler: [requireAuth, requirePermission('channels:write')] }, async (request, reply) => {
+  app.post('/channels/:code/sync', { config: { rateLimit: { max: 60, timeWindow: '1 minute' } }, preHandler: [requireAuth, requirePermission('channels:write')] }, async (request, reply) => {
     const user = sessionOf(request);
     const propertyId = user.property.id;
     const params = request.params as { code: string };

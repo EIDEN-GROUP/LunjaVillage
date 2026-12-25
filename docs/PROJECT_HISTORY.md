@@ -26,7 +26,7 @@ phase was verified. It is written to be read on its own: no prior conversation i
 | 9 | Booking.com email tracking | Inbound Booking.com confirmation/cancellation emails parsed and imported (dashboard, inbox folder, automation endpoint) |
 | 10 | Enterprise operations | SMTP delivery with retries, IMAP automated capture, Expedia import parity, separate login subdomain, Prometheus metrics + worker heartbeat + ops-monitor alerts, Postgres rate-limit store, CI/CD templates (inactive) + deploy script |
 
-Test growth across the phases: **54 → 65 → 73 → 81 → 90 → 99 → 100 → 101 → 106 API integration tests** (6 → 13 files) and
+Test growth across the phases: **54 → 65 → 73 → 81 → 90 → 99 → 100 → 101 → 106 → 107 API integration tests** (6 → 13 files) and
 **12 → 13 → 14 → 15 → 16 → 17 → 18 Playwright E2E tests**.
 
 ---
@@ -611,7 +611,7 @@ highlights (bottom-right corner) and a small AI-style help chat that knows how t
   **Skip tour** + **Esc** (marks it done; the button reopens it anytime), arrow-key navigation and an in-tour language
   selector. Steps the current role cannot access are skipped automatically (same permission check as the router).
   Tour state is local to the browser; no API call is made.
-- **Assistant chat** (`AssistantChat.tsx`, `knowledge.ts`, `GuideContext.tsx`): **Ask Lunja** opens a compact chat panel
+- **Assistant chat** (`AssistantChat.tsx`, `knowledge.ts`, `GuideContext.tsx`): **Ask Helper** opens a compact chat panel
   with 23 built-in how-to entries (setup checklist, reservations, front desk, housekeeping, maintenance, rates,
   inventory, distribution imports, Partner API, email capture & sending, finance, users & roles, MFA/password,
   overview, reports, calendar, guests, messages, search, distribution tabs, access/permissions, backups) plus greeting,
@@ -634,6 +634,50 @@ highlights (bottom-right corner) and a small AI-style help chat that knows how t
   French question returns the French answer; Arabic switches the panel to RTL). Matching unit-checked against 30+
   questions across EN/FR/AR/ES via `tsx`. Live screenshots reviewed: dock, tour welcome/spotlight, chat open/answer,
   Show-me highlight, French and Arabic (RTL) panels — no console errors.
+
+---
+
+## 10e. Phase 13 — Security audit deep dive (25 December 2026)
+
+**Trigger.** Request to rename the assistant (“Ask Helper” / “Helper assistant”) and to check everything for security
+with a deep search and deep dive.
+
+**Rename.** Guide dock button → **Ask Helper**, chat title → **Helper assistant** (FR « Demander à Helper » / « Assistant
+Helper », AR « اسأل Helper » / « مساعد Helper », ES « Preguntar a Helper » / « Asistente Helper »), tour finish text and
+docs/tests updated; E2E guide test still passes.
+
+**Method.** Full manual review (API bootstrap, auth/MFA, RBAC, public endpoints, imports & e-mail parser, webhooks/SSRF,
+channels & Partner API, automation, dashboard guide, Caddy/systemd/backup scripts, tracked secrets) + `pnpm audit` /
+`pnpm outdated` + web research on 2025–2026 advisories (Fastify, @fastify/rate-limit, React Router, React RSC, OWASP
+Top 10 2025, OWASP LLM Top 10 2026) + adversarial parser benchmarks.
+
+**Dependency review (all patched, `pnpm audit` clean):** Fastify **5.12.10** (≥ fixed versions for CVE-2026-133326 /
+GHSA-xf8g-mcp2-r5vm auth-bypass-on-disconnect and the 5.12.10 fix; HTTP/2-only CVE-2026-154395 not applicable — API is
+HTTP/1.1); @fastify/rate-limit **11.3.1** (≥ 11.3.0 for CVE-2026-133312 manual-flow race, ≥ 11.2.0 for CVE-2026-15144
+IPv6 keys; app uses default atomic limiter + DB lockout); react-router-dom **7.18.8** (≥ 7.18.5 for framework/RSC
+CVE-2026-139996/139997; app is library-mode SPA); React 19.3.1 SPA without RSC (RSC advisories not applicable);
+Vite bumped 8.4.5 → **8.4.6** (dev-only).
+
+**Findings & fixes:**
+
+| # | Severity | Finding | Fix |
+|---|---|---|---|
+| 1 | **High (DoS)** | `parseBookingComEmail` quadratic regexes: guest e-mail `matchAll(/[A-Z0-9._%+-]+@…/)` took **29.9 s on 100 KB plain text** (400 KB raw limit → minutes CPU per request), reachable via import preview/commit, automation inbox and inbound IMAP mail (worker hang); `htmlToText` `<[^>]+>` / raw-text regexes quadratic on `<`-heavy HTML | Linear tokenizer `extractGuestEmail` + single-pass `htmlToText` scanner; benchmark 400 KB adversarial payloads now 4–53 ms; CSV parser verified linear (2 M chars ≤ 200 ms); regression test in `bookingcom_email.test.ts` (10th test) |
+| 2 | Medium | `WEBHOOK_ALLOW_PRIVATE_NETWORKS` defaulted `true` in production too | Default `!isProduction` (false in production); local n8n requires explicit `true`; documented in `.env.example`, Caddyfile, OPERATIONS |
+| 3 | Medium | TOTP MFA secrets stored plaintext in `users.totp_secret` | AES-256-GCM encryption at rest (`enc:v1:`, key from `SESSION_SECRET`) with transparent legacy-plaintext upgrade on next MFA login; test asserts ciphertext at rest + legacy upgrade; `SESSION_SECRET` rotation caveat documented |
+| 4 | Low | Caddyfile: no CSP on SPAs, missing `/api/*` proxy on website/app/login (SPAs use relative `/api/v1`), `/metrics` publicly proxied | Added strict CSP + Permissions-Policy, same-origin `/api/*` reverse_proxy in the three web hosts, `respond /metrics 403` on api host |
+| 5 | Low | Backups created with default umask | `umask 077` + `chmod 700 backups` |
+| 6 | Low | Partner API toggle/sync only had global rate limit | `PUT /channels/:code/api-partner` 30/min, `POST /channels/:code/sync` 60/min |
+| 7 | Low | `safeReturnTo` accepted `/\…` relative prefix; docs link lacked `noopener` | Hardened prefix check; `rel="noopener noreferrer"` |
+| 8 | Info | Assistant could be mistaken for an LLM with data access | Verified no fetch/api/XHR/WebSocket/sendBeacon in `guide/`, React-escaped text only, localStorage = language + tutorial flags, matcher linear (10k-char questions × 50 < 130 ms); OWASP LLM Top 10 2026 risks not applicable (no model/tools/data) |
+
+**No finding (reviewed controls):** scrypt/timing-safe auth, dummy hash, lockout + generic errors, MFA challenge limits,
+cookie flags, CSRF origin, CORS allow-list, Helmet CSP, generic 500 handler, pino redaction, parameterised SQL with
+whitelisted ORDER BY/columns/enum report export, RBAC property scoping, 192-bit public tokens, webhook HMAC/derived
+token/SSRF matrix/no redirects, secrets absent from git, production start guard, systemd hardening. Full report:
+`docs/SECURITY.md` §3b.
+
+**Verification:** `pnpm verify` → typecheck 0 errors · API **107 / 107 in 13 files** · Playwright **18 / 18** · builds.
 
 ---
 
@@ -681,9 +725,9 @@ tables `lunja_booking_events` and `lunja_daily_briefings`.
 
 **Verification (`pnpm verify` → exit 0)**
 - TypeScript typecheck: api, website, dashboard — 0 errors.
-- API integration tests: **106 / 106 in 13 files** against `lunja_village_test`: `booking`, `inventory_rates`,
+- API integration tests: **107 / 107 in 13 files** against `lunja_village_test`: `booking`, `inventory_rates`,
   `operations`, `finance_reports`, `auth_hardening`, `webhooks` (8), `hardening` (6), `bookingcom_import` (6),
-  `automation` (5), `allocations` (8), `bookingcom_email` (9), `production_ops` (11: SMTP, IMAP, Expedia CSV/email,
+  `automation` (5), `allocations` (8), `bookingcom_email` (10), `production_ops` (11: SMTP, IMAP, Expedia CSV/email,
   monitoring, rate-limit store, production bootstrap OTA parity, shipped sample CSV parity), `ota_channels` (5:
   six-channel email detection/import, Airbnb/eZee CSV + audit, Partner API gating + token exchange for Booking.com
   and Agoda against a local fake server).
@@ -744,7 +788,7 @@ tables `lunja_booking_events` and `lunja_daily_briefings`.
 │   ├── OPERATIONS.md                 # processes, setup/bootstrap, config, backups, jobs, procedures, deploy
 │   ├── SECURITY.md                   # threat model, controls, verification, backlog
 │   ├── COMPLIANCE.md                 # Morocco: Law 80-14, Law 09-08/CNDP, VAT, tourist tax, payments
-│   └── DECISIONS.md                  # ADR 001–028
+│   └── DECISIONS.md                  # ADR 001–029
 ├── deploy/                           # Caddyfile (website/app/login/api), systemd units (API, worker), deployment steps
 ├── ci/                               # GitHub Actions CI/CD templates (inactive until enabled) + README
 ├── samples/bookingcom-reservations-sample.csv, expedia-reservations-sample.csv

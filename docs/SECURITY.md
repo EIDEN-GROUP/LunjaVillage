@@ -76,7 +76,7 @@ Bar: **OWASP ASVS 5.0 Level 2** for a staff-only operations dashboard and a publ
 - **Rate limiting**: global + per-route limits include `x-ratelimit-*` / `retry-after`; safe key generator for aborted requests; `RATE_LIMIT_STORE=postgres` stores only `(key, count, expires_at)` (IP / hashed keys, no PII), pruned hourly; auth lockout and per-route auth limits remain in place.
 - **Metrics/health**: `/metrics` exposes only operational counters (no guest data); protect with `METRICS_TOKEN` and/or localhost-only scraping. `/healthz` exposes DB/worker status only.
 - **Login subdomain**: the session cookie uses `HttpOnly; SameSite=Lax; Secure` in production and optional `Domain=COOKIE_DOMAIN` (parent domain); CORS/CSRF allow-list includes `LOGIN_URL` only; post-login `returnTo` is validated against an allow-list (no open redirect); MFA unchanged on the portal.
-- **Dashboard guide & assistant (client-side only)**: the Tutorial and the “Ask Lunja” assistant live entirely in the dashboard bundle (`apps/dashboard/src/guide/`). The assistant answers from a static built-in manual — it makes **no API or network calls**, reads no session/property/guest data and cannot modify anything; the UI states “no access to your data”. “Show me” only performs in-app navigation and a visual highlight. `localStorage` stores the chosen guide language and tutorial-dismissed flag only (no personal data). Supported languages: EN / FR / AR (RTL) / ES.
+- **Dashboard guide & assistant (client-side only)**: the Tutorial and the “Ask Helper” assistant live entirely in the dashboard bundle (`apps/dashboard/src/guide/`). The assistant answers from a static built-in manual — it makes **no API or network calls**, reads no session/property/guest data and cannot modify anything; the UI states “no access to your data”. “Show me” only performs in-app navigation and a visual highlight. `localStorage` stores the chosen guide language and tutorial-dismissed flag only (no personal data). Supported languages: EN / FR / AR (RTL) / ES.
 - **CI/CD**: workflow templates are inactive under `ci/`; the CD template uses repository secrets + protected environment and runs the same `scripts/deploy.sh` a human would.
 - **OTA account safety**: the platform never automates an OTA extranet, never stores OTA passwords and never scrapes OTA sites. Manual report uploads and own-mailbox email capture work for all six channels (Booking.com, Expedia, Airbnb, Agoda, Accor, Yanolja/eZee). Import endpoints carry tighter per-route rate limits (CSV preview 60/min, commit 30/min, email preview 120/min, commit 60/min, log 240/min). Limits, terms quotes and ban-risk checklist: `docs/OTA_LIMITS_AND_BAN_RISK.md`.
 - **Optional Partner API mode (partner-gated)**: off by default; every OTA sync returns `409 CONNECTOR_NOT_APPROVED` until an operator with `channels:write` enables *Partner API* on the channel. Enabling requires the partner credentials to exist in the API server environment — otherwise `422 PARTNER_CREDENTIALS_MISSING` lists the missing variables. Credentials are read from `process.env` at request time: never stored in the database, never returned by `/channels` (only ✓/✕ per env var name), never written to audit rows or logs. The connection check performs the documented OAuth-style token exchange only, discards the access token (it is never persisted or logged), and records the outcome in `sync_jobs` / `settings.apiPartner.lastCheck` / audit. Disabling returns the channel to manual mode. No extranet scraping or unofficial API exists anywhere in the codebase.
@@ -97,12 +97,12 @@ Bar: **OWASP ASVS 5.0 Level 2** for a staff-only operations dashboard and a publ
 
 ### Operations
 - **Production start guard:** with `NODE_ENV=production`, API and worker refuse to start while `SESSION_SECRET`, `AUTOMATION_TOKEN`, `N8N_WEBHOOK_SECRET` or the database password use development defaults (`productionConfigIssues`, tested).
-- **Rate limiting:** global 1200 req/min per IP plus per-route limits on public writes (holds 30/10 min, bookings 20/10 min, lookup 20/15 min, cancel 20/10 min, contact 5/h, quote 60/min, iCal 60/min) and automation endpoints; login/MFA 30/15 min + per-account lockout. Behind a reverse proxy set `TRUST_PROXY=loopback` (default `false` so `X-Forwarded-For` cannot be spoofed).
-- **Deployment hardening:** `deploy/` ships a Caddyfile (TLS/HSTS, security headers, dashboard `noindex`, body size cap) and systemd units (unprivileged user, `ProtectSystem=strict`, `NoNewPrivileges`, graceful stop). `.env` is git-ignored and mode `600`. `pnpm audit` reports no known vulnerabilities.
+- **Rate limiting:** global 1200 req/min per IP plus per-route limits on public writes (holds 30/10 min, bookings 20/10 min, lookup 20/15 min, cancel 20/10 min, contact 5/h, quote 60/min, iCal 60/min), imports (CSV preview 60/min, commit 30/min, email preview 120/min, commit 60/min, log 240/min), Partner API (`PUT /channels/:code/api-partner` 30/min, `POST /channels/:code/sync` 60/min — protects OTA partner quotas) and automation endpoints; login/MFA 30/15 min + per-account lockout. Behind a reverse proxy set `TRUST_PROXY=loopback` (default `false` so `X-Forwarded-For` cannot be spoofed).
+- **Deployment hardening:** `deploy/` ships a Caddyfile (TLS/HSTS, `X-Content-Type-Options`, `Permissions-Policy`, `X-Frame-Options`, strict CSP on website/dashboard/login, same-origin `/api/*` reverse proxy on the three web hosts so SPAs use relative `/api/v1` calls, `/metrics` blocked externally with `403`, dashboard `noindex`, body size cap) and systemd units (unprivileged user, `ProtectSystem=strict`, `NoNewPrivileges`, graceful stop). `.env` is git-ignored and mode `600`. `pnpm audit` reports no known vulnerabilities.
 - Secrets live only in `.env` (git-ignored) / process environment. `.env.example` has dummy values. No secrets in front-end bundles.
-- Backups: gzip SQL dump + SHA-256; restore verifies checksum; drill documented in `OPERATIONS.md`.
-- Health endpoints: `/healthz`, `/readyz` (DB ping), `/metrics` (no sensitive data).
-- Dependencies pinned to minimum-safe versions from the research snapshot (Fastify 5.12.10, Zod 4.6.7, React 19.3.1, Vite 8.4, Vitest 5.1, Playwright 1.66, pg 8.23). No Next.js server, no Redis, no MinIO. Run `pnpm audit` before each release.
+- Backups: gzip SQL dump + SHA-256; restore verifies checksum; drill documented in `OPERATIONS.md`; `scripts/backup.sh` sets `umask 077` and `chmod 700 backups` (dumps contain guest data and password hashes).
+- Health endpoints: `/healthz`, `/readyz` (DB ping); `/metrics` exposes operational counters only, is blocked at the Caddy proxy, and can additionally require `METRICS_TOKEN` when scraped on the API port.
+- Dependencies pinned to patched versions (Fastify 5.12.10, @fastify/rate-limit 11.3.1, React 19.3.1, react-router-dom 7.18.8, Zod 4.6.7, Vite 8.4.6 dev-only, Vitest 5.1, Playwright 1.66, pg 8.23). No Next.js server / RSC, no Redis, no MinIO. `pnpm audit` is clean (25 Dec 2026). See the audit section below for the advisory review.
 
 ## 3. Verification performed
 
@@ -129,14 +129,72 @@ Bar: **OWASP ASVS 5.0 Level 2** for a staff-only operations dashboard and a publ
 | Production bootstrap & fresh database | `pnpm db:reset` → 1 administrator, 284 units, 4 rate plans, 8,220 rate-calendar rows, 9 channels (no mock OTA), 5 listings, 0 guests/reservations/payments; admin login + overview on the running stack; public availability live (40/32/32/110/70); production start guard verified |
 | Login page | Demo credentials box removed; no shared logins; password field with show/hide; MFA step; verified desktop + mobile (390×844) |
 
+
+## 3b. Security audit — 25 December 2026 (deep dive)
+
+**Scope & method.** Full manual review of the API (app bootstrap, auth, RBAC, public endpoints, imports/email parser,
+webhooks/SSRF, channels & Partner API, automation), the dashboard guide/assistant, deployment artifacts (Caddyfile,
+systemd units, backup/restore scripts), tracked secrets, and dependencies. Methods: code reading, `pnpm audit`,
+`pnpm outdated`, web research on 2025–2026 advisories (GitHub Security Advisories / NVD / OSV / vendor releases),
+adversarial parser benchmarks, and the existing integration/E2E test suites.
+
+### Dependency & advisory review
+
+| Component (version) | Advisory researched | Status |
+|---|---|---|
+| `fastify` **5.12.10** | CVE-2026-133326 / GHSA-xf8g-mcp2-r5vm — authentication bypass when a client disconnects during an async hook (5.0.0–5.12.8); further fix in 5.12.10 (16 Dec 2026). CVE-2026-154395 HTTP/2 stream payload leak applies only with `http2: true` — this API runs HTTP/1.1 | **Patched** (5.12.10 ≥ fixed versions; HTTP/2 not enabled) |
+| `@fastify/rate-limit` **11.3.1** | CVE-2026-133312 / GHSA-24mh-2vvh-5r45 — failed-login limit bypass via race in the manual peek-then-consume flow (affected 11.1.0–11.2.x, fixed 11.3.0); CVE-2026-15144 — IPv6 key normalisation (fixed 11.2.0) | **Patched** (11.3.1); the app also uses the default atomic per-request limiter plus DB account lockout |
+| `react-router-dom` **7.18.8** | CVE-2026-139996 prototype pollution and CVE-2026-139997 redirect issue (framework/RSC modes, fixed ≤ 7.18.5) | **Patched**; app uses library-mode `BrowserRouter` SPA, not framework/RSC mode |
+| `react` / `react-dom` **19.3.1** | 2025–2026 React Server Components advisories (e.g. CVE-2026-126187) | **Not applicable** — static SPA, no RSC/server actions; no user HTML is rendered (`dangerouslySetInnerHTML`/`innerHTML` absent) |
+| `vite` **8.4.6** (dev) | Patch update from 8.4.5 during the audit | Dev-time only, not shipped; `pnpm audit` clean |
+| All packages | `pnpm audit` → **No known vulnerabilities found** | ✅ |
+
+### Findings and fixes
+
+| # | Severity | Finding | Fix | Regression coverage |
+|---|---|---|---|---|
+| 1 | **High (DoS)** | `parseBookingComEmail` had quadratic regexes: the guest e-mail `matchAll(/[A-Z0-9._%+-]+@…/)` took **~30 s on 100 KB of plain text** (400 KB = allowed `raw` limit → minutes of CPU per request), and `htmlToText`'s `<[^>]+>` / `<(style\|script)…` were quadratic on `<`-heavy or unclosed HTML. Reachable via `POST /api/v1/imports/*/email/preview\|commit`, the automation inbox endpoint and — worst — **inbound IMAP mail** (any sender could hang the worker) | Rewrote e-mail extraction as a linear tokenizer + anchored per-token validation, and `htmlToText` as a single-pass linear scanner (handles comments, raw-text elements, quoted attributes, unclosed tags). Benchmarked: 400 KB adversarial payloads now **4–53 ms**; CSV parser verified linear (2 M chars ≤ 200 ms) | `bookingcom_email.test.ts` → *DoS resistance* test (8 × 200 KB payloads < 2 s); all 10 parser/import tests green |
+| 2 | Medium (SSRF) | `WEBHOOK_ALLOW_PRIVATE_NETWORKS` defaulted to `true` in every environment, so a production deployment allowed webhook targets on loopback/RFC1918/ULA unless the operator remembered to disable it | Default is now `!isProduction` (true in dev/test, **false in production**); local n8n requires explicit `WEBHOOK_ALLOW_PRIVATE_NETWORKS=true` (documented in `.env.example` and Caddyfile). Link-local/metadata, unspecified, CGNAT, credentials, non-HTTPS remote and redirects remain always blocked | Existing SSRF matrix tests (`hardening.test.ts`, `webhooks.test.ts`) |
+| 3 | Medium (secrets at rest) | TOTP MFA secrets were stored as plaintext base32 in `users.totp_secret` — a DB read/backup leak would expose second factors | Encrypted with **AES-256-GCM** (`enc:v1:` format, key derived from `SESSION_SECRET`) via `encryptSecret`/`decryptSecret`; legacy plaintext secrets still verify and are transparently upgraded on the next successful MFA login; `/mfa/setup` + `/mfa/enable` store only ciphertext. Note: rotating `SESSION_SECRET` invalidates MFA enrolments (re-enrol) | `auth_hardening.test.ts` asserts `enc:v1:` at rest, encrypted value ≠ secret, and legacy-plaintext upgrade |
+| 4 | Low (deployment) | Caddyfile had no CSP on the static hosts, did not proxy `/api/*` on website/app/login (the SPAs call relative `/api/v1` → production API calls would hit `index.html`), and exposed `/metrics` publicly on `api.` | Added strict CSP (`default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'`), `Permissions-Policy`, same-origin `/api/*` reverse proxy on the three web hosts, and `respond /metrics 403` at the proxy | Manual review; deploy README updated |
+| 5 | Low | `scripts/backup.sh` created backups with the default umask (world-readable on permissive hosts) | `umask 077` + `chmod 700 backups` | Script review |
+| 6 | Low | Partner API toggle/sync routes had only the global rate limit (could burn an OTA partner quota or hammer token endpoints) | Explicit per-route limits: `PUT /channels/:code/api-partner` 30/min, `POST /channels/:code/sync` 60/min | Existing Partner API tests |
+| 7 | Low | `safeReturnTo` accepted relative paths starting with `/\`; external docs link used `rel="noreferrer"` without `noopener` | Rejects `/\…`; `rel="noopener noreferrer"` | Manual review; E2E guide test still passes |
+| 8 | Info | Guide assistant could be mistaken for an LLM with data access | Verified **no** `fetch`/`api`/`XMLHttpRequest`/`WebSocket`/`sendBeacon` in `apps/dashboard/src/guide/`; only static manual text rendered through React escaping; `localStorage` holds only `lunja.guide.lang` + tutorial flags; matcher is linear (10 000-char adversarial questions × 50 < 130 ms). OWASP LLM Top 10 (2026) risks (prompt injection, excessive agency, data exfiltration) do not apply: no model, no tools, no data access | E2E guide test + code review |
+
+### Controls reviewed with no finding
+
+- **Auth/session**: scrypt N=32768/r=8/p=1 + per-user salt, timing-safe verify, dummy hash for unknown e-mails (user enumeration resistant), DB lockout (5 attempts/15 min) + per-IP limiter, generic login errors, MFA challenge single-use with max 5 attempts, `HttpOnly; SameSite=Lax; Secure` (production) cookie, SHA-256-hashed session tokens, session revocation on password change/disable, `MFA_ENFORCED_ROLES` support, password policy min 10 chars.
+- **Request security**: Origin/Referer CSRF check on every cookie-authenticated write, CORS allow-list with credentials, Helmet CSP on the API, generic 500 handler (no stack/SQL leakage), pino redaction of cookie/authorization/password/token fields, `x-request-id` correlation.
+- **Injection & data access**: SQL is parameterised (dynamic `ORDER BY`/column lists are hard-coded whitelists; report export `report` is a Zod enum; `sendCsv` filenames come from validated values), no `eval`/`new Function`/`child_process`/`dangerouslySetInnerHTML` in app code, RBAC permissions enforced server-side with property-scoped queries, PII masked for roles without `guests:pii`, public booking access requires a 192-bit token, iCal exports contain no guest names.
+- **Webhooks & automation**: HMAC-SHA256 signatures, derived `X-Lunja-Token` (raw secret never sent), timing-safe bearer check for automation, SSRF validation at create/patch/delivery, `redirect: 'manual'`, DNS resolution + every returned address checked, link-local/metadata always blocked.
+- **Secrets hygiene**: `.env` ignored and mode 600; `git ls-files` contains only `.env.example`; `git grep` for the live admin password, webhook secret, automation token and session secret in tracked files → no hits (only documented local dev defaults in `.env.example`/README); logger redaction; Partner API credentials read from `process.env` at call time, never stored, returned or audited (only ✓/✕ env names and the partner ID are exposed).
+- **Input limits**: global JSON body 1 MB, imports 4 MB route / 2 M chars CSV / 400 K chars e-mail, uploads absent, `/media` serves only operator-placed files from `data/uploads`.
+- **Guide/tutorial**: no network calls, no data access, React-escaped output, role-filtered tour steps, language stored locally.
+
+### Residual risks & recommendations (updated backlog)
+
+- No external penetration test, WAF or SIEM shipping yet — schedule before real guest data.
+- `MFA_ENFORCED_ROLES` is empty by default — set privileged roles in production (`general_manager,owner,reservations_manager,integration_admin`).
+- TOTP verification uses a ±1 step (90 s) window and does not track last-used step — a captured code could be replayed inside that window; acceptable for TOTP, can be tightened by persisting the last used step if required.
+- DNS rebinding between `checkWebhookTarget` resolution and the worker's `fetch` is a theoretical TOCTOU residual; production defaults now block private/loopback targets, redirects are disabled, and an egress proxy/network isolation closes it completely.
+- `RATE_LIMIT_STORE=postgres` should be set when running more than one API instance (default `memory` is single-instance).
+- `/healthz` and `/readyz` expose minimal operational status publicly (needed for probes); restrict at the proxy if desired.
+- `/metrics` is blocked at Caddy; if scraped through the API port, set `METRICS_TOKEN`.
+- Dependency scanning remains manual (`pnpm audit`); add Dependabot/Renovate and a patch SLA when CI/CD is enabled (templates in `ci/`).
+- Log retention, backup encryption and off-site copy must be configured on the server (`OPERATIONS.md` §8); backups are now owner-only on disk.
+- No account recovery / e-mail verification flow (accounts are provisioned by the GM).
+- CNDP formalities and controller/processor agreements are prerequisites outside this codebase (`COMPLIANCE.md`).
+
+**Sources (accessed 25 December 2026):** Fastify releases & advisories (GHSA-xf8g-mcp2-r5vm / CVE-2026-133326, CVE-2026-154395) · fastify-rate-limit advisory GHSA-24mh-2vvh-5r45 / CVE-2026-133312 and CVE-2026-15144 · React Router CVE-2026-139996 / CVE-2026-139997 · OWASP Top 10 2025 · OWASP ASVS · OWASP Top 10 for LLM Applications 2026 · `pnpm audit` (0 vulnerabilities).
+
 ## 4. Known gaps / production hardening backlog
 
-- No external penetration test, WAF, or SIEM shipping yet (required before real guest data).
-- `MFA_ENFORCED_ROLES` is empty by default; set the privileged role codes and enforce operationally in production.
-- Rate-limit store is in-memory (single API instance). For multiple instances use a shared store or sticky single instance.
-- No account recovery / email verification flow (accounts are provisioned by the GM).
-- No content-security-policy on the Vite dev servers (they are dev tools); production static hosts should serve the SPAs with a strict CSP (`default-src 'self'; img-src 'self' data:; connect-src 'self' https://api.<domain>`), HSTS and `frame-ancestors 'none'`.
-- File uploads are not exposed; `/media` serves only files placed in `data/uploads` by operators.
-- Dependency scanning is manual (`pnpm audit`); add Dependabot/Renovate and a patch SLA (Next.js-style incidents in the research notes show the risk is real).
-- Log retention, backup encryption and off-site copy must be configured on the server (`OPERATIONS.md` §8).
+- External penetration test, WAF and SIEM shipping before real guest data (not yet done).
+- `MFA_ENFORCED_ROLES` empty by default — set privileged roles in production.
+- Shared rate-limit store: set `RATE_LIMIT_STORE=postgres` when running multiple API instances.
+- No account recovery / e-mail verification flow (accounts are provisioned by the GM).
+- `/metrics` blocked at Caddy; when scraped through the API port set `METRICS_TOKEN`.
+- Dependency scanning manual (`pnpm audit`) until CI/CD is enabled (Dependabot/Renovate + patch SLA).
+- Log retention, backup encryption and off-site copy are server-side tasks (`OPERATIONS.md` §8).
 - CNDP formalities and controller/processor agreements are prerequisites outside this codebase (`COMPLIANCE.md`).

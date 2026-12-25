@@ -541,3 +541,24 @@ describe('Booking.com email inbox folder (worker job email.inbox.process)', () =
     }
   });
 });
+
+describe('OTA e-mail parser — DoS resistance (linear-time scanners)', () => {
+  it('handles 200 KB adversarial payloads (plain text, HTML tags, unclosed blocks, encoded words) in linear time', () => {
+    const payloads = [
+      'a'.repeat(200_000),
+      '<'.repeat(200_000),
+      '<!--'.repeat(40_000),
+      '<style>'.repeat(28_000),
+      '<script>'.repeat(25_000),
+      '=?utf-8?B?'.repeat(20_000),
+      'Content-Type: text/html\r\n\r\n' + '<p>'.repeat(60_000),
+      'a@' + 'a.'.repeat(1_000) + '1 ' + 'x'.repeat(190_000),
+    ];
+    const started = performance.now();
+    for (const raw of payloads) {
+      const parsed = parseBookingComEmail(raw);
+      expect(parsed.recognized).toBe(false);
+    }
+    expect(performance.now() - started).toBeLessThan(2_000);
+  });
+});

@@ -2033,7 +2033,7 @@ function PartnerApiModal({ channel, onClose, onSaved }: { channel: ChannelRow; o
           <div className="sm:col-span-2"><dt className="text-[10.5px] font-bold tracking-wide text-ink-400 uppercase">Published rate limits</dt><dd className="text-ink-700">{apiInfo.rateLimits}</dd></div>
           <div className="sm:col-span-2"><dt className="text-[10.5px] font-bold tracking-wide text-ink-400 uppercase">Notes</dt><dd className="text-ink-700">{apiInfo.notes}</dd></div>
           <div className="sm:col-span-2">
-            <a href={apiInfo.docsUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 font-semibold text-primary-700 hover:underline">
+            <a href={apiInfo.docsUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 font-semibold text-primary-700 hover:underline">
               <Link2 size={13} aria-hidden /> Official documentation
             </a>
             <span className="ms-2 break-all text-[11px] text-ink-400">{apiInfo.docsUrl}</span>

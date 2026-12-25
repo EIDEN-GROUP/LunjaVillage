@@ -29,6 +29,9 @@ import {
   sha256,
   verifyPassword,
   verifyTotp,
+  encryptSecret,
+  decryptSecret,
+  isEncryptedSecret,
 } from '../../lib/crypto.js';
 import { Errors } from '../../lib/errors.js';
 import { ok, parse } from '../../lib/http.js';
@@ -137,6 +140,8 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
 
     // MFA: if enrolled, require a valid TOTP code or create a short-lived challenge ticket.
     if (user.totp_enabled && user.totp_secret) {
+      const totpSecret = decryptSecret(user.totp_secret);
+      if (!totpSecret) throw Errors.invalidCode();
       if (!input.totp) {
         const challengeToken = randomToken(24);
         await query(
@@ -146,7 +151,11 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
         const body: LoginResponse = { mfaRequired: true, challengeToken };
         return ok(body);
       }
-      if (!verifyTotp(user.totp_secret, input.totp)) throw Errors.invalidCode();
+      if (!verifyTotp(totpSecret, input.totp)) throw Errors.invalidCode();
+      // Upgrade legacy plaintext TOTP secrets to encrypted-at-rest on the next successful login.
+      if (!isEncryptedSecret(user.totp_secret)) {
+        await query(`UPDATE users SET totp_secret = $2 WHERE id = $1`, [user.id, encryptSecret(totpSecret)]);
+      }
     }
 
     const { user: sessionUser } = await issueSession(request, reply, user.id);
@@ -177,12 +186,16 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
     if (!challenge || new Date(challenge.expires_at).getTime() < Date.now() || challenge.attempts >= MAX_CHALLENGE_ATTEMPTS) {
       throw Errors.invalidCode();
     }
-    if (challenge.status !== 'active' || !challenge.totp_enabled || !challenge.totp_secret) throw Errors.accountDisabled();
-    if (!verifyTotp(challenge.totp_secret, input.code)) {
+    const totpSecret = decryptSecret(challenge.totp_secret);
+    if (challenge.status !== 'active' || !challenge.totp_enabled || !totpSecret) throw Errors.accountDisabled();
+    if (!verifyTotp(totpSecret, input.code)) {
       await query(`UPDATE mfa_challenges SET attempts = attempts + 1 WHERE token_hash = $1`, [hash]);
       throw Errors.invalidCode();
     }
     await query(`DELETE FROM mfa_challenges WHERE token_hash = $1`, [hash]);
+    if (challenge.totp_secret && !isEncryptedSecret(challenge.totp_secret)) {
+      await query(`UPDATE users SET totp_secret = $2 WHERE id = $1`, [challenge.user_id, encryptSecret(totpSecret)]);
+    }
     const { user } = await issueSession(request, reply, challenge.user_id);
     await writeAudit(getPool(), {
       ...actorFromRequest(request),
@@ -223,7 +236,7 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
       throw Errors.conflict('MFA_ALREADY_ENABLED', 'Two-factor authentication is already enabled on this account');
     }
     const secret = generateTotpSecret();
-    await query(`UPDATE users SET totp_secret = $2, updated_at = now() WHERE id = $1`, [user.id, secret]);
+    await query(`UPDATE users SET totp_secret = $2, updated_at = now() WHERE id = $1`, [user.id, encryptSecret(secret)]);
     return ok({ secret, otpauthUri: otpauthUri({ secret, email: user.email }) });
   });
 
@@ -232,9 +245,10 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
     const input = parse(mfaEnableSchema, request.body);
     const res = await query(`SELECT totp_secret, email FROM users WHERE id = $1`, [user.id]);
     const row = res.rows[0];
-    if (!row?.totp_secret) throw Errors.badRequest('Request a new authenticator secret first', undefined, 'MFA_NOT_STARTED');
-    if (!verifyTotp(row.totp_secret, input.code)) throw Errors.invalidCode();
-    await query(`UPDATE users SET totp_enabled = true, updated_at = now() WHERE id = $1`, [user.id]);
+    const pendingSecret = decryptSecret(row?.totp_secret);
+    if (!pendingSecret) throw Errors.badRequest('Request a new authenticator secret first', undefined, 'MFA_NOT_STARTED');
+    if (!verifyTotp(pendingSecret, input.code)) throw Errors.invalidCode();
+    await query(`UPDATE users SET totp_enabled = true, totp_secret = $2, updated_at = now() WHERE id = $1`, [user.id, encryptSecret(pendingSecret)]);
     await writeAudit(getPool(), {
       ...actorFromRequest(request),
       propertyId: user.property.id,

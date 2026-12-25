@@ -33,11 +33,12 @@ function parseTrustProxy(value: string | undefined): boolean | number | string {
 
 const nodeEnv = process.env.NODE_ENV ?? 'development';
 const isTest = nodeEnv === 'test' || process.env.VITEST === 'true';
+const isProduction = nodeEnv === 'production';
 
 export const env = {
   nodeEnv,
   isTest,
-  isProduction: nodeEnv === 'production',
+  isProduction,
   apiPort: int(process.env.API_PORT, 4000),
   appUrl: process.env.APP_URL ?? 'http://localhost:5173',
   dashboardUrl: process.env.DASHBOARD_URL ?? 'http://localhost:5174',
@@ -99,8 +100,8 @@ export const env = {
   automationToken: process.env.AUTOMATION_TOKEN ?? 'lunja-local-automation-token',
   /** Days to keep succeeded/failed webhook deliveries before the worker prunes them (0 = never prune) */
   webhookRetentionDays: int(process.env.WEBHOOK_RETENTION_DAYS, 90),
-  /** Allow webhook receivers on loopback/RFC1918/ULA (needed for a local n8n on http://localhost:5678). Link-local/metadata is always blocked. */
-  webhookAllowPrivateNetworks: bool(process.env.WEBHOOK_ALLOW_PRIVATE_NETWORKS, true),
+  /** Allow webhook receivers on loopback/RFC1918/ULA (needed for a local n8n on http://localhost:5678). Link-local/metadata is always blocked. Defaults to true in dev/test and FALSE in production unless explicitly enabled. */
+  webhookAllowPrivateNetworks: bool(process.env.WEBHOOK_ALLOW_PRIVATE_NETWORKS, !isProduction),
   /** Fastify trustProxy: false (default), true, a hop count, or a comma-separated list of proxy addresses/subnets */
   trustProxy: parseTrustProxy(process.env.TRUST_PROXY),
   allowedOrigins: [

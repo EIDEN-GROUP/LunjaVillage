@@ -4,10 +4,10 @@ Reference layout for a self-hosted Linux server. Adapt paths/domains to your env
 
 | Hostname | Served by | Notes |
 |---|---|---|
-| `https://lunjavillage.com` (+ `www`) | Caddy → `/srv/lunja/apps/website/dist` | Public booking website (static SPA, `try_files` fallback) |
-| `https://app.lunjavillage.com` | Caddy → `/srv/lunja/apps/dashboard/dist` | Staff dashboard — put behind VPN/IP allow-list where possible; `noindex` |
-| `https://login.lunjavillage.com` | Caddy → `/srv/lunja/apps/dashboard/dist` | **Separate login portal**: same build, only `/login` is served on this host; redirects to `app.` after sign-in |
-| `https://api.lunjavillage.com` | Caddy → `127.0.0.1:4000` | Fastify API; never expose port 4000 directly |
+| `https://lunjavillage.com` (+ `www`) | Caddy → `/srv/lunja/apps/website/dist` + `/api/*` proxy | Public booking website (static SPA, strict CSP, `try_files` fallback); same-origin `/api/*` → API |
+| `https://app.lunjavillage.com` | Caddy → `/srv/lunja/apps/dashboard/dist` + `/api/*` proxy | Staff dashboard — put behind VPN/IP allow-list where possible; strict CSP; `noindex` |
+| `https://login.lunjavillage.com` | Caddy → `/srv/lunja/apps/dashboard/dist` + `/api/*` proxy | **Separate login portal**: same build, only `/login` is served on this host; redirects to `app.` after sign-in |
+| `https://api.lunjavillage.com` | Caddy → `127.0.0.1:4000` | Fastify API; never expose port 4000 directly; `/metrics` is blocked with 403 at the proxy (scrape `127.0.0.1:4000/metrics` on the host) |
 | PostgreSQL 16 | `127.0.0.1:5432` only | Firewall it; no public access |
 | n8n (optional) | `http://127.0.0.1:5678` | Same host is fine; webhooks target loopback |
 
@@ -47,6 +47,11 @@ Reference layout for a self-hosted Linux server. Adapt paths/domains to your env
    journalctl -u lunja-api -u lunja-worker -f
    ```
 6. **Proxy**: copy `deploy/Caddyfile` to `/etc/caddy/Caddyfile`, edit domains/paths, `systemctl reload caddy`.
+   The Caddyfile proxies `/api/*` on the website/dashboard/login hosts to the API (the SPAs call relative `/api/v1`,
+   so cookies stay first-party and the CSRF Origin check matches), serves strict CSP + security headers, and blocks
+   `/metrics` on `api.`. `WEBHOOK_ALLOW_PRIVATE_NETWORKS` defaults to **false** in production — set it to `true` only
+   if n8n/webhook receivers run on localhost or a private network. TOTP MFA secrets are encrypted at rest with a key
+   derived from `SESSION_SECRET` (rotating it requires users to re-enrol MFA). `pnpm backup` writes owner-only files.
 7. **Releases**: `NODE_ENV=production bash scripts/deploy.sh` (backup → install → build → migrate → restart → health
    checks) or the manual GitHub Actions workflow once you enable `ci/github-actions/deploy.yml`.
 8. **Monitoring, alerting & logs**:

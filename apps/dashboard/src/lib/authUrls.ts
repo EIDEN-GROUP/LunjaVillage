@@ -48,7 +48,7 @@ export function safeReturnTo(raw: string | null | undefined): string {
   }
   const fallback = isLoginPortalHost() && DASHBOARD_URL ? `${DASHBOARD_URL}/` : '/';
   if (!raw) return fallback;
-  if (raw.startsWith('/') && !raw.startsWith('//')) return raw;
+  if (raw.startsWith('/') && !raw.startsWith('//') && !raw.startsWith('/\\')) return raw;
   try {
     const parsed = new URL(raw);
     if (allowedOrigins.has(parsed.origin)) return parsed.toString();

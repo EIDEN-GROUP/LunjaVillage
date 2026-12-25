@@ -473,13 +473,13 @@ test.describe('staff dashboard (Lunja OS)', () => {
     // Language support: French answer, then Arabic RTL.
     await page.locator('[data-guide="ask-button"]').click();
     await chat.locator('header select').selectOption('fr');
-    await expect(chat.getByText('Assistant Lunja').first()).toBeVisible();
+    await expect(chat.getByText('Assistant Helper').first()).toBeVisible();
     await chat.getByRole('textbox').fill('comment faire le check-in ?');
     await chat.getByRole('button', { name: 'Envoyer', exact: true }).click();
     await expect(chat.getByText('Réception — arrivées, départs, déclarations').first()).toBeVisible();
     await chat.locator('header select').selectOption('ar');
     await expect(chat).toHaveAttribute('dir', 'rtl');
-    await expect(chat.getByText('مساعد لونجا').first()).toBeVisible();
+    await expect(chat.getByText('مساعد Helper').first()).toBeVisible();
     await expect(chat.getByRole('button', { name: 'إرسال', exact: true })).toBeVisible();
   });
 

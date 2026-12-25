@@ -95,12 +95,71 @@ function decodePartBody(body: string, cte: string, charset?: string | null): str
   return body;
 }
 
+const HTML_BLOCK_TAGS = /^(?:p|div|tr|li|h[1-6]|table|section|blockquote|ul|ol|body|html)$/i;
+
+/**
+ * Linear-time HTML → text conversion. Avoids backtracking regular expressions (`<[^>]+>` and
+ * `<(style|script)[\s\S]*?<\/…>` are quadratic on attacker-controlled input such as 400 KB of `<` or unclosed tags).
+ */
 function htmlToText(html: string): string {
-  return html
-    .replace(/<(style|script|head)\b[\s\S]*?<\/\1>/gi, ' ')
-    .replace(/<br\s*\/?>/gi, '\n')
-    .replace(/<\/(p|div|tr|li|h[1-6]|table|section|blockquote)>/gi, '\n')
-    .replace(/<[^>]+>/g, ' ')
+  const lower = html.toLowerCase();
+  const n = html.length;
+  let out = '';
+  let i = 0;
+  while (i < n) {
+    const ch = html[i];
+    if (ch !== '<') {
+      out += ch;
+      i += 1;
+      continue;
+    }
+    if (html.startsWith('<!--', i)) {
+      const end = html.indexOf('-->', i + 4);
+      i = end === -1 ? n : end + 3;
+      out += ' ';
+      continue;
+    }
+    // style / script / head blocks: skip everything up to the closing tag (or end of input)
+    const rawMatch = /^<(style|script|head)\b/i.exec(html.slice(i, i + 8));
+    if (rawMatch) {
+      const tag = rawMatch[1].toLowerCase();
+      const closeIdx = lower.indexOf(`</${tag}`, i + 1);
+      if (closeIdx === -1) {
+        i = n;
+      } else {
+        const closeEnd = html.indexOf('>', closeIdx);
+        i = closeEnd === -1 ? n : closeEnd + 1;
+      }
+      out += ' ';
+      continue;
+    }
+    // scan to the closing '>' (quotes respected) — if none, treat '<' as plain text and continue
+    let j = i + 1;
+    let quote: string | null = null;
+    while (j < n) {
+      const c = html[j];
+      if (quote) {
+        if (c === quote) quote = null;
+      } else if (c === '"' || c === "'") {
+        quote = c;
+      } else if (c === '>') {
+        break;
+      }
+      j += 1;
+    }
+    if (j >= n) {
+      out += '<';
+      i += 1;
+      continue;
+    }
+    const inner = html.slice(i + 1, j).trim();
+    const closing = inner.startsWith('/');
+    const name = (closing ? inner.slice(1) : inner).split(/[\s/]/, 1)[0].toLowerCase();
+    if (name === 'br' || name === 'hr' || HTML_BLOCK_TAGS.test(name)) out += '\n';
+    else out += ' ';
+    i = j + 1;
+  }
+  return out
     .replace(/&nbsp;/gi, ' ')
     .replace(/&amp;/gi, '&')
     .replace(/&lt;/gi, '<')
@@ -108,7 +167,7 @@ function htmlToText(html: string): string {
     .replace(/&quot;/gi, '"')
     .replace(/&#39;|&apos;/gi, "'")
     .replace(/&#x([0-9a-f]+);/gi, (_m, h: string) => String.fromCodePoint(parseInt(h, 16)))
-    .replace(/&#(\d+);/g, (_m, n: string) => String.fromCodePoint(Number(n)));
+    .replace(/&#(\d+);/g, (_m, n2: string) => String.fromCodePoint(Number(n2)));
 }
 
 function collectText(part: MimePart, depth: number, out: CollectedText): void {
@@ -289,6 +348,26 @@ export function isOtaDomainAddress(value: string): boolean {
   return OTA_CHANNELS.some((code) => OTA_PROFILES[code].senderDomains.some((d) => v.includes(d)));
 }
 
+const EMAIL_TOKEN_RE = /[^\s<>()"'`,;:]+/g;
+const EMAIL_SHAPE_RE = /^[a-z0-9._%+-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}$/i;
+
+/** Finds the first usable guest e-mail address in linear time (skips OTA sender/notification addresses). */
+function extractGuestEmail(text: string): string {
+  EMAIL_TOKEN_RE.lastIndex = 0;
+  let m: RegExpExecArray | null;
+  while ((m = EMAIL_TOKEN_RE.exec(text)) !== null) {
+    const raw = m[0];
+    if (!raw.includes('@')) continue;
+    const token = raw.replace(/^\.+|\.+$/g, '');
+    if (token.length < 6 || token.length > 320) continue;
+    if (!EMAIL_SHAPE_RE.test(token)) continue;
+    const candidate = token.toLowerCase();
+    if (isOtaDomainAddress(candidate)) continue;
+    return candidate;
+  }
+  return '';
+}
+
 /* ───────────────────────── Main parser ───────────────────────── */
 
 export function parseBookingComEmail(raw: string): BookingComEmailParsed {
@@ -356,14 +435,9 @@ export function parseBookingComEmail(raw: string): BookingComEmailParsed {
   );
   const guestName = guestRaw;
 
-  // Contact details (skip Booking.com's own addresses)
-  let email = '';
-  for (const match of text.matchAll(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi)) {
-    const candidate = match[0].toLowerCase();
-    if (isOtaDomainAddress(candidate)) continue;
-    email = candidate;
-    break;
-  }
+  // Contact details (skip OTA addresses). Tokenised linearly: a global `[A-Z0-9._%+-]+@…` regex is quadratic on
+  // long text without an '@' (e.g. 400 KB of 'a').
+  const email = extractGuestEmail(text);
   const phone = extractByLabel(text, [/(?:guest\s*)?phone(?:\s*number)?\s*[:\-]\s*(\+?[\d ().-]{6,24})/i], (v) => v.trim());
 
   // Room, rate, occupancy

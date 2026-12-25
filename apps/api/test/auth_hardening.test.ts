@@ -129,6 +129,11 @@ describe('authentication hardening', () => {
     expect(enabled.statusCode).toBe(200);
     expect(json(await call(app, 'GET', '/api/v1/auth/me', { as: session })).data.user.mfaEnabled).toBe(true);
 
+    // The TOTP secret is encrypted at rest (AES-256-GCM, enc:v1:) — never stored as plaintext base32.
+    const storedSecret = (await query(`SELECT totp_secret FROM users WHERE id = $1`, [FIXTURE.gmId])).rows[0].totp_secret as string;
+    expect(storedSecret).toMatch(/^enc:v1:/);
+    expect(storedSecret).not.toContain(secret);
+
     // password-only login now yields an MFA challenge instead of a session
     const step1 = await call(app, 'POST', '/api/v1/auth/login', { origin: TEST_ORIGIN, body: loginBody('gm@lunja.local') });
     expect(step1.statusCode).toBe(200);
@@ -147,6 +152,17 @@ describe('authentication hardening', () => {
 
     // the challenge ticket is single-use
     expect((await call(app, 'POST', '/api/v1/auth/mfa/verify', { origin: TEST_ORIGIN, body: { challengeToken: challenge.challengeToken, code: totpCode(secret) } })).statusCode).toBe(401);
+
+    // Legacy plaintext TOTP secrets still verify and are upgraded to encrypted-at-rest on the next MFA login.
+    await query(`UPDATE users SET totp_secret = $2 WHERE id = $1`, [FIXTURE.gmId, secret]);
+    const legacyStep1 = await call(app, 'POST', '/api/v1/auth/login', { origin: TEST_ORIGIN, body: loginBody('gm@lunja.local') });
+    const legacyChallenge = json(legacyStep1).data;
+    expect(legacyChallenge.mfaRequired).toBe(true);
+    const legacyStep2 = await call(app, 'POST', '/api/v1/auth/mfa/verify', { origin: TEST_ORIGIN, body: { challengeToken: legacyChallenge.challengeToken, code: totpCode(secret) } });
+    expect(legacyStep2.statusCode).toBe(200);
+    const upgraded = (await query(`SELECT totp_secret FROM users WHERE id = $1`, [FIXTURE.gmId])).rows[0].totp_secret as string;
+    expect(upgraded).toMatch(/^enc:v1:/);
+    expect(upgraded).not.toContain(secret);
 
     // disabling requires the password
     expect((await call(app, 'POST', '/api/v1/auth/mfa/disable', { as: session, body: { password: 'wrong' } })).statusCode).toBe(401);

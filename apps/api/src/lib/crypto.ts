@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import { promisify } from 'node:util';
+import { env } from '../env.js';
 
 const scryptAsync = promisify(crypto.scrypt) as (
   password: string | Buffer,
@@ -126,6 +127,43 @@ export function base32Decode(input: string): Buffer {
 
 export function generateTotpSecret(): string {
   return base32Encode(crypto.randomBytes(20));
+}
+
+// ───────────────────────── Secrets at rest (AES-256-GCM) ─────────────────────────
+
+const SECRET_ENC_PREFIX = 'enc:v1:';
+
+/** Key derived from SESSION_SECRET — rotating SESSION_SECRET invalidates encrypted MFA secrets (re-enrol MFA). */
+function secretAtRestKey(): Buffer {
+  return crypto.createHash('sha256').update(`lunja-secret-at-rest:v1:${env.sessionSecret}`).digest();
+}
+
+/** Encrypts a sensitive value (e.g. TOTP secret) for storage. Format: enc:v1:<iv>.<tag>.<ciphertext> (base64url). */
+export function encryptSecret(plain: string): string {
+  const iv = crypto.randomBytes(12);
+  const cipher = crypto.createCipheriv('aes-256-gcm', secretAtRestKey(), iv);
+  const ct = Buffer.concat([cipher.update(plain, 'utf8'), cipher.final()]);
+  const tag = cipher.getAuthTag();
+  return `${SECRET_ENC_PREFIX}${iv.toString('base64url')}.${tag.toString('base64url')}.${ct.toString('base64url')}`;
+}
+
+/** Decrypts an `enc:v1:` value; legacy plaintext values (pre-encryption) are returned as-is. Null when unreadable. */
+export function decryptSecret(stored: string | null | undefined): string | null {
+  if (!stored) return null;
+  if (!stored.startsWith(SECRET_ENC_PREFIX)) return stored;
+  try {
+    const [ivPart, tagPart, ctPart] = stored.slice(SECRET_ENC_PREFIX.length).split('.');
+    if (!ivPart || !tagPart || !ctPart) return null;
+    const decipher = crypto.createDecipheriv('aes-256-gcm', secretAtRestKey(), Buffer.from(ivPart, 'base64url'));
+    decipher.setAuthTag(Buffer.from(tagPart, 'base64url'));
+    return Buffer.concat([decipher.update(Buffer.from(ctPart, 'base64url')), decipher.final()]).toString('utf8');
+  } catch {
+    return null;
+  }
+}
+
+export function isEncryptedSecret(stored: string | null | undefined): boolean {
+  return Boolean(stored && stored.startsWith(SECRET_ENC_PREFIX));
 }
 
 export function totpCode(secret: string, step = Math.floor(Date.now() / 1000 / 30)): string {
