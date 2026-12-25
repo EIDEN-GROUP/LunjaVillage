@@ -23,6 +23,9 @@ import {
   Users,
   X,
   type LucideIcon,
+  Globe,
+  BedDouble,
+  Plane,
 } from 'lucide-react';
 import type { ContactMessageRow, NotificationRow, OverviewData, Permission, SearchResults } from '@lunja/contracts';
 import { useAuth, useSessionUser } from '../auth/AuthContext';
@@ -85,6 +88,14 @@ export const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
+    label: 'Canaux',
+    items: [
+      { to: '/canaux/site', label: 'Site web', icon: Globe, permission: 'reservations:read', isActive: startsWith('/canaux/site') },
+      { to: '/canaux/booking', label: 'Booking.com', icon: BedDouble, permission: 'reservations:read', isActive: startsWith('/canaux/booking') },
+      { to: '/canaux/expedia', label: 'Expedia', icon: Plane, permission: 'reservations:read', isActive: startsWith('/canaux/expedia') },
+    ],
+  },
+  {
     label: 'Clients',
     items: [
       { to: '/guests', label: 'Clients', icon: Users, permission: 'guests:read', isActive: startsWith('/guests') },
@@ -108,6 +119,9 @@ export function resolvePage(pathname: string): { group: string; title: string; p
   if (pathname === '/reservations/calendar') return { group: 'Essentiel', title: 'Calendrier', parent: { label: 'Réservations', to: '/reservations' } };
   if (pathname === '/reservations') return { group: 'Essentiel', title: 'Réservations' };
   if (pathname.startsWith('/reservations/')) return { group: 'Essentiel', title: 'Réservation', parent: { label: 'Réservations', to: '/reservations' } };
+  if (pathname === '/canaux/site') return { group: 'Canaux', title: 'Site web' };
+  if (pathname === '/canaux/booking') return { group: 'Canaux', title: 'Booking.com' };
+  if (pathname === '/canaux/expedia') return { group: 'Canaux', title: 'Expedia' };
   if (pathname === '/housekeeping') return { group: 'Plus', title: 'Ménage' };
   if (pathname === '/maintenance') return { group: 'Plus', title: 'Maintenance' };
   if (pathname === '/guests') return { group: 'Plus', title: 'Clients' };
@@ -239,19 +253,13 @@ function SidebarFoot() {
   if (!user) return null;
   return (
     <div className="space-y-3 px-4 pb-5">
-      <div className="rounded-[20px] bg-[#E2F0CC] p-4">
-        <div className="flex items-center gap-2 text-[16px] font-medium text-ink-900">
-          <GraduationCap size={18} aria-hidden /> Besoin d'aide ?
-        </div>
-        <p className="mt-1.5 text-[14px] leading-snug text-ink-700">Le guide montre chaque page, pas à pas, en français.</p>
-        <div className="mt-3 flex flex-wrap gap-2">
-          <button type="button" onClick={g.startTour} className="rounded-full bg-white px-4 py-2 text-[14px] font-medium text-ink-900 hover:bg-ink-100">
-            Visite guidée
-          </button>
-          <button type="button" onClick={() => g.setChatOpen(!g.chatOpen)} className="rounded-full px-2 py-2 text-[14px] font-medium text-ink-800 underline-offset-4 hover:underline">
-            Une question ?
-          </button>
-        </div>
+      <div className="flex items-center gap-2 rounded-[18px] bg-[#E2F0CC] p-2">
+        <button type="button" onClick={g.startTour} className="inline-flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-white px-3 py-2.5 text-[14px] font-medium text-ink-900 hover:bg-ink-100">
+          <GraduationCap size={17} aria-hidden /> Visite guidée
+        </button>
+        <button type="button" onClick={() => g.setChatOpen(!g.chatOpen)} className="whitespace-nowrap rounded-full px-3 py-2.5 text-[14px] font-medium text-ink-800 hover:bg-white/60">
+          Une question ?
+        </button>
       </div>
       <div className="flex items-center gap-3 border-t border-ink-100 px-1 pt-4">
         <Avatar name={user.fullName} />

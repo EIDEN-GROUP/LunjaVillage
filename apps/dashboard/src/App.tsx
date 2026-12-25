@@ -4,6 +4,7 @@ import { ToastProvider } from './components/overlays';
 import { Gate, RequireAuth, Shell } from './components/Shell';
 import AllocationPage from './pages/Allocation';
 import CalendarPage from './pages/Calendar';
+import ChannelPanelPage from './pages/ChannelPanel';
 import ContactMessagesPage from './pages/ContactMessages';
 import DistributionPage from './pages/Distribution';
 import FinancePage from './pages/Finance';
@@ -132,6 +133,14 @@ export default function App() {
                   element={
                     <Gate permission="channels:read">
                       <DistributionPage />
+                    </Gate>
+                  }
+                />
+                <Route
+                  path="canaux/:channel"
+                  element={
+                    <Gate permission="reservations:read">
+                      <ChannelPanelPage />
                     </Gate>
                   }
                 />
