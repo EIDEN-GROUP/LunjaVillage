@@ -3,7 +3,7 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Eye, EyeOff, Lock, Mail, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../auth/AuthContext';
 import { ApiError, errorMessage } from '../lib/api';
-import logoNavy from '../assets/horizontal-navy.svg';
+import logoNavy from '../assets/wordmark-navy.svg';
 import villagePhoto from '../assets/login-village.jpg';
 import { goAfterLogin, isLoginPortalHost } from '../lib/authUrls';
 import { Button, Field, Input } from '../components/ui';
@@ -133,7 +133,7 @@ export default function LoginPage() {
       {/* form */}
       <main className="flex min-h-[calc(100vh-1.5rem)] flex-col rounded-[32px] bg-white sm:min-h-[calc(100vh-2.5rem)]">
         <div className="px-7 pt-8 sm:px-10 sm:pt-10">
-          <img src={logoNavy} alt="Lunja Village" className="h-11 w-auto" />
+          <img src={logoNavy} alt="Lunja Village" className="h-9 w-auto" />
         </div>
 
         <div className="flex flex-1 items-center justify-center px-7 py-10 sm:px-10">

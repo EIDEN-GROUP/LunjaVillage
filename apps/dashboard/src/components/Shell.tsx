@@ -34,7 +34,7 @@ import { cn } from '../lib/cn';
 import { loginPortalHref, shouldUseLoginPortal } from '../lib/authUrls';
 import { formatDateLong, relativeTime, roleLabel, titleCase, todayInTz } from '../lib/format';
 import { BookingLogo, ExpediaLogo } from './ChannelLogos';
-import logoNavy from '../assets/horizontal-navy.svg';
+import logoNavy from '../assets/wordmark-navy.svg';
 import { useAsync, useClickOutside, useDebounced } from '../lib/hooks';
 import { Avatar, Badge, Button, EmptyState, NoAccess, ReservationStatusBadge, Spinner } from './ui';
 
@@ -198,7 +198,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <div className="flex h-full flex-col">
       <div className="px-5 pt-7 pb-5">
-        <img src={logoNavy} alt="Lunja Village" className="h-10 w-auto" />
+        <img src={logoNavy} alt="Lunja Village" className="h-7 w-auto" />
       </div>
       <nav className="scroll-thin min-h-0 flex-1 space-y-5 overflow-y-auto px-3 pt-2 pb-4" aria-label="Menu principal">
         {groups.map((group) => (
