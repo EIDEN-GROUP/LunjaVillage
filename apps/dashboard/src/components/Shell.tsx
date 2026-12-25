@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import {
+  GraduationCap,
+  Plus,
   BarChart3,
   Bell,
   BellOff,
@@ -29,14 +31,14 @@ import {
   X,
   type LucideIcon,
 } from 'lucide-react';
-import type { ContactMessageRow, NotificationRow, Permission, SearchResults } from '@lunja/contracts';
-import { useAuth } from '../auth/AuthContext';
+import type { ContactMessageRow, NotificationRow, OverviewData, Permission, SearchResults } from '@lunja/contracts';
+import { useAuth, useSessionUser } from '../auth/AuthContext';
 import { api, apiList } from '../lib/api';
 import { GuideDock } from '../guide/GuideDock';
-import { GuideProvider } from '../guide/GuideContext';
+import { GuideProvider, useGuide } from '../guide/GuideContext';
 import { cn } from '../lib/cn';
 import { loginPortalHref, shouldUseLoginPortal } from '../lib/authUrls';
-import { relativeTime, roleLabel, titleCase } from '../lib/format';
+import { formatDateLong, relativeTime, roleLabel, titleCase, todayInTz } from '../lib/format';
 import logoNavy from '../assets/horizontal-navy.svg';
 import { useAsync, useClickOutside, useDebounced } from '../lib/hooks';
 import { Avatar, Badge, Button, EmptyState, NoAccess, ReservationStatusBadge, Spinner } from './ui';
@@ -175,6 +177,13 @@ export function Gate({ permission, children }: { permission: Permission | Permis
 function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   const { user, can } = useAuth();
   const location = useLocation();
+  const today = todayInTz(user?.property.timezone ?? 'Africa/Casablanca');
+  const ov = useAsync(() => api<OverviewData>('/overview', { query: { from: today, to: today } }), [today], { enabled: can('overview:read') });
+  const counts: Record<string, number> = {
+    '/frontdesk': (ov.data?.kpis.arrivalsToday ?? 0) + (ov.data?.kpis.departuresToday ?? 0),
+    '/reservations': ov.data?.kpis.unpaidCount ?? 0,
+    '/housekeeping': ov.data?.kpis.housekeepingPending ?? 0,
+  };
   const groups = useMemo(
     () =>
       NAV_GROUPS.map((g) => ({ ...g, items: g.items.filter((item) => can(item.permission)) })).filter((g) => g.items.length > 0),
@@ -183,17 +192,20 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
 
   return (
     <div className="flex h-full flex-col">
-      <div className="px-5 pt-6 pb-5">
-        <img src={logoNavy} alt="Lunja Village" className="h-9 w-auto" />
-        <div className="mt-4 rounded-2xl bg-canvas px-3.5 py-2.5">
-          <div className="truncate text-[15px] font-semibold text-ink-900">{user?.property.name ?? 'Lunja Village'}</div>
-          <div className="text-[14px] text-ink-500">Imi Ouaddar, Agadir</div>
+      <div className="px-5 pt-7 pb-5">
+        <img src={logoNavy} alt="Lunja Village" className="h-10 w-auto" />
+        <div className="mt-6 flex items-center gap-3 rounded-[18px] bg-canvas p-3">
+          <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#C9BBF7] text-[17px] font-semibold text-ink-900">L</span>
+          <span className="min-w-0">
+            <span className="block truncate text-[16px] font-medium text-ink-900">{user?.property.name ?? 'Lunja Village'}</span>
+            <span className="block truncate text-[14px] text-ink-500">Imi Ouaddar, Agadir</span>
+          </span>
         </div>
       </div>
       <nav className="scroll-thin min-h-0 flex-1 space-y-5 overflow-y-auto px-3 pt-2 pb-4" aria-label="Menu principal">
         {groups.map((group) => (
           <div key={group.label}>
-            <div className="mb-1.5 px-3 text-[13px] font-medium text-ink-400">{group.label}</div>
+            <div className="mb-2 px-3 text-[14px] text-ink-400">{group.label}</div>
             <ul className="space-y-0.5">
               {group.items.map((item) => {
                 const active = item.isActive(location.pathname);
@@ -206,12 +218,15 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
                       data-tour={`nav-${item.to === '/' ? 'overview' : item.to.replace(/^\//, '').replace(/\//g, '-')}`}
                       aria-current={active ? 'page' : undefined}
                       className={cn(
-                        'group relative flex items-center gap-3 rounded-2xl px-3 py-2.5 text-[16px] font-medium transition-colors',
-                        active ? 'bg-ink-100 text-ink-900' : 'text-ink-700 hover:bg-canvas hover:text-ink-900',
+                        'group relative flex items-center gap-3.5 rounded-[16px] px-3.5 py-3 text-[17px] transition-colors',
+                        active ? 'bg-[#C9BBF7] text-ink-900' : 'text-ink-800 hover:bg-canvas',
                       )}
                     >
-                      <Icon size={19} strokeWidth={1.7} className="shrink-0" aria-hidden />
-                      {item.label}
+                      <Icon size={21} strokeWidth={1.6} className="shrink-0" aria-hidden />
+                      <span className="flex-1">{item.label}</span>
+                      {counts[item.to] ? (
+                        <span className="rounded-full bg-canvas px-2 py-0.5 text-[13px] text-ink-600 tabular-nums">{counts[item.to]}</span>
+                      ) : null}
                     </Link>
                   </li>
                 );
@@ -220,7 +235,50 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
           </div>
         ))}
       </nav>
+      <SidebarFoot />
+    </div>
+  );
+}
 
+function SidebarFoot() {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+  const g = useGuide();
+  if (!user) return null;
+  return (
+    <div className="space-y-3 px-4 pb-5">
+      <div className="rounded-[20px] bg-[#E2F0CC] p-4">
+        <div className="flex items-center gap-2 text-[16px] font-medium text-ink-900">
+          <GraduationCap size={18} aria-hidden /> Besoin d'aide ?
+        </div>
+        <p className="mt-1.5 text-[14px] leading-snug text-ink-700">Le guide montre chaque page, pas à pas, en français.</p>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <button type="button" onClick={g.startTour} className="rounded-full bg-white px-4 py-2 text-[14px] font-medium text-ink-900 hover:bg-ink-100">
+            Visite guidée
+          </button>
+          <button type="button" onClick={() => g.setChatOpen(!g.chatOpen)} className="rounded-full px-2 py-2 text-[14px] font-medium text-ink-800 underline-offset-4 hover:underline">
+            Une question ?
+          </button>
+        </div>
+      </div>
+      <div className="flex items-center gap-3 border-t border-ink-100 px-1 pt-4">
+        <Avatar name={user.fullName} />
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-[15px] font-medium text-ink-900">{user.fullName}</span>
+          <span className="block truncate text-[14px] text-ink-500">{user.roles.map(roleLabel).join(', ')}</span>
+        </span>
+        <button
+          type="button"
+          onClick={async () => {
+            await logout();
+            navigate('/login', { replace: true });
+          }}
+          className="inline-flex h-10 w-10 items-center justify-center rounded-full text-ink-600 hover:bg-canvas"
+          aria-label="Se déconnecter"
+        >
+          <LogOut size={19} aria-hidden />
+        </button>
+      </div>
     </div>
   );
 }
@@ -300,11 +358,11 @@ function NotificationsMenu() {
         aria-label={`Notifications${unread > 0 ? ` (${unread} unread)` : ''}`}
         aria-expanded={open}
         className={cn(
-          'relative inline-flex h-9 w-9 items-center justify-center rounded-lg border border-transparent text-ink-600 transition-colors hover:border-ink-200 hover:bg-white hover:text-ink-900',
-          open && 'border-ink-200 bg-white text-ink-900',
+          'relative inline-flex h-12 w-12 items-center justify-center rounded-full bg-white text-ink-900 transition-colors hover:bg-ink-100 sm:h-14 sm:w-14',
+          open && 'bg-ink-100',
         )}
       >
-        <Bell size={17} aria-hidden />
+        <Bell size={21} strokeWidth={1.7} aria-hidden />
         {unread > 0 ? (
           <span className="absolute -top-0.5 -right-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-clay-500 px-1 text-[13px] leading-none font-bold text-white ring-2 ring-white tabular-nums">
             {unread > 99 ? '99+' : unread}
@@ -627,12 +685,30 @@ function SearchPalette({ open, onClose }: { open: boolean; onClose: () => void }
 
 /* ───────────────────────── Topbar & Shell ───────────────────────── */
 
+function Greeting() {
+  const user = useSessionUser();
+  const today = todayInTz(user.property.timezone);
+  const ov = useAsync(() => api<OverviewData>('/overview', { query: { from: today, to: today } }), [today]);
+  const h = Number(new Intl.DateTimeFormat('fr-FR', { hour: 'numeric', hour12: false, timeZone: user.property.timezone }).format(new Date()));
+  const first = user.fullName.split(/\s+/)[0] ?? '';
+  const k = ov.data?.kpis;
+  return (
+    <div>
+      <h1 className="truncate text-[clamp(1.6rem,3vw,2.75rem)] leading-tight font-medium tracking-tight text-ink-900">{h >= 18 ? 'Bonsoir' : 'Bonjour'}, {first}</h1>
+      <p className="mt-1 hidden text-[16px] text-ink-500 sm:block">
+        {formatDateLong(today)}
+        {k ? ` · ${k.arrivalsToday} arrivée(s), ${k.inHouseToday} client(s) sur place` : ''}
+      </p>
+    </div>
+  );
+}
+
 function Topbar({ onOpenMenu, onOpenSearch }: { onOpenMenu: () => void; onOpenSearch: () => void }) {
   const location = useLocation();
   const page = resolvePage(location.pathname);
   const { can } = useAuth();
   return (
-    <header className="sticky top-0 z-40 flex h-[64px] items-center gap-3 bg-canvas px-4 sm:px-6 lg:px-8">
+    <header className="relative z-40 flex min-h-[64px] items-center gap-3 bg-canvas px-4 pt-4 sm:px-6 lg:px-8 lg:pt-7">
       <button
         type="button"
         onClick={onOpenMenu}
@@ -642,19 +718,7 @@ function Topbar({ onOpenMenu, onOpenSearch }: { onOpenMenu: () => void; onOpenSe
         <Menu size={19} aria-hidden />
       </button>
       <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-1.5 text-[13px] font-semibold text-ink-400">
-          <span className="hidden sm:inline">{page.group}</span>
-          {page.parent ? (
-            <>
-              <span className="hidden sm:inline text-ink-300">/</span>
-              <Link to={page.parent.to} className="hidden truncate hover:text-primary-700 sm:inline">
-                {page.parent.label}
-              </Link>
-            </>
-          ) : null}
-          <span className="text-ink-300 sm:hidden">·</span>
-          <span className="truncate text-ink-600 sm:text-ink-400">{page.title}</span>
-        </div>
+        {location.pathname === '/' ? <Greeting /> : <span className="text-[16px] text-ink-500 lg:hidden">{page.title}</span>}
       </div>
       <div className="flex items-center gap-1.5 sm:gap-2" data-tour="topbar-tools">
         {can('search:use') ? (
@@ -662,11 +726,11 @@ function Topbar({ onOpenMenu, onOpenSearch }: { onOpenMenu: () => void; onOpenSe
             type="button"
             onClick={onOpenSearch}
             data-tour="global-search"
-            className="hidden h-9 w-56 items-center gap-2 rounded-lg border border-ink-200 bg-white px-3 text-left text-xs text-ink-400 shadow-[0_1px_1px_rgba(20,26,41,0.03)] transition-colors hover:border-ink-300 hover:text-ink-600 md:flex xl:w-64"
+            className="hidden h-14 w-64 items-center gap-3 rounded-full bg-white px-5 text-left text-[16px] text-ink-400 transition-colors hover:text-ink-600 md:flex xl:w-80"
             aria-label="Ouvrir la recherche"
           >
-            <Search size={14} aria-hidden />
-            <span className="flex-1 truncate">Rechercher…</span>
+            <Search size={20} aria-hidden />
+            <span className="flex-1 truncate">Client, réservation…</span>
             <kbd className="rounded border border-ink-200 bg-ink-100 px-1.5 py-0.5 text-[13px] font-bold text-ink-500">⌘K</kbd>
           </button>
         ) : null}
@@ -675,8 +739,15 @@ function Topbar({ onOpenMenu, onOpenSearch }: { onOpenMenu: () => void; onOpenSe
             <Search size={17} aria-hidden />
           </button>
         ) : null}
+        <Link to="/contact-messages" className="hidden h-14 w-14 items-center justify-center rounded-full bg-white text-ink-900 hover:bg-ink-100 sm:inline-flex" aria-label="Messages">
+          <MessageSquare size={21} strokeWidth={1.7} aria-hidden />
+        </Link>
         <NotificationsMenu />
-        <UserMenu />
+        {can('reservations:write') ? (
+          <Link to="/reservations?new=1" className="inline-flex h-12 items-center gap-2 rounded-full bg-ink-900 px-4 text-[16px] font-medium text-white hover:bg-ink-800 sm:h-14 sm:px-7">
+            <Plus size={20} aria-hidden /> <span className="hidden sm:inline">Nouvelle réservation</span>
+          </Link>
+        ) : null}
       </div>
     </header>
   );
@@ -707,7 +778,7 @@ export function Shell() {
   return (
     <GuideProvider>
     <div className="min-h-screen bg-canvas">
-      <aside className="fixed inset-y-4 left-4 z-40 hidden w-64 overflow-hidden rounded-[28px] bg-white lg:block" data-tour="nav-sidebar">
+      <aside className="fixed inset-y-5 left-5 z-40 hidden w-[17rem] overflow-hidden rounded-[30px] bg-white lg:block" data-tour="nav-sidebar">
         <SidebarContent />
       </aside>
 
@@ -728,9 +799,9 @@ export function Shell() {
         </div>
       ) : null}
 
-      <div className="flex min-h-screen flex-col lg:pl-[18rem]">
+      <div className="flex min-h-screen flex-col lg:pl-[19rem]">
         <Topbar onOpenMenu={() => setMobileNav(true)} onOpenSearch={openSearch} />
-        <main className="mx-auto w-full max-w-[1480px] flex-1 px-4 py-5 sm:px-6 lg:px-8 lg:py-6" data-tour="page-content">
+        <main className="w-full flex-1 px-4 py-5 sm:px-6 lg:px-8 lg:py-6" data-tour="page-content">
           <Outlet />
         </main>
       </div>

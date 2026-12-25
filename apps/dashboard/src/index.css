@@ -2,23 +2,23 @@
 
 @theme {
   /* v7 Lunja palette: navy #173D68, light blue #8CAEC4, tint #E2EBF1 */
-  --color-ink-950: #0b2240;
-  --color-ink-900: #173d68;
-  --color-ink-800: #1f4a7a;
-  --color-ink-700: #2a5683;
-  --color-ink-600: #3d6189;
-  --color-ink-500: #4c6c8f;
-  --color-ink-400: #7f9fb9;
-  --color-ink-300: #a9c1d3;
-  --color-ink-200: #cfdde8;
-  --color-ink-100: #e2ebf1;
-  --color-canvas: #e9eff4;
+  --color-ink-950: #0d0d12;
+  --color-ink-900: #16161d;
+  --color-ink-800: #2a2a33;
+  --color-ink-700: #3f3f4a;
+  --color-ink-600: #55555f;
+  --color-ink-500: #6b6b76;
+  --color-ink-400: #8e8e99;
+  --color-ink-300: #b9b9c2;
+  --color-ink-200: #dcdce3;
+  --color-ink-100: #ececf1;
+  --color-canvas: #f1f1f5;
   --color-surface: #ffffff;
-  --color-primary-700: #0f2d50;
-  --color-primary-600: #173d68;
-  --color-primary-500: #24538a;
-  --color-primary-100: #e2ebf1;
-  --color-primary-50: #eef3f7;
+  --color-primary-700: #5b3fd6;
+  --color-primary-600: #7357f0;
+  --color-primary-500: #8b72f5;
+  --color-primary-100: #e7e0fd;
+  --color-primary-50: #f3effe;
   --color-clay-600: #9a4836;
   --color-clay-500: #b45a46;
   --color-clay-100: #f8e8e2;
@@ -33,7 +33,7 @@
   --color-danger-100: #fbe4e0;
   --color-info-700: #1a4f86;
   --color-info-100: #dcecfb;
-  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-sans: 'Figtree Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-display: 'League Gothic', 'Arial Narrow', sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
   /* never small: xs is 14px, sm is 15px */
@@ -94,7 +94,7 @@
   .input:focus {
     outline: none;
     border-color: var(--color-primary-500);
-    box-shadow: 0 0 0 3px rgba(23, 61, 104, 0.16);
+    box-shadow: 0 0 0 3px rgba(115, 87, 240, 0.18);
   }
   .input:disabled {
     background: var(--color-ink-100);
