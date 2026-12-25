@@ -284,7 +284,9 @@ function ChannelCalendar({
   today,
   bookings,
   onOpen,
+  all,
 }: {
+  all?: boolean;
   name: string;
   tint: string;
   pool: string;
@@ -330,8 +332,8 @@ function ChannelCalendar({
 
   return (
     <SectionCard
-      title={`Calendrier ${name}`}
-      subtitle={`Uniquement les réservations de ${name}. Les autres canaux ont leur propre calendrier.`}
+      title={all ? 'Tous les canaux' : `Calendrier ${name}`}
+      subtitle={all ? 'Chaque jour : logements occupés et arrivées, tous canaux ensemble. Cliquez sur un nom pour ouvrir la réservation.' : `Uniquement les réservations de ${name}. Les autres canaux ont leur propre calendrier.`}
       action={
         <div className="flex items-center gap-2">
           <button type="button" onClick={() => shift(-1)} aria-label="Mois précédent" className="grid h-11 w-11 place-items-center rounded-full bg-canvas hover:bg-ink-100">
@@ -385,7 +387,11 @@ function ChannelCalendar({
                     className="truncate rounded-md bg-white px-2 py-0.5 text-left text-[14px] text-ink-800 hover:bg-ink-100"
                     title={`Arrivée : ${b.guest.firstName} ${b.guest.lastName}`}
                   >
-                    <LogIn size={13} className="mr-1 inline" aria-hidden />
+                    {all ? (
+                      <span className="mr-1.5 inline-block h-2.5 w-2.5 rounded-full align-middle" style={{ background: b.channelCode === 'booking_com' ? '#003A9A' : b.channelCode === 'expedia' ? '#E8B800' : '#8B6FE8' }} aria-hidden />
+                    ) : (
+                      <LogIn size={13} className="mr-1 inline" aria-hidden />
+                    )}
                     {b.guest.lastName || b.guest.firstName}
                   </button>
                 ))}
@@ -396,7 +402,14 @@ function ChannelCalendar({
         })}
       </div>
       <div className="mt-5 flex flex-wrap gap-5 text-[15px] text-ink-600">
-        <span className="flex items-center gap-2"><span className="h-4 w-4 rounded" style={{ background: tint }} /> Logements occupés par {name}</span>
+        <span className="flex items-center gap-2"><span className="h-4 w-4 rounded" style={{ background: tint }} /> Logements occupés{all ? '' : ` par ${name}`}</span>
+        {all ? (
+          <>
+            <span className="flex items-center gap-2"><span className="h-3 w-3 rounded-full bg-[#8B6FE8]" /> Site web</span>
+            <span className="flex items-center gap-2"><span className="h-3 w-3 rounded-full bg-[#003A9A]" /> Booking.com</span>
+            <span className="flex items-center gap-2"><span className="h-3 w-3 rounded-full bg-[#E8B800]" /> Expedia</span>
+          </>
+        ) : null}
         <span className="flex items-center gap-2"><span className="inline-flex items-center gap-1 rounded bg-white px-1.5 text-[14px]"><LogIn size={13} aria-hidden /> Nom</span> Arrivée ce jour‑là</span>
         <span className="flex items-center gap-2"><span className="h-4 w-4 rounded ring-2 ring-ink-900" /> Aujourd’hui</span>
       </div>
@@ -423,5 +436,16 @@ export function ChannelCalendarFor({ k }: { k: ChannelPanelKey }) {
       bookings={list.data?.data ?? []}
       onOpen={(id) => navigate(`/reservations/${id}`)}
     />
+  );
+}
+
+/** One month, every channel together (the default view of the Calendrier page). */
+export function AllChannelsCalendar() {
+  const user = useSessionUser();
+  const navigate = useNavigate();
+  const today = todayInTz(user?.property.timezone);
+  const list = useAsync(() => apiList<ReservationSummary[]>('/reservations', { query: { sort: 'checkin_asc', pageSize: 100 } }), []);
+  return (
+    <ChannelCalendar all name="tous les canaux" tint="#E2F0CC" pool="__none__" today={today} bookings={list.data?.data ?? []} onOpen={(id) => navigate(`/reservations/${id}`)} />
   );
 }
