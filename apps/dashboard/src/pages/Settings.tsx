@@ -68,7 +68,7 @@ export default function SettingsPage() {
     <div>
       <PageHeader
         title="Réglages"
-        subtitle="L'établissement, l'équipe, n8n et votre compte."
+        subtitle="Quatre choses à régler, pas plus."
       />
       <Tabs
         className="mb-4"
@@ -76,10 +76,9 @@ export default function SettingsPage() {
         onChange={setTabParam}
         tabs={[
           ...(can('settings:manage') ? [{ id: 'property' as const, label: 'Établissement', icon: Building2 }] : []),
-          ...(can('users:manage') ? [{ id: 'users' as const, label: 'Équipe et rôles', icon: UserCog }] : []),
-          ...(can('channels:read') ? [{ id: 'automation' as const, label: 'Automatisation n8n', icon: Workflow }] : []),
-          ...(can('audit:read') ? [{ id: 'audit' as const, label: 'Historique', icon: FileClock }] : []),
-          { id: 'security' as const, label: 'Ma sécurité', icon: ShieldCheck },
+          ...(can('users:manage') ? [{ id: 'users' as const, label: 'Équipe', icon: UserCog }] : []),
+          ...(can('channels:read') ? [{ id: 'automation' as const, label: 'n8n', icon: Workflow }] : []),
+                    { id: 'security' as const, label: 'Mon compte', icon: ShieldCheck },
         ]}
       />
       {tab === 'property' ? <PropertyTab /> : null}
@@ -232,57 +231,16 @@ function PropertyTab() {
         </div>
       </SectionCard>
 
-      <SectionCard title="Horaires et taxes" subtitle="Montants en MAD, heure du Maroc">
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-6">
+      <SectionCard title="Séjour" subtitle="Heures, annulation et taxes, en MAD">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
           <Field label="Heure d'arrivée" error={errors['settings.checkInTime']}><Input type="time" value={form.checkInTime ?? ''} onChange={(e) => set('checkInTime', e.target.value)} /></Field>
           <Field label="Heure de départ" error={errors['settings.checkOutTime']}><Input type="time" value={form.checkOutTime ?? ''} onChange={(e) => set('checkOutTime', e.target.value)} /></Field>
           <Field label="TVA (%)" error={errors['settings.vatRatePercent']}><Input type="number" step="0.01" value={form.vatRatePercent ?? ''} onChange={(e) => set('vatRatePercent', e.target.value)} /></Field>
           <Field label="Taxe de séjour (MAD/adulte/nuit)" error={errors['settings.touristTaxMinor'] ?? errors.touristTax}><Input type="number" step="0.01" value={form.touristTax ?? ''} onChange={(e) => set('touristTax', e.target.value)} /></Field>
-          <Field label="Acompte (%)" hint="Pour les virements" error={errors['settings.depositPercent']}><Input type="number" step="0.01" value={form.depositPercent ?? ''} onChange={(e) => set('depositPercent', e.target.value)} /></Field>
           <Field label="Annulation gratuite (h)" error={errors['settings.freeCancelHours']}><Input type="number" value={form.freeCancelHours ?? ''} onChange={(e) => set('freeCancelHours', e.target.value)} /></Field>
-          <Field label="Blocage pendant la réservation (min)" error={errors['settings.holdTtlMinutes']}><Input type="number" min="5" max="120" value={form.holdTtlMinutes ?? ''} onChange={(e) => set('holdTtlMinutes', e.target.value)} /></Field>
-          <Field label="Délai de paiement (h)" error={errors['settings.pendingBookingTtlHours']}><Input type="number" value={form.pendingBookingTtlHours ?? ''} onChange={(e) => set('pendingBookingTtlHours', e.target.value)} /></Field>
-          <Field label="Réservable jusqu'à (jours)" error={errors['settings.bookingWindowDays']}><Input type="number" value={form.bookingWindowDays ?? ''} onChange={(e) => set('bookingWindowDays', e.target.value)} /></Field>
-          <Field label="Nuits minimum" error={errors['settings.minNights']}><Input type="number" min="1" value={form.minNights ?? ''} onChange={(e) => set('minNights', e.target.value)} /></Field>
-          <Field label="Nuits maximum" error={errors['settings.maxNights']}><Input type="number" min="1" value={form.maxNights ?? ''} onChange={(e) => set('maxNights', e.target.value)} /></Field>
-          <Field label="Personnes max par réservation" error={errors['settings.maxGuestsPerBooking']}><Input type="number" min="1" value={form.maxGuestsPerBooking ?? ''} onChange={(e) => set('maxGuestsPerBooking', e.target.value)} /></Field>
-          <Field label="Série de factures" error={errors['settings.invoiceSeries']}><Input value={form.invoiceSeries ?? ''} onChange={(e) => set('invoiceSeries', e.target.value)} /></Field>
-          <Field label="Mentions légales des factures" className="col-span-2 md:col-span-3 xl:col-span-5" error={errors['settings.invoiceFooter']}>
-            <Input value={form.invoiceFooter ?? ''} onChange={(e) => set('invoiceFooter', e.target.value)} placeholder="Raison sociale, ICE, RC, IF, adresse, TVA…" />
-          </Field>
-        </div>
-        <div className="mt-3 flex items-center gap-2 rounded-lg bg-canvas px-3 py-2 text-[14px] text-ink-500">
-          <ShieldCheck size={14} className="text-ink-400" aria-hidden />
-          Online card payments: <strong className={flags.cardGatewayEnabled ? 'text-success-700' : 'text-ink-700'}>{flags.cardGatewayEnabled ? 'enabled' : 'disabled (no approved PSP configured)'}</strong> — no card data is ever stored by this platform.
         </div>
       </SectionCard>
 
-      <SectionCard title="Textes légaux" subtitle="Affichés sur le site avant la réservation, dans la langue du client.">
-        <div className="space-y-5">
-          {(
-            [
-              { key: 'terms', label: 'Conditions de réservation' },
-              { key: 'cancellationPolicy', label: 'Conditions d\'annulation' },
-              { key: 'privacy', label: 'Confidentialité' },
-            ] as const
-          ).map((group) => (
-            <div key={group.key}>
-              <h3 className="mb-2 text-[14px] font-medium text-ink-700 ">{group.label}</h3>
-              <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
-                <Field label="Français">
-                  <Textarea rows={5} value={form[`${group.key}Fr`] ?? ''} onChange={(e) => set(`${group.key}Fr`, e.target.value)} />
-                </Field>
-                <Field label="English">
-                  <Textarea rows={5} value={form[`${group.key}En`] ?? ''} onChange={(e) => set(`${group.key}En`, e.target.value)} />
-                </Field>
-                <Field label="العربية">
-                  <Textarea rows={5} dir="rtl" className="text-right" value={form[`${group.key}Ar`] ?? ''} onChange={(e) => set(`${group.key}Ar`, e.target.value)} />
-                </Field>
-              </div>
-            </div>
-          ))}
-        </div>
-      </SectionCard>
 
       <div className="sticky bottom-4 z-10 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-ink-200 bg-white/95 px-4 py-3 shadow-lg backdrop-blur">
         <p className="text-[14px] text-ink-500">Chaque changement est vérifié et enregistré dans l'historique (action <code>settings.update</code>).</p>
@@ -352,7 +310,7 @@ function UsersTab() {
                     <td className="td"><Badge tone={u.status === 'active' ? 'success' : 'danger'}>{u.status === 'active' ? 'Active' : 'Disabled'}</Badge></td>
                     <td className="td">{u.mfaEnabled ? <Badge tone="success" icon={ShieldCheck}>Activée</Badge> : <Badge tone="neutral" icon={ShieldOff}>Non activée</Badge>}</td>
                     <td className="td text-xs text-ink-600">{u.lastLoginAt ? relativeTime(u.lastLoginAt) : 'Never'}</td>
-                    <td className="td text-right"><Button size="sm" icon={Pencil} onClick={() => setModal({ open: true, row: u })}>Edit</Button></td>
+                    <td className="td text-right"><Button size="sm" icon={Pencil} onClick={() => setModal({ open: true, row: u })}>Modifier</Button></td>
                   </tr>
                 ))}
               </tbody>
@@ -361,30 +319,6 @@ function UsersTab() {
         )}
       </SectionCard>
 
-      <SectionCard className="mt-4" title="Rôles" subtitle="Chaque rôle donne accès à certaines pages. Une personne peut avoir plusieurs rôles.">
-        {roles.initialLoading ? (
-          <LoadingBlock label="Chargement…" />
-        ) : (
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
-            {roleList.map((r) => (
-              <div key={r.code} className="rounded-xl border border-ink-200 p-3.5">
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <div className="text-[15px] font-medium text-ink-900">{ROLE_LABELS[r.code] ?? r.name}</div>
-                    <div className="mt-0.5 text-[14px] leading-snug text-ink-500">{r.description}</div>
-                  </div>
-                  <Badge tone="neutral">{r.usersCount} user{r.usersCount === 1 ? '' : 's'}</Badge>
-                </div>
-                <div className="mt-2 flex flex-wrap gap-1">
-                  {r.permissions.length === 0 ? <span className="text-[13px] text-ink-400">Aucun droit</span> : r.permissions.map((p) => (
-                    <span key={p} className="rounded bg-canvas px-1.5 py-0.5 font-mono text-[13px] text-ink-600">{p}</span>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </SectionCard>
 
       {modal.open ? (
         <UserModal
@@ -716,7 +650,7 @@ function SecurityTab() {
 
         {user?.mfaEnabled ? (
           <div className="mt-4 space-y-3">
-            <p className="text-[15px] text-ink-600">At sign-in you will be asked for your password followed by a 6-digit code. Recovery is handled by a General Manager resetting the account.</p>
+            <p className="text-[15px] text-ink-600">À la connexion, on vous demandera votre mot de passe puis un code à 6 chiffres. En cas de perte, la direction réinitialise le compte.</p>
             <Field label="Confirmez avec votre mot de passe" error={errors.disablePassword}>
               <Input type="password" value={disablePassword} onChange={(e) => setDisablePassword(e.target.value)} autoComplete="current-password" placeholder="Votre mot de passe" />
             </Field>
@@ -727,7 +661,7 @@ function SecurityTab() {
             <ol className="list-decimal space-y-1.5 pl-5 text-[15px] text-ink-700">
               <li>Open your authenticator app and add an account using a setup key.</li>
               <li>Enter the setup key below (time-based, 6 digits).</li>
-              <li>Type the 6-digit code the app shows to finish.</li>
+              <li>Tapez le code à 6 chiffres affiché par l’application.</li>
             </ol>
             <div className="rounded-xl border border-ink-200 bg-canvas p-3">
               <div className="text-[13px] font-medium text-ink-400 ">Clé</div>
@@ -741,7 +675,7 @@ function SecurityTab() {
                 <Button size="sm" icon={Copy} onClick={() => void copy(setup.otpauthUri, 'URI')}>Copy</Button>
               </div>
             </div>
-            <Field label="6-digit code from your app" required error={errors.code}>
+            <Field label="Code à 6 chiffres de l’application" required error={errors.code}>
               <Input inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))} placeholder="123456" className="w-[160px] text-center font-mono text-lg tracking-[0.3em]" />
             </Field>
             <div className="flex gap-2">
@@ -751,7 +685,7 @@ function SecurityTab() {
           </div>
         ) : (
           <div className="mt-4">
-            <p className="text-[15px] text-ink-600">Add a second factor to protect guest data and financial operations. Privileged roles are expected to enrol before production use.</p>
+            <p className="text-[15px] text-ink-600">Ajoutez un code sur votre téléphone pour protéger les données des clients.</p>
             <Button className="mt-3" variant="primary" icon={Smartphone} loading={busy === 'setup'} onClick={() => void startSetup()}>Configurer l'application</Button>
           </div>
         )}
@@ -779,7 +713,7 @@ function SecurityTab() {
           <div><dt className="text-[13px] font-medium text-ink-400 ">Rôles</dt><dd className="mt-0.5 flex flex-wrap gap-1">{user?.roles.map((r) => <Badge key={r} tone="neutral">{roleLabel(r)}</Badge>)}</dd></div>
           <div><dt className="text-[13px] font-medium text-ink-400 ">Établissement</dt><dd className="mt-0.5 text-ink-700">{user?.property.name} · {user?.property.timezone}</dd></div>
         </dl>
-        <p className="mt-3 text-[14px] text-ink-500">Sessions expire after 12 hours of inactivity (7 days maximum). Sign out from the user menu on the top bar. If you suspect a compromised account, change your password immediately and tell a General Manager.</p>
+        <p className="mt-3 text-[14px] text-ink-500">Vous êtes déconnecté après 12 heures sans activité. Si vous pensez que votre compte est utilisé par quelqu’un d’autre, changez votre mot de passe et prévenez la direction.</p>
       </SectionCard>
     </div>
   );
