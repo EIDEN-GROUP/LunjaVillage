@@ -37,6 +37,7 @@ import { GuideProvider } from '../guide/GuideContext';
 import { cn } from '../lib/cn';
 import { loginPortalHref, shouldUseLoginPortal } from '../lib/authUrls';
 import { relativeTime, roleLabel, titleCase } from '../lib/format';
+import logoNavy from '../assets/horizontal-navy.svg';
 import { useAsync, useClickOutside, useDebounced } from '../lib/hooks';
 import { Avatar, Badge, Button, EmptyState, NoAccess, ReservationStatusBadge, Spinner } from './ui';
 
@@ -182,17 +183,17 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
 
   return (
     <div className="flex h-full flex-col">
-      <div className="flex items-center gap-2.5 px-5 pt-5 pb-4">
-        <LunjaMark className="h-9 w-9" />
-        <div className="min-w-0">
-          <div className="truncate text-[15px] leading-tight font-extrabold tracking-tight text-white">{user?.property.name ?? 'Lunja Village'}</div>
-          <div className="text-[13px] font-bold tracking-[0.16em] text-ink-400 uppercase">Espace équipe</div>
+      <div className="px-5 pt-6 pb-5">
+        <img src={logoNavy} alt="Lunja Village" className="h-9 w-auto" />
+        <div className="mt-4 rounded-2xl bg-canvas px-3.5 py-2.5">
+          <div className="truncate text-[15px] font-semibold text-ink-900">{user?.property.name ?? 'Lunja Village'}</div>
+          <div className="text-[14px] text-ink-500">Imi Ouaddar, Agadir</div>
         </div>
       </div>
       <nav className="scroll-thin min-h-0 flex-1 space-y-5 overflow-y-auto px-3 pt-2 pb-4" aria-label="Menu principal">
         {groups.map((group) => (
           <div key={group.label}>
-            <div className="mb-1.5 px-2.5 text-[13px] font-bold tracking-[0.16em] text-ink-500 uppercase">{group.label}</div>
+            <div className="mb-1.5 px-3 text-[13px] font-medium text-ink-400">{group.label}</div>
             <ul className="space-y-0.5">
               {group.items.map((item) => {
                 const active = item.isActive(location.pathname);
@@ -205,12 +206,11 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
                       data-tour={`nav-${item.to === '/' ? 'overview' : item.to.replace(/^\//, '').replace(/\//g, '-')}`}
                       aria-current={active ? 'page' : undefined}
                       className={cn(
-                        'group relative flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[15px] font-semibold transition-colors',
-                        active ? 'bg-primary-600/35 text-white ring-1 ring-primary-500/40 ring-inset' : 'text-ink-300 hover:bg-white/5 hover:text-white',
+                        'group relative flex items-center gap-3 rounded-2xl px-3 py-2.5 text-[16px] font-medium transition-colors',
+                        active ? 'bg-ink-100 text-ink-900' : 'text-ink-700 hover:bg-canvas hover:text-ink-900',
                       )}
                     >
-                      {active ? <span className="absolute top-1/2 left-0 h-4 w-0.5 -translate-y-1/2 rounded-r bg-primary-500" aria-hidden /> : null}
-                      <Icon size={16} className={cn('shrink-0', active ? 'text-primary-100' : 'text-ink-400 group-hover:text-ink-200')} aria-hidden />
+                      <Icon size={19} strokeWidth={1.7} className="shrink-0" aria-hidden />
                       {item.label}
                     </Link>
                   </li>
@@ -220,10 +220,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
           </div>
         ))}
       </nav>
-      <div className="border-t border-white/10 px-5 py-3.5">
-        <div className="truncate text-[13px] font-semibold text-ink-300">{user?.property.name ?? 'Lunja Village'}</div>
-        <div className="mt-0.5 truncate text-[13px] text-ink-500">Heure du Maroc</div>
-      </div>
+
     </div>
   );
 }
@@ -635,7 +632,7 @@ function Topbar({ onOpenMenu, onOpenSearch }: { onOpenMenu: () => void; onOpenSe
   const page = resolvePage(location.pathname);
   const { can } = useAuth();
   return (
-    <header className="sticky top-0 z-40 flex h-[60px] items-center gap-3 border-b border-ink-200/70 bg-canvas/85 px-4 backdrop-blur-md sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-40 flex h-[64px] items-center gap-3 bg-canvas px-4 sm:px-6 lg:px-8">
       <button
         type="button"
         onClick={onOpenMenu}
@@ -710,18 +707,18 @@ export function Shell() {
   return (
     <GuideProvider>
     <div className="min-h-screen bg-canvas">
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 bg-ink-900 lg:block" data-tour="nav-sidebar">
+      <aside className="fixed inset-y-4 left-4 z-40 hidden w-64 overflow-hidden rounded-[28px] bg-white lg:block" data-tour="nav-sidebar">
         <SidebarContent />
       </aside>
 
       {mobileNav ? (
         <div className="fixed inset-0 z-[80] lg:hidden" role="dialog" aria-modal="true" aria-label="Navigation">
           <div className="animate-fade-in absolute inset-0 bg-ink-950/50" onClick={() => setMobileNav(false)} aria-hidden />
-          <aside className="animate-drawer-left relative h-full w-[272px] max-w-[85vw] bg-ink-900 shadow-2xl">
+          <aside className="animate-drawer-left relative h-full w-[272px] max-w-[85vw] bg-white shadow-2xl">
             <button
               type="button"
               onClick={() => setMobileNav(false)}
-              className="absolute top-4 right-3 inline-flex h-8 w-8 items-center justify-center rounded-lg text-ink-300 hover:bg-white/10 hover:text-white"
+              className="absolute top-4 right-3 inline-flex h-8 w-8 items-center justify-center rounded-lg text-ink-500 hover:bg-canvas"
               aria-label="Fermer le menu"
             >
               <X size={17} aria-hidden />
@@ -731,7 +728,7 @@ export function Shell() {
         </div>
       ) : null}
 
-      <div className="flex min-h-screen flex-col lg:pl-64">
+      <div className="flex min-h-screen flex-col lg:pl-[18rem]">
         <Topbar onOpenMenu={() => setMobileNav(true)} onOpenSearch={openSearch} />
         <main className="mx-auto w-full max-w-[1480px] flex-1 px-4 py-5 sm:px-6 lg:px-8 lg:py-6" data-tour="page-content">
           <Outlet />

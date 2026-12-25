@@ -12,7 +12,7 @@
   --color-ink-300: #a9c1d3;
   --color-ink-200: #cfdde8;
   --color-ink-100: #e2ebf1;
-  --color-canvas: #f2f6f9;
+  --color-canvas: #e9eff4;
   --color-surface: #ffffff;
   --color-primary-700: #0f2d50;
   --color-primary-600: #173d68;
@@ -125,7 +125,7 @@
     color: var(--color-ink-600);
   }
   .card {
-    border-radius: 0.875rem;
+    border-radius: 1.5rem;
     border: 1px solid color-mix(in srgb, var(--color-ink-200) 70%, transparent);
     background: var(--color-surface);
     box-shadow: 0 1px 2px rgba(20, 26, 41, 0.04);
