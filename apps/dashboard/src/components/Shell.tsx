@@ -199,13 +199,6 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
     <div className="flex h-full flex-col">
       <div className="px-5 pt-7 pb-5">
         <img src={logoNavy} alt="Lunja Village" className="h-10 w-auto" />
-        <div className="mt-6 flex items-center gap-3 rounded-[18px] bg-canvas p-3">
-          <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#C9BBF7] text-[17px] font-medium text-ink-900">L</span>
-          <span className="min-w-0">
-            <span className="block truncate text-[16px] font-medium text-ink-900">{user?.property.name ?? 'Lunja Village'}</span>
-            <span className="block truncate text-[14px] text-ink-500">Imi Ouaddar, Agadir</span>
-          </span>
-        </div>
       </div>
       <nav className="scroll-thin min-h-0 flex-1 space-y-5 overflow-y-auto px-3 pt-2 pb-4" aria-label="Menu principal">
         {groups.map((group) => (
