@@ -95,9 +95,8 @@ export const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
-    label: 'Clients',
+    label: 'Messages',
     items: [
-      { to: '/guests', label: 'Clients', icon: Users, permission: 'guests:read', isActive: startsWith('/guests') },
       { to: '/contact-messages', label: 'Messages du site', icon: MessageSquare, permission: 'overview:read', isActive: startsWith('/contact-messages') },
     ],
   },
