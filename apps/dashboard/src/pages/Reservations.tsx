@@ -8,6 +8,7 @@ import { api, apiList } from '../lib/api';
 import { cn } from '../lib/cn';
 import { displayContact, formatDate, formatMoney, localized, todayInTz } from '../lib/format';
 import { useAsync, useDebounced } from '../lib/hooks';
+import { ChannelMark } from './ChannelPanel';
 import { NewReservationDrawer } from '../components/NewReservationDrawer';
 import { PaymentDialog } from '../components/reservation-dialogs';
 import {
@@ -37,13 +38,13 @@ export default function ReservationsPage() {
 
   const [search, setSearch] = useState('');
   const debouncedSearch = useDebounced(search, 300);
-  const [statuses, setStatuses] = useState<ReservationStatus[]>([]);
+  const [statuses, setStatuses] = useState<ReservationStatus[]>(['pending', 'confirmed']);
   const [channelCode, setChannelCode] = useState('');
   const [paymentStatus, setPaymentStatus] = useState<PaymentStatus | ''>('');
   const [dateType, setDateType] = useState<'stay' | 'created'>('stay');
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
-  const [sort, setSort] = useState<'created_desc' | 'checkin_asc'>('created_desc');
+  const [sort, setSort] = useState<'created_desc' | 'checkin_asc'>('checkin_asc');
   const [page, setPage] = useState(1);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [payTarget, setPayTarget] = useState<ReservationSummary | null>(null);
@@ -102,192 +103,126 @@ export default function ReservationsPage() {
 
   const channelOptions = useMemo(() => channels.data ?? [], [channels.data]);
 
+  const TABS: { id: string; label: string; st: ReservationStatus[]; sort: 'created_desc' | 'checkin_asc' }[] = [
+    { id: 'avenir', label: 'À venir', st: ['pending', 'confirmed'], sort: 'checkin_asc' },
+    { id: 'place', label: 'Sur place', st: ['checked_in'], sort: 'checkin_asc' },
+    { id: 'fini', label: 'Terminées', st: ['checked_out', 'no_show'], sort: 'created_desc' },
+    { id: 'annul', label: 'Annulées', st: ['cancelled'], sort: 'created_desc' },
+    { id: 'tout', label: 'Toutes', st: [], sort: 'created_desc' },
+  ];
+  const activeTab = TABS.find((t) => t.st.join() === statuses.join() && t.sort === sort)?.id ?? 'tout';
+  const CHANS: { code: string; k: 'site' | 'booking' | 'expedia' | null; label: string }[] = [
+    { code: '', k: null, label: 'Tous les canaux' },
+    { code: 'website', k: 'site', label: 'Site web' },
+    { code: 'booking_com', k: 'booking', label: 'Booking.com' },
+    { code: 'expedia', k: 'expedia', label: 'Expedia' },
+  ];
+  const chKey = (c: string): 'site' | 'booking' | 'expedia' => (c === 'booking_com' ? 'booking' : c === 'expedia' ? 'expedia' : 'site');
+  void channelOptions; void hasFilters; void clearFilters; void toggleStatus;
+
   return (
-    <div>
-      <PageHeader
-        title="Réservations"
-        subtitle="Toutes les réservations : site, réception et plateformes."
-      />
-
-      <Card className="mb-4 p-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="relative min-w-[220px] flex-1">
-            <Search size={15} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-ink-400" aria-hidden />
-            <Input
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Référence, nom, e-mail ou téléphone…"
-              className="pl-9"
-              aria-label="Rechercher une réservation"
-            />
-          </div>
-          <Select value={channelCode} onChange={(e) => setChannelCode(e.target.value)} className="w-auto min-w-[150px]" aria-label="Canal">
-            <option value="">Tous les canaux</option>
-            {channelOptions.map((c) => (
-              <option key={c.id} value={c.code}>{c.name}</option>
-            ))}
-          </Select>
-          <Select value={paymentStatus} onChange={(e) => setPaymentStatus(e.target.value as PaymentStatus | '')} className="w-auto min-w-[150px]" aria-label="Paiement">
-            <option value="">Tous les paiements</option>
-            {PAYMENT_STATUSES.map((s) => (
-              <option key={s} value={s}>{PAYMENT_STATUS_LABELS[s]}</option>
-            ))}
-          </Select>
-          <Select value={sort} onChange={(e) => setSort(e.target.value as 'created_desc' | 'checkin_asc')} className="w-auto" aria-label="Tri">
-            <option value="created_desc">Plus récentes d'abord</option>
-            <option value="checkin_asc">Arrivée la plus proche</option>
-          </Select>
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="text-[clamp(2.8rem,4.6vw,3.8rem)] text-ink-900">Réservations</h1>
+          <p className="mt-1 text-[17px] text-ink-600">Cliquez sur une réservation pour tout voir et agir.</p>
         </div>
-        <div className="mt-2.5 flex flex-wrap items-center gap-2">
-          <span className="text-[13px] font-medium text-ink-500 ">Statut</span>
-          {RESERVATION_STATUSES.map((s) => {
-            const active = statuses.includes(s);
-            return (
-              <button
-                key={s}
-                type="button"
-                onClick={() => toggleStatus(s)}
-                aria-pressed={active}
-                className={cn(
-                  'rounded-full border px-2.5 py-1 text-[13px] font-medium transition-colors',
-                  active ? 'border-primary-600 bg-primary-600 text-white' : 'border-ink-200 bg-white text-ink-600 hover:border-ink-300 hover:text-ink-900',
-                )}
-              >
-                {RESERVATION_STATUS_LABELS[s]}
-              </button>
-            );
-          })}
-          <span className="mx-1 hidden h-4 w-px bg-ink-200 sm:block" />
-          <Select value={dateType} onChange={(e) => setDateType(e.target.value as 'stay' | 'created')} className="h-8 w-auto text-xs" aria-label="Type de date">
-            <option value="stay">Dates du séjour</option>
-            <option value="created">Date de création</option>
-          </Select>
-          <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="h-8 w-[136px] text-xs" aria-label="Du" />
-          <span className="text-xs text-ink-400">→</span>
-          <Input type="date" value={to} onChange={(e) => setTo(e.target.value)} className="h-8 w-[136px] text-xs" aria-label="Au" />
-          {hasFilters ? (
-            <Button size="sm" variant="ghost" icon={FilterX} onClick={clearFilters} className="ml-auto">Effacer les filtres</Button>
-          ) : null}
-        </div>
-      </Card>
-
-      <SectionCard
-        noPadding
-        title={meta ? `${meta.total} ${meta.total === 1 ? 'réservation' : 'réservations'}` : 'Réservations'}
-        subtitle={from || to ? `${dateType === 'stay' ? 'Séjours entre' : 'Créées entre'} ${from || '…'} → ${to || '…'}` : undefined}
-      >
-        {list.initialLoading ? (
-          <TableSkeleton rows={8} cols={8} />
-        ) : list.error && !list.data ? (
-          <ErrorState error={list.error} onRetry={list.reload} />
-        ) : rows.length === 0 ? (
-          <EmptyState
-            icon={CalendarX2}
-            title={hasFilters ? 'Aucune réservation ne correspond' : 'Aucune réservation pour l\'instant'}
-            description={hasFilters ? 'Élargissez les dates ou effacez un filtre.' : 'Créez une première réservation.'}
-            action={hasFilters ? <Button size="sm" onClick={clearFilters}>Effacer les filtres</Button> : can('reservations:write') ? <Button size="sm" variant="primary" icon={CalendarPlus} onClick={() => setDrawerOpen(true)}>Nouvelle réservation</Button> : undefined}
+        <label className="relative w-full sm:w-[340px]">
+          <Search size={19} className="pointer-events-none absolute top-1/2 left-5 -translate-y-1/2 text-ink-400" aria-hidden />
+          <input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Nom, téléphone ou numéro"
+            aria-label="Rechercher une réservation"
+            className="h-14 w-full rounded-full bg-white pr-5 pl-12 text-[16px] text-ink-900 outline-none placeholder:text-ink-400 focus:ring-2 focus:ring-[#C9BBF7]"
           />
+        </label>
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap gap-1 rounded-full bg-white p-1.5" role="tablist" aria-label="Période">
+          {TABS.map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              role="tab"
+              aria-selected={activeTab === t.id}
+              onClick={() => { setStatuses(t.st); setSort(t.sort); }}
+              className={cn('h-11 rounded-full px-5 text-[16px] transition-colors', activeTab === t.id ? 'bg-ink-900 text-white' : 'text-ink-700 hover:bg-canvas')}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {CHANS.map((c) => (
+            <button
+              key={c.code || 'all'}
+              type="button"
+              onClick={() => setChannelCode(c.code)}
+              aria-pressed={channelCode === c.code}
+              className={cn('inline-flex h-11 items-center gap-2 rounded-full px-4 text-[15px] transition-colors', channelCode === c.code ? 'bg-[#C9BBF7] text-ink-900' : 'bg-white text-ink-700 hover:bg-ink-100')}
+            >
+              {c.k ? <ChannelMark k={c.k} size={20} /> : null}
+              {c.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <section className="rounded-[28px] bg-white p-3 sm:p-4">
+        {list.error ? (
+          <ErrorState error={list.error} onRetry={list.reload} />
+        ) : list.initialLoading ? (
+          <TableSkeleton rows={6} cols={4} />
+        ) : rows.length === 0 ? (
+          <EmptyState icon={CalendarX2} title="Aucune réservation ici" description={search ? 'Essayez un autre nom ou numéro.' : 'Changez d’onglet ou de canal.'} />
         ) : (
-          <>
-          {/* Phone: one card per booking */}
-          <ul className={cn('space-y-2 px-3 pb-2 md:hidden', list.loading && 'opacity-60')}>
-            {rows.map((r) => (
-              <li key={r.id}>
-                <button
-                  type="button"
-                  onClick={() => navigate(`/reservations/${r.id}`)}
-                  className="w-full rounded-[20px] bg-canvas p-4 text-left transition-colors active:bg-ink-100"
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <span className="min-w-0">
-                      <span className="block truncate text-[17px] text-ink-900">{r.guest.firstName} {r.guest.lastName}</span>
-                      <span className="block truncate text-[15px] text-ink-600">{localized(r.unitType.name)}</span>
-                    </span>
-                    <span className="shrink-0 text-right text-[17px] text-ink-900 tabular-nums">{formatMoney(r.totalMinor, r.currency, { decimals: 'never' })}</span>
-                  </div>
-                  <div className="mt-2 text-[15px] text-ink-700 tabular-nums">
-                    {formatDate(r.checkIn)} → {formatDate(r.checkOut)} · {r.nights} {r.nights === 1 ? 'nuit' : 'nuits'}
-                  </div>
-                  <div className="mt-3 flex flex-wrap items-center gap-2">
-                    <ReservationStatusBadge status={r.status} />
-                    <PaymentStatusBadge status={r.paymentStatus} />
-                    <span className="ml-auto text-[14px] text-ink-500">{r.reference}</span>
-                  </div>
-                </button>
-              </li>
-            ))}
-          </ul>
-          <div className={cn('scroll-thin hidden overflow-x-auto transition-opacity md:block', list.loading && 'opacity-60')}>
-            <table className="w-full min-w-[1040px] border-collapse">
-              <thead className="sticky top-0 z-10">
-                <tr>
-                  <th className="th">Référence</th>
-                  <th className="th">Client</th>
-                  <th className="th">Logement</th>
-                  <th className="th">Canal</th>
-                  <th className="th">Séjour</th>
-                  <th className="th">Statut</th>
-                  <th className="th">Paiement</th>
-                  <th className="th text-right">Total</th>
-                  <th className="th text-right">Reste à payer</th>
-                  <th className="th text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((r) => (
-                  <tr
-                    key={r.id}
-                    className="cursor-pointer transition-colors hover:bg-primary-50/40"
+          <ul className="space-y-2">
+            {rows.map((r) => {
+              const name = `${r.guest.firstName} ${r.guest.lastName}`.trim();
+              const initials = `${r.guest.firstName[0] ?? ''}${r.guest.lastName[0] ?? ''}`.toUpperCase();
+              return (
+                <li key={r.id}>
+                  <button
+                    type="button"
                     onClick={() => navigate(`/reservations/${r.id}`)}
-                    tabIndex={0}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') navigate(`/reservations/${r.id}`);
-                    }}
+                    className="grid w-full grid-cols-[auto_1fr_auto] items-center gap-4 rounded-[20px] bg-canvas px-4 py-4 text-left transition-colors hover:bg-[#F3EFFE] md:grid-cols-[auto_1.3fr_1.2fr_1fr_auto] md:px-5"
                   >
-                    <td className="td">
-                      <span className="font-mono text-xs font-medium text-primary-700">{r.reference}</span>
-                    </td>
-                    <td className="td">
-                      <div className="flex items-center gap-1.5 font-medium text-ink-900">
-                        {r.guest.firstName} {r.guest.lastName}
-                      </div>
-                      <div className="text-[13px] text-ink-500">{displayContact(r.guest.email, r.guest.emailMasked)}</div>
-                    </td>
-                    <td className="td">
-                      <div className="text-ink-800">{localized(r.unitType.name)}</div>
-                      <div className="text-[13px] text-ink-500">{r.unit ? `Logement ${r.unit.code}` : 'Non attribué'}{r.rooms > 1 ? ` · ${r.rooms} logements` : ''}</div>
-                    </td>
-                    <td className="td">
-                      <div className="text-ink-800">{r.channelName}</div>
-                      {r.externalRef ? <div className="font-mono text-[13px] text-ink-500">{r.externalRef}</div> : null}
-                    </td>
-                    <td className="td whitespace-nowrap">
-                      <div className="font-medium text-ink-800 tabular-nums">{formatDate(r.checkIn)} → {formatDate(r.checkOut)}</div>
-                      <div className="text-[13px] text-ink-500">{r.nights} {r.nights === 1 ? 'nuit' : 'nuits'} · {r.adults} ad. {r.children > 0 ? `· ${r.children} enf.` : ''}</div>
-                    </td>
-                    <td className="td"><ReservationStatusBadge status={r.status} /></td>
-                    <td className="td"><PaymentStatusBadge status={r.paymentStatus} /></td>
-                    <td className="td text-right font-medium text-ink-900 tabular-nums">{formatMoney(r.totalMinor, r.currency)}</td>
-                    <td className={cn('td text-right font-medium tabular-nums', r.balanceMinor > 0 ? 'text-danger-700' : 'text-ink-500')}>{formatMoney(r.balanceMinor, r.currency)}</td>
-                    <td className="td text-right" onClick={(e) => e.stopPropagation()}>
-                      <div className="inline-flex items-center gap-1">
-                        {can('finance:write') && r.balanceMinor > 0 && r.status !== 'cancelled' && r.status !== 'no_show' ? (
-                          <IconButton label="Encaisser" icon={Wallet} variant="secondary" size="sm" onClick={() => setPayTarget(r)} />
-                        ) : null}
-                        <IconButton label="Voir la réservation" icon={Eye} variant="secondary" size="sm" onClick={() => navigate(`/reservations/${r.id}`)} />
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          </>
+                    <span className="grid h-12 w-12 place-items-center rounded-full bg-white text-[16px] text-ink-900">{initials}</span>
+                    <span className="min-w-0">
+                      <span className="block truncate text-[17px] text-ink-900">{name}</span>
+                      <span className="flex items-center gap-1.5 text-[15px] text-ink-500">
+                        <ChannelMark k={chKey(r.channelCode)} size={18} />
+                        <span className="truncate">{r.channelCode === 'website' ? 'Site web' : r.channelName}</span>
+                      </span>
+                    </span>
+                    <span className="hidden min-w-0 md:block">
+                      <span className="block text-[17px] text-ink-900">{formatDate(r.checkIn, { weekday: true })} → {formatDate(r.checkOut)}</span>
+                      <span className="block truncate text-[15px] text-ink-500">{r.nights} {r.nights === 1 ? 'nuit' : 'nuits'} · {localized(r.unitType.name)}</span>
+                    </span>
+                    <span className="hidden md:block">
+                      <ReservationStatusBadge status={r.status} />
+                    </span>
+                    <span className="text-right">
+                      <span className="block text-[17px] text-ink-900 tabular-nums">{formatMoney(r.totalMinor, r.currency, { decimals: 'never' })}</span>
+                      <span className={cn('block text-[14px]', r.balanceMinor > 0 && r.status !== 'cancelled' ? 'text-danger-700' : 'text-success-700')}>
+                        {r.status === 'cancelled' ? 'Annulée' : r.balanceMinor > 0 ? 'À payer sur place' : 'Payé'}
+                      </span>
+                    </span>
+                    <span className="col-span-3 -mt-1 pl-16 text-[15px] text-ink-600 md:hidden">
+                      {formatDate(r.checkIn, { weekday: true })} → {formatDate(r.checkOut)} · {localized(r.unitType.name)}
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
         )}
-        {meta && rows.length > 0 ? (
+        {meta && rows.length > 0 && meta.total > PAGE_SIZE ? (
           <Pagination page={meta.page ?? page} pageSize={meta.pageSize ?? PAGE_SIZE} total={meta.total} onPage={setPage} />
         ) : null}
-      </SectionCard>
+      </section>
 
       <NewReservationDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} />
       <PaymentDialog
@@ -296,7 +231,6 @@ export default function ReservationsPage() {
         onClose={() => setPayTarget(null)}
         onDone={() => list.reload()}
       />
-      <p className="mt-3 text-[13px] text-ink-400">Nous sommes le {formatDate(today, { year: true })}.</p>
     </div>
   );
 }
