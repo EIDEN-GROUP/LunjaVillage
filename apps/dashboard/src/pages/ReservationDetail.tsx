@@ -44,6 +44,7 @@ import {
   todayInTz,
 } from '../lib/format';
 import { useAsync, useClickOutside } from '../lib/hooks';
+import { ChannelMark } from './ChannelPanel';
 import { InvoiceModal, InvoiceStatusBadge } from '../components/InvoiceModal';
 import { ConfirmDialog, Drawer, Modal, useToast } from '../components/overlays';
 import {
@@ -172,402 +173,266 @@ export default function ReservationDetailPage() {
     }
   };
 
+  const chKey = /booking/i.test(detail.channelName) ? 'booking' : /expedia/i.test(detail.channelName) ? 'expedia' : 'site';
+  const backTo = `/canaux/${chKey}`;
+  const STEPS = ['Réservée', 'Arrivée', 'Séjour', 'Départ'];
+  const stepIdx = detail.status === 'checked_out' ? 4 : detail.status === 'checked_in' ? 2 : 1;
+  const showSteps = detail.status !== 'cancelled' && detail.status !== 'no_show';
+  const initials = `${detail.guest.firstName[0] ?? ''}${detail.guest.lastName[0] ?? ''}`.toUpperCase();
+
+  // One main action, depending on where the stay is.
+  const main =
+    detail.status === 'confirmed' && can('frontdesk:write')
+      ? { label: "Enregistrer l'arrivée", icon: LogIn, on: () => setDialog('checkin'), disabled: !detail.canCheckIn, hint: !detail.canCheckIn ? `Possible à partir du ${formatDate(detail.checkIn, { year: true })}` : '' }
+      : detail.status === 'checked_in' && can('frontdesk:write')
+        ? { label: 'Enregistrer le départ', icon: LogOut, on: () => setDialog('checkout'), disabled: false, hint: '' }
+        : active && detail.balanceMinor > 0 && can('finance:write')
+          ? { label: `Encaisser ${formatMoney(detail.balanceMinor, currency, { decimals: 'never' })}`, icon: Wallet, on: () => setDialog('payment'), disabled: false, hint: '' }
+          : null;
+
+  const Row = ({ icon: Icon, tint, title, sub, chip, right, dashed }: { icon: typeof Plus; tint: string; title: React.ReactNode; sub?: React.ReactNode; chip?: string; right?: React.ReactNode; dashed?: boolean }) => (
+    <li className={cn('flex flex-wrap items-center gap-x-4 gap-y-2 rounded-[20px] p-4 md:flex-nowrap md:px-5', dashed ? 'border-2 border-dashed border-[#C9DFA6] bg-white' : 'bg-canvas')}>
+      <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full text-ink-900" style={{ background: tint }}>
+        <Icon size={20} aria-hidden />
+      </span>
+      <span className="min-w-0 flex-1 basis-[calc(100%-4rem)] md:basis-auto">
+        <span className="flex flex-wrap items-center gap-2 text-[17px] text-ink-900">
+          {title}
+          {chip ? <span className="rounded-lg bg-[#EEE9FD] px-2 py-0.5 text-[14px] text-[#4B33B8]">{chip}</span> : null}
+        </span>
+        {sub ? <span className="block text-[15px] text-ink-600">{sub}</span> : null}
+      </span>
+      {right ? <span className="ml-16 md:ml-0">{right}</span> : null}
+    </li>
+  );
+
+  const actions: { icon: typeof Plus; title: string; sub: string; on?: () => void; href?: string; danger?: boolean }[] = [
+    ...(detail.guest.email ? [{ icon: Mail, title: 'Écrire au client', sub: detail.guest.email, href: `mailto:${detail.guest.email}` }] : []),
+    ...(detail.guest.phone ? [{ icon: Phone, title: 'Appeler', sub: detail.guest.phone, href: `tel:${detail.guest.phone}` }] : []),
+    ...(can('guests:read') ? [{ icon: UserCheck, title: 'Fiche client', sub: 'Séjours et coordonnées', on: () => navigate(`/guests/${detail.guestId}`) }] : []),
+    ...(can('reservations:write') && active ? [{ icon: Pencil, title: 'Modifier', sub: 'Dates, logement, personnes', on: () => setDialog('edit') }] : []),
+    ...(active && can('reservations:write') ? [{ icon: CalendarCog, title: 'Attribuer un logement', sub: detail.unit ? `Actuel : ${detail.unit.code}` : 'Pas encore attribué', on: () => setDialog('assign') }] : []),
+    ...(can('finance:write')
+      ? issuedInvoice
+        ? [{ icon: Receipt, title: 'Voir la facture', sub: issuedInvoice.invoiceNumber, on: () => setInvoiceView(issuedInvoice) }]
+        : active
+          ? [{ icon: Receipt, title: 'Faire la facture', sub: 'Facture au nom du client', on: () => setDialog('invoice') }]
+          : []
+      : []),
+    ...(can('reservations:write') && (detail.status === 'pending' || detail.status === 'confirmed') ? [{ icon: UserX, title: 'Non présenté', sub: 'Le client n’est pas venu', on: () => setDialog('noshow') }] : []),
+    ...(can('reservations:cancel') && detail.canCancel ? [{ icon: Ban, title: 'Annuler la réservation', sub: 'Le logement est libéré', on: () => setDialog('cancel'), danger: true }] : []),
+  ];
+
   return (
-    <div>
-      <Link to="/reservations" className="mb-3 inline-flex items-center gap-1.5 text-xs font-medium text-ink-500 hover:text-ink-900">
-        <ArrowLeft size={14} aria-hidden /> Toutes les réservations
+    <div className="space-y-5">
+      <Link to={backTo} className="inline-flex items-center gap-2 text-[15px] font-medium text-ink-600 hover:text-ink-900">
+        <ArrowLeft size={17} aria-hidden /> {chKey === 'site' ? 'Site web' : detail.channelName}
       </Link>
 
-      <PageHeader
-        title={
-          <span className="flex flex-wrap items-center gap-2.5">
-            <span className="font-mono">{detail.reference}</span>
-            <ReservationStatusBadge status={detail.status} />
-            <PaymentStatusBadge status={detail.paymentStatus} />
-          </span>
-        }
-        subtitle={
-          <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span className="font-medium text-ink-700">{guestName}</span>
-            <span aria-hidden>·</span>
-            <span>{localized(detail.unitType.name)}</span>
-            <span aria-hidden>·</span>
-            <span>{formatDate(detail.checkIn)} → {formatDate(detail.checkOut, { year: true })}</span>
-            <span aria-hidden>·</span>
-            <span>{detail.channelName}</span>
-          </span>
-        }
-        actions={
-          <>
-            {detail.status === 'confirmed' && can('frontdesk:write') ? (
-              <Button
-                variant="primary"
-                icon={LogIn}
-                disabled={!detail.canCheckIn}
-                title={!detail.canCheckIn ? `Check-in opens on ${formatDate(detail.checkIn, { year: true })}` : undefined}
-                onClick={() => setDialog('checkin')}
-              >
-                Enregistrer l'arrivée
-              </Button>
-            ) : null}
-            {detail.status === 'checked_in' && can('frontdesk:write') ? (
-              <Button variant="primary" icon={LogOut} onClick={() => setDialog('checkout')}>Enregistrer le départ</Button>
-            ) : null}
-            {active && can('finance:write') ? (
-              <Button icon={Wallet} onClick={() => setDialog('payment')}>Encaisser</Button>
-            ) : null}
-            {can('reservations:write') ? (
-              <Button icon={Pencil} onClick={() => setDialog('edit')}>Modifier</Button>
-            ) : null}
-            {(can('reservations:write') || can('reservations:cancel') || can('finance:write')) ? (
-              <div className="relative" ref={moreRef}>
-                <Button icon={ChevronDown} onClick={() => setMoreOpen((o) => !o)} aria-expanded={moreOpen} aria-haspopup="menu">Plus</Button>
-                {moreOpen ? (
-                  <div role="menu" className="animate-pop absolute right-0 z-30 mt-1.5 w-60 overflow-hidden rounded-xl border border-ink-200 bg-white p-1.5 shadow-xl">
-                    {active && can('reservations:write') ? (
-                      <MenuItem icon={UserCheck} onClick={() => { setMoreOpen(false); setDialog('assign'); }}>Attribuer un logement</MenuItem>
-                    ) : null}
-                    {active && can('finance:write') ? (
-                      issuedInvoice ? (
-                        <MenuItem icon={Receipt} onClick={() => { setMoreOpen(false); setInvoiceView(issuedInvoice); }}>View invoice {issuedInvoice.invoiceNumber}</MenuItem>
-                      ) : (
-                        <MenuItem icon={Receipt} onClick={() => { setMoreOpen(false); setDialog('invoice'); }}>Faire la facture</MenuItem>
-                      )
-                    ) : null}
-                    {can('reservations:write') && (detail.status === 'pending' || detail.status === 'confirmed') ? (
-                      <MenuItem icon={UserX} onClick={() => { setMoreOpen(false); setDialog('noshow'); }}>Marquer non présenté</MenuItem>
-                    ) : null}
-                    {can('reservations:cancel') && detail.canCancel ? (
-                      <MenuItem icon={Ban} tone="danger" onClick={() => { setMoreOpen(false); setDialog('cancel'); }}>Annuler la réservation</MenuItem>
-                    ) : null}
-                    {!can('reservations:write') && !can('reservations:cancel') && !can('finance:write') ? (
-                      <div className="px-2.5 py-2 text-xs text-ink-500">Aucune autre action pour votre rôle.</div>
-                    ) : null}
-                  </div>
-                ) : null}
-              </div>
-            ) : null}
-          </>
-        }
-      />
+      {/* header */}
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="min-w-0">
+          <h1 className="text-[clamp(2rem,3.6vw,3rem)] leading-[1.08] tracking-tight text-ink-900">
+            Réservation <span className="text-ink-400">·</span> {guestName}
+          </h1>
+          <p className="mt-2 text-[17px] text-ink-600">
+            {detail.reference} · {localized(detail.unitType.name)} · {detail.channelName}
+            {detail.externalRef ? ` n° ${detail.externalRef}` : ''}
+          </p>
+        </div>
+        <span className="inline-flex items-center gap-2.5 rounded-full bg-white px-4 py-2.5 text-[16px] text-ink-800">
+          <ChannelMark k={chKey} size={26} /> {chKey === 'site' ? 'Site web Lunja' : detail.channelName}
+        </span>
+      </div>
 
-      {/* Status banners */}
-      {detail.status === 'checked_out' ? (
-        <InfoNote tone="success" className="mb-4" icon={LogOut}>
-          <strong>Séjour terminé.</strong> Checked out {detail.checkedOutAt ? formatDateTime(detail.checkedOutAt, tz) : ''} · Folio {detail.folio?.status === 'closed' ? 'closed' : 'open'} · Paid {formatMoney(detail.paidMinor, currency)} of {formatMoney(detail.totalMinor, currency)}.
+      {/* steps */}
+      {showSteps ? (
+        <ol className="flex flex-wrap items-center gap-3 rounded-[28px] bg-white px-5 py-4 md:gap-4 md:px-7">
+          {STEPS.map((t, i) => {
+            const done = i < stepIdx;
+            const current = i === stepIdx;
+            return (
+              <li key={t} className="flex flex-1 items-center gap-3 last:flex-none">
+                <span className={cn('grid h-10 w-10 shrink-0 place-items-center rounded-full text-[16px]', done ? 'bg-[#D7EDB4] text-ink-900' : current ? 'bg-ink-900 text-white' : 'bg-canvas text-ink-500')}>
+                  {done ? '✓' : i + 1}
+                </span>
+                <span className={cn('text-[17px]', current || done ? 'text-ink-900' : 'text-ink-500')}>{t}</span>
+                {i < STEPS.length - 1 ? <span className={cn('hidden h-[3px] flex-1 rounded-full md:block', done ? 'bg-[#B9DD84]' : 'bg-ink-100')} /> : null}
+              </li>
+            );
+          })}
+        </ol>
+      ) : (
+        <InfoNote tone={detail.status === 'cancelled' ? 'danger' : 'warn'} icon={detail.status === 'cancelled' ? Ban : UserX}>
+          <strong>{detail.status === 'cancelled' ? 'Réservation annulée' : 'Client non présenté'}</strong>
+          {detail.cancelledAt ? `, le ${formatDateTime(detail.cancelledAt, tz)}` : ''}. Le logement a été libéré.
         </InfoNote>
-      ) : detail.status === 'cancelled' ? (
-        <InfoNote tone="danger" className="mb-4" icon={Ban}>
-          <strong>Réservation annulée</strong>{detail.cancelledAt ? ` on ${formatDateTime(detail.cancelledAt, tz)}` : ''}. Inventory has been released; any refund is recorded in the payments below.
-        </InfoNote>
-      ) : detail.status === 'no_show' ? (
-        <InfoNote tone="warn" className="mb-4" icon={UserX}>
-          <strong>Client non présenté.</strong> Le logement a été libéré.
-        </InfoNote>
-      ) : detail.status === 'checked_in' ? (
-        <InfoNote tone="info" className="mb-4" icon={LogIn}>
-          <strong>Le client est arrivé</strong>{detail.checkedInAt ? ` since ${formatDateTime(detail.checkedInAt, tz)}` : ''}{detail.unit ? ` · Unit ${detail.unit.code}` : ' · No unit assigned'} · Departure {formatDate(detail.checkOut, { year: true })}.
-        </InfoNote>
-      ) : null}
+      )}
 
-      <div className="grid gap-4 xl:grid-cols-3">
-        <div className="min-w-0 space-y-4 xl:col-span-2">
-          <div className="grid gap-4 md:grid-cols-2">
-            {/* Guest card */}
-            <SectionCard
-              title="Client"
-              action={
-                can('guests:read') ? (
-                  <Link to={`/guests/${detail.guestId}`} className="text-xs font-medium text-primary-700 hover:underline">Fiche client</Link>
-                ) : undefined
-              }
-            >
-              <div className="flex items-start gap-3">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary-50 text-sm font-medium text-primary-700 ring-1 ring-primary-100">
-                  {detail.guest.firstName[0]?.toUpperCase()}{detail.guest.lastName[0]?.toUpperCase()}
-                </div>
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="text-[15px] font-medium tracking-tight text-ink-900">{guestName}</span>
-                    {detail.guest.country ? <Badge tone="neutral" icon={MapPin}>{detail.guest.country}</Badge> : null}
-                  </div>
-                  <div className="mt-1.5 space-y-1 text-[15px] text-ink-700">
-                    <div className="flex items-center gap-1.5">
-                      <Mail size={13} className="text-ink-400" aria-hidden />
-                      <span className="break-all">{displayContact(detail.guest.email, detail.guest.emailMasked)}</span>
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      <Phone size={13} className="text-ink-400" aria-hidden />
-                      <span>{displayContact(detail.guest.phone, detail.guest.phoneMasked)}</span>
-                    </div>
-                  </div>
-                  {maskedOnly ? (
-                    <p className="mt-2 text-[13px] text-ink-500">Contact details are masked for your role.</p>
-                  ) : null}
-                </div>
-              </div>
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_400px] [&>*]:min-w-0">
+        {/* left */}
+        <div className="space-y-5">
+          <SectionCard
+            title="Le séjour"
+            subtitle={`Arrivée le ${formatDate(detail.checkIn, { weekday: true, year: true })}, départ le ${formatDate(detail.checkOut, { weekday: true })}`}
+            action={can('reservations:write') && active ? <Button size="sm" icon={Pencil} onClick={() => setDialog('edit')}>Modifier</Button> : undefined}
+          >
+            <ul className="space-y-2.5">
+              <Row
+                icon={Star}
+                tint="#C9BBF7"
+                title={localized(detail.unitType.name)}
+                chip={localized(detail.ratePlan.name)}
+                sub={`${detail.unit ? `Logement ${detail.unit.code}` : 'Logement pas encore attribué'} · ${detail.adults} ${detail.adults === 1 ? 'adulte' : 'adultes'}${detail.children ? `, ${detail.children} enfant(s)` : ''}${detail.rooms > 1 ? ` · ${detail.rooms} logements` : ''}`}
+                right={
+                  <span className="flex items-center gap-3">
+                    <span className="hidden rounded-full bg-white px-3 py-1.5 text-[15px] text-ink-800 sm:inline">{detail.nights} {detail.nights === 1 ? 'nuit' : 'nuits'}</span>
+                    <span className="text-[18px] text-ink-900 tabular-nums">{formatMoney(detail.roomTotalMinor, currency)}</span>
+                  </span>
+                }
+              />
+              {detail.extrasMinor ? (
+                <Row icon={Plus} tint="#E2F0CC" title="Suppléments" sub="Ajoutés pendant le séjour" right={<span className="text-[18px] tabular-nums">{formatMoney(detail.extrasMinor, currency)}</span>} />
+              ) : null}
+              {detail.discountMinor > 0 ? (
+                <Row dashed icon={Receipt} tint="#E2F0CC" title={`Remise${detail.promoCode ? ` · ${detail.promoCode}` : ''}`} sub="Appliquée automatiquement" right={<span className="text-[18px] text-success-700 tabular-nums">−{formatMoney(detail.discountMinor, currency)}</span>} />
+              ) : null}
+              <Row dashed icon={Receipt} tint="#E2F0CC" title="TVA et taxe de séjour" sub="Comprises dans le total" right={<span className="text-[18px] text-ink-700 tabular-nums">{formatMoney(detail.vatMinor + detail.touristTaxMinor, currency)}</span>} />
+              {active && !detail.unit && can('reservations:write') ? (
+                <li className="flex flex-wrap items-center gap-4 rounded-[20px] bg-[#F3EFFE] p-4 md:px-5">
+                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-white text-[#5b3fd6]"><CalendarCog size={20} aria-hidden /></span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[17px] text-ink-900">À faire : attribuer un logement</span>
+                    <span className="block text-[15px] text-ink-600">{detail.availableUnits.length} logements libres de ce type pour ces dates</span>
+                  </span>
+                  <Button size="sm" onClick={() => setDialog('assign')}>Attribuer</Button>
+                </li>
+              ) : null}
+            </ul>
+          </SectionCard>
+
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 [&>*]:min-w-0">
+            <SectionCard title="Paiements" subtitle="Le client paie sur place">
+              {detail.payments.length === 0 ? (
+                <p className="rounded-[20px] bg-canvas px-5 py-4 text-[16px] text-ink-600">Aucun paiement reçu pour l’instant.</p>
+              ) : (
+                <ul className="space-y-2">
+                  {detail.payments.map((p) => (
+                    <li key={p.id} className="flex items-center gap-3 rounded-[20px] bg-canvas px-4 py-3">
+                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white"><Wallet size={18} aria-hidden /></span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-[16px] text-ink-900">{PAYMENT_METHOD_LABELS[p.method] ?? p.method}</span>
+                        <span className="block text-[14px] text-ink-500">{formatDateTime(p.receivedAt, tz)}</span>
+                      </span>
+                      <span className={cn('text-[17px] tabular-nums', p.direction === 'refund' ? 'text-info-700' : 'text-success-700')}>
+                        {p.direction === 'refund' ? '−' : '+'}{formatMoney(p.amountMinor, p.currency ?? currency)}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {active && detail.balanceMinor > 0 && can('finance:write') ? (
+                <Button className="mt-4 w-full" icon={Wallet} onClick={() => setDialog('payment')}>Encaisser un paiement</Button>
+              ) : null}
             </SectionCard>
 
-            {/* Stay card */}
-            <SectionCard title="Séjour">
-              <DL cols={2}>
-                <DLItem label="Type de logement">{localized(detail.unitType.name)} <span className="text-ink-400">({detail.unitType.code})</span></DLItem>
-                <DLItem label="Logement">{detail.unit ? `Unit ${detail.unit.code}` : <span className="text-ink-500">Non attribué</span>}</DLItem>
-                <DLItem label="Arrivée">{formatDate(detail.checkIn, { year: true })}</DLItem>
-                <DLItem label="Départ">{formatDate(detail.checkOut, { year: true })}</DLItem>
-                <DLItem label="Nuits / personnes">{detail.nights} {detail.nights === 1 ? 'nuit' : 'nuits'} · {detail.adults} {detail.adults === 1 ? 'adulte' : 'adultes'}{detail.children > 0 ? `, ${detail.children} enfant(s)` : ''}{detail.rooms > 1 ? ` · ${detail.rooms} logements` : ''}</DLItem>
-                <DLItem label="Tarif">{localized(detail.ratePlan.name)}</DLItem>
-                <DLItem label="Canal">{detail.channelName} <span className="text-ink-400">· {detail.source}</span>{detail.externalRef ? <div className="font-mono text-[13px] text-ink-500">{detail.externalRef}</div> : null}</DLItem>
-                <DLItem label="Créée">{formatDateTime(detail.createdAt, tz)}{detail.createdBy ? <div className="text-[13px] text-ink-500">by {detail.createdBy.fullName}</div> : <div className="text-[13px] text-ink-500">en ligne / système</div>}</DLItem>
-              </DL>
-              <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-ink-200/60 pt-3">
-                <span className="text-[13px] font-medium text-ink-500">Fiches de police</span>
-                <DeclarationStatusBadge status={detail.declarationStatus} />
+            <SectionCard title="Notes">
+              <div className="space-y-3">
+                <div className="rounded-[20px] bg-canvas px-5 py-4">
+                  <div className="text-[15px] text-ink-500">Demande du client</div>
+                  <p className="mt-1 text-[16px] whitespace-pre-line text-ink-900">{detail.specialRequests?.trim() || 'Aucune'}</p>
+                </div>
+                <div className="rounded-[20px] bg-[#FCF1D2] px-5 py-4">
+                  <div className="text-[15px] text-ink-700">Note de l’équipe</div>
+                  <p className="mt-1 text-[16px] whitespace-pre-line text-ink-900">{detail.internalNotes?.trim() || 'Aucune'}</p>
+                </div>
               </div>
             </SectionCard>
           </div>
-
-          {/* Price breakdown */}
-          <SectionCard title="Détail du prix" subtitle="Montants en MAD, TVA et taxe de séjour comprises">
-            <div className="grid gap-6 md:grid-cols-2">
-              <div>
-                <div className="mb-2 text-[13px] font-medium text-ink-500 ">Prix par nuit</div>
-                {detail.nightly.length === 0 ? (
-                  <p className="text-xs text-ink-500">Pas de détail par nuit.</p>
-                ) : (
-                  <ul className="divide-y divide-ink-100 text-[15px]">
-                    {detail.nightly.map((n) => (
-                      <li key={n.date} className="flex items-center justify-between py-1.5">
-                        <span className="text-ink-600">{formatDate(n.date)}</span>
-                        <span className="font-medium text-ink-900 tabular-nums">{formatMoney(n.priceMinor, currency)}</span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-              <dl className="space-y-1.5 text-[15px]">
-                <PriceRow label="Hébergement" value={formatMoney(detail.roomTotalMinor, currency)} />
-                {detail.discountMinor > 0 ? <PriceRow label={`Discount${detail.promoCode ? ` (${detail.promoCode})` : ''}`} value={`− ${formatMoney(detail.discountMinor, currency)}`} tone="success" /> : null}
-                <PriceRow label="TVA" value={formatMoney(detail.vatMinor, currency)} />
-                <PriceRow label="Taxe de séjour" value={formatMoney(detail.touristTaxMinor, currency)} />
-                <PriceRow label="Suppléments et ajustements" value={formatMoney(detail.extrasMinor, currency)} />
-                <div className="border-t border-ink-200 pt-1.5">
-                  <PriceRow label="Total" value={formatMoney(detail.totalMinor, currency)} strong />
-                </div>
-                <PriceRow label="Payé" value={formatMoney(detail.paidMinor, currency)} tone="success" />
-                <PriceRow label="Reste à payer" value={formatMoney(detail.balanceMinor, currency)} strong tone={detail.balanceMinor > 0 ? 'danger' : 'default'} />
-                {detail.commissionMinor > 0 ? (
-                  <PriceRow label={`Channel commission (${detail.channelName})`} value={formatMoney(detail.commissionMinor, currency)} muted />
-                ) : null}
-                {detail.promoCode ? (
-                  <div className="pt-1 text-[13px] text-ink-500">Promo code applied: <span className="font-mono font-medium text-ink-700">{detail.promoCode}</span></div>
-                ) : null}
-              </dl>
-            </div>
-          </SectionCard>
-
-          {/* Folio */}
-          <SectionCard
-            title="Folio"
-            subtitle={detail.folio ? `Status: ${detail.folio.status} · Lines total ${formatMoney(detail.folio.linesTotalMinor, currency)} · Net paid ${formatMoney(detail.folio.netPaidMinor, currency)}` : 'Aucun compte ouvert pour cette réservation'}
-            action={
-              detail.folio && active && can('finance:write') ? (
-                <Button size="sm" icon={Plus} onClick={() => setLineOpen(true)}>Ajouter une ligne</Button>
-              ) : undefined
-            }
-            noPadding
-          >
-            {detail.folio ? (
-              <>
-                <div className="scroll-thin overflow-x-auto">
-                  <table className="w-full min-w-[600px] border-collapse">
-                    <thead>
-                      <tr>
-                        <th className="th">Type</th>
-                        <th className="th">Désignation</th>
-                        <th className="th text-right">Qty</th>
-                        <th className="th text-right">Unit price</th>
-                        <th className="th text-right">Montant</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {detail.folio.lines.map((l) => (
-                        <tr key={l.id}>
-                          <td className="td"><Badge tone="neutral">{FOLIO_LINE_KIND_LABELS[l.kind] ?? l.kind}</Badge></td>
-                          <td className="td">
-                            <div className="text-ink-800">{l.description}</div>
-                            {l.stayDate ? <div className="text-[13px] text-ink-500">{formatDate(l.stayDate)}</div> : null}
-                          </td>
-                          <td className="td text-right tabular-nums">{l.quantity}</td>
-                          <td className="td text-right tabular-nums">{formatMoney(l.unitPriceMinor, currency, { decimals: 'always' })}</td>
-                          <td className={cn('td text-right font-medium tabular-nums', l.amountMinor < 0 ? 'text-success-700' : 'text-ink-900')}>{formatMoney(l.amountMinor, currency, { decimals: 'always' })}</td>
-                        </tr>
-                      ))}
-                      {detail.folio.lines.length === 0 ? (
-                        <tr><td colSpan={5} className="td text-center text-ink-500">Aucune ligne pour l'instant.</td></tr>
-                      ) : null}
-                    </tbody>
-                  </table>
-                </div>
-                <FolioSummary folio={detail.folio} currency={currency} />
-              </>
-            ) : (
-              <p className="px-4 py-8 text-center text-[15px] text-ink-500">Pas de compte.</p>
-            )}
-          </SectionCard>
-
-          {/* Payments */}
-          <SectionCard title="Payments & refunds" subtitle={`${detail.payments.length} ${detail.payments.length === 1 ? 'entry' : 'entries'}`} noPadding>
-            {detail.payments.length === 0 ? (
-              <p className="px-4 py-8 text-center text-[15px] text-ink-500">Aucun paiement pour l'instant.</p>
-            ) : (
-              <div className="scroll-thin overflow-x-auto">
-                <table className="w-full min-w-[720px] border-collapse">
-                  <thead>
-                    <tr>
-                      <th className="th">Received</th>
-                      <th className="th">Direction</th>
-                      <th className="th">Mode</th>
-                      <th className="th text-right">Montant</th>
-                      <th className="th">Référence</th>
-                      <th className="th">Recorded by</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {detail.payments.map((p) => (
-                      <tr key={p.id}>
-                        <td className="td whitespace-nowrap">{formatDateTime(p.receivedAt, tz)}</td>
-                        <td className="td">
-                          {p.direction === 'refund' ? <Badge tone="info" icon={CreditCard}>Rembourser</Badge> : <Badge tone="success" icon={Wallet}>Payment</Badge>}
-                        </td>
-                        <td className="td">{PAYMENT_METHOD_LABELS[p.method] ?? p.method}</td>
-                        <td className={cn('td text-right font-medium tabular-nums', p.direction === 'refund' ? 'text-info-700' : 'text-success-700')}>
-                          {p.direction === 'refund' ? '−' : '+'}{formatMoney(p.amountMinor, p.currency ?? currency, { decimals: 'always' })}
-                        </td>
-                        <td className="td">
-                          <div className="font-mono text-xs text-ink-700">{p.reference || '—'}</div>
-                          {p.notes ? <div className="text-[13px] text-ink-500">{p.notes}</div> : null}
-                        </td>
-                        <td className="td">{p.recordedByName || 'System'}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </SectionCard>
-
-          {/* Invoices */}
-          <SectionCard title="Factures" noPadding action={
-            active && can('finance:write') && !issuedInvoice ? (
-              <Button size="sm" variant="primary" icon={Receipt} onClick={() => setDialog('invoice')}>Faire la facture</Button>
-            ) : undefined
-          }>
-            {detail.invoices.length === 0 ? (
-              <p className="px-4 py-8 text-center text-[15px] text-ink-500">Aucune facture pour cette réservation.</p>
-            ) : (
-              <div className="scroll-thin overflow-x-auto">
-                <table className="w-full min-w-[560px] border-collapse">
-                  <thead>
-                    <tr>
-                      <th className="th">Facture</th>
-                      <th className="th">Issued</th>
-                      <th className="th">Statut</th>
-                      <th className="th text-right">Total</th>
-                      <th className="th text-right">Payé</th>
-                      <th className="th text-right">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {detail.invoices.map((inv) => (
-                      <tr key={inv.id}>
-                        <td className="td font-mono text-xs font-medium text-ink-900">{inv.invoiceNumber}</td>
-                        <td className="td whitespace-nowrap">{formatDateTime(inv.issuedAt, tz)}{inv.issuedByName ? <div className="text-[13px] text-ink-500">by {inv.issuedByName}</div> : null}</td>
-                        <td className="td"><InvoiceStatusBadge status={inv.status} /></td>
-                        <td className="td text-right font-medium tabular-nums">{formatMoney(inv.totalMinor, inv.currency, { decimals: 'always' })}</td>
-                        <td className="td text-right tabular-nums">{formatMoney(inv.paidMinor, inv.currency, { decimals: 'always' })}</td>
-                        <td className="td text-right">
-                          <Button size="xs" icon={FileText} onClick={() => setInvoiceView(inv)}>View</Button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </SectionCard>
         </div>
 
-        {/* Side column */}
-        <div className="min-w-0 space-y-4">
-          <Card className="p-4">
-            <div className="text-[13px] font-medium text-ink-500 ">Paiement</div>
-            <div className="mt-2 grid grid-cols-3 gap-2">
-              <div>
-                <div className="text-[13px] text-ink-500">Total</div>
-                <div className="text-[15px] font-medium text-ink-900 tabular-nums">{formatMoney(detail.totalMinor, currency)}</div>
-              </div>
-              <div>
-                <div className="text-[13px] text-ink-500">Payé</div>
-                <div className="text-[15px] font-medium text-success-700 tabular-nums">{formatMoney(detail.paidMinor, currency)}</div>
-              </div>
-              <div>
-                <div className="text-[13px] text-ink-500">Reste à payer</div>
-                <div className={cn('text-[15px] font-medium tabular-nums', detail.balanceMinor > 0 ? 'text-danger-700' : 'text-ink-900')}>{formatMoney(detail.balanceMinor, currency)}</div>
+        {/* right */}
+        <div className="space-y-5">
+          <div className="rounded-[28px] bg-[#C9BBF7] p-5">
+            <div className="flex items-center gap-3 px-1 pb-4">
+              <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-white text-[18px] text-ink-900">{initials}</span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[20px] text-ink-900">{guestName}</span>
+                <span className="block truncate text-[15px] text-ink-700">
+                  {detail.guest.country ? `${detail.guest.country} · ` : ''}{detail.nights} {detail.nights === 1 ? 'nuit' : 'nuits'}
+                </span>
+              </span>
+              <ReservationStatusBadge status={detail.status} />
+            </div>
+            <div className="rounded-[22px] bg-white p-5">
+              <dl className="space-y-2 text-[16px]">
+                <div className="flex justify-between gap-3"><dt className="text-ink-600">Hébergement</dt><dd className="tabular-nums">{formatMoney(detail.roomTotalMinor, currency)}</dd></div>
+                {detail.discountMinor > 0 ? <div className="flex justify-between gap-3"><dt className="text-ink-600">Remise</dt><dd className="text-success-700 tabular-nums">−{formatMoney(detail.discountMinor, currency)}</dd></div> : null}
+                <div className="flex justify-between gap-3"><dt className="text-ink-600">TVA</dt><dd className="tabular-nums">{formatMoney(detail.vatMinor, currency)}</dd></div>
+                <div className="flex justify-between gap-3"><dt className="text-ink-600">Taxe de séjour</dt><dd className="tabular-nums">{formatMoney(detail.touristTaxMinor, currency)}</dd></div>
+                {detail.extrasMinor ? <div className="flex justify-between gap-3"><dt className="text-ink-600">Suppléments</dt><dd className="tabular-nums">{formatMoney(detail.extrasMinor, currency)}</dd></div> : null}
+                <div className="flex justify-between gap-3"><dt className="text-ink-600">Déjà payé</dt><dd className="text-success-700 tabular-nums">{formatMoney(detail.paidMinor, currency)}</dd></div>
+              </dl>
+              <div className="mt-4 flex items-end justify-between gap-3 border-t border-ink-100 pt-4">
+                <span className="text-[17px] text-ink-700">{detail.balanceMinor > 0 ? 'Reste à payer' : 'Total'}</span>
+                <span className="text-[clamp(2rem,2.6vw,2.5rem)] leading-none tracking-tight text-ink-900 tabular-nums">
+                  {formatMoney(detail.balanceMinor > 0 ? detail.balanceMinor : detail.totalMinor, currency, { decimals: 'never' })}
+                </span>
               </div>
             </div>
-            {active && detail.balanceMinor > 0 && can('finance:write') ? (
-              <Button size="sm" variant="primary" icon={Wallet} className="mt-3 w-full" onClick={() => setDialog('payment')}>Encaisser</Button>
+            {main ? (
+              <Button variant="primary" icon={main.icon} disabled={main.disabled} onClick={main.on} className="mt-4 h-14 w-full text-[17px]">
+                {main.label}
+              </Button>
             ) : null}
-            {active && detail.balanceMinor > 0 && !can('finance:write') ? (
-              <p className="mt-3 text-[13px] text-ink-500">Votre rôle ne permet pas d'encaisser.</p>
-            ) : null}
-          </Card>
+            <p className="mt-3 px-1 text-[15px] text-ink-800">
+              {main?.hint || (detail.balanceMinor > 0 ? 'Paiement sur place, à l’arrivée ou au départ.' : 'Tout est réglé pour ce séjour.')}
+            </p>
+          </div>
 
-          <SectionCard title="Notes">
-            <div className="space-y-3">
-              <div>
-                <div className="text-[13px] font-medium text-ink-500 ">Demandes du client</div>
-                <p className="mt-1 text-[15px] whitespace-pre-line text-ink-800">{detail.specialRequests?.trim() || <span className="text-ink-400">Aucune</span>}</p>
-              </div>
-              <div className="rounded-lg border border-warn-100 bg-warn-100/40 p-2.5">
-                <div className="text-[13px] font-medium text-warn-700 ">Notes internes · équipe seulement</div>
-                <p className="mt-1 text-[15px] whitespace-pre-line text-ink-800">{detail.internalNotes?.trim() || <span className="text-ink-400">Aucune</span>}</p>
-              </div>
-            </div>
+          <SectionCard title="Contact et actions">
+            <ul className="space-y-1">
+              {actions.map((a) => {
+                const inner = (
+                  <>
+                    <span className={cn('grid h-11 w-11 shrink-0 place-items-center rounded-full', a.danger ? 'bg-danger-100 text-danger-700' : 'bg-canvas text-ink-800')}>
+                      <a.icon size={19} aria-hidden />
+                    </span>
+                    <span className="min-w-0">
+                      <span className={cn('block text-[16px]', a.danger ? 'text-danger-700' : 'text-ink-900')}>{a.title}</span>
+                      <span className="block truncate text-[14px] text-ink-500">{a.sub}</span>
+                    </span>
+                  </>
+                );
+                const cls = 'flex w-full items-center gap-3 rounded-[16px] px-2 py-2 text-left transition-colors hover:bg-canvas';
+                return (
+                  <li key={a.title}>
+                    {a.href ? <a href={a.href} className={cls}>{inner}</a> : <button type="button" onClick={a.on} className={cls}>{inner}</button>}
+                  </li>
+                );
+              })}
+            </ul>
           </SectionCard>
 
-          <SectionCard title="Historique" subtitle={`${detail.statusEvents.length} ${detail.statusEvents.length === 1 ? 'étape' : 'étapes'}`}>
+          <SectionCard title="Historique">
             {detail.statusEvents.length === 0 ? (
               <p className="text-[15px] text-ink-500">Aucun historique.</p>
             ) : (
-              <ol className="relative space-y-4 border-l border-ink-200 pl-4">
+              <ol className="space-y-3">
                 {detail.statusEvents.map((ev) => (
-                  <li key={ev.id} className="relative">
-                    <span className={cn('absolute top-1 -left-[21px] h-2.5 w-2.5 rounded-full ring-2 ring-white', TIMELINE_DOT[ev.toStatus] ?? 'bg-ink-400')} aria-hidden />
-                    <div className="flex flex-wrap items-center gap-1.5 text-[15px] font-medium text-ink-900">
-                      {ev.fromStatus ? (
-                        <>
-                          <span className="font-medium text-ink-500">{RESERVATION_STATUS_LABELS[ev.fromStatus as ReservationStatus] ?? ev.fromStatus}</span>
-                          <span className="text-ink-300">→</span>
-                        </>
-                      ) : null}
-                      <span>{RESERVATION_STATUS_LABELS[ev.toStatus as ReservationStatus] ?? ev.toStatus}</span>
-                    </div>
-                    {ev.reason ? <p className="mt-0.5 text-xs text-ink-600">{ev.reason}</p> : null}
-                    <div className="mt-0.5 flex items-center gap-1.5 text-[13px] text-ink-500">
-                      <Clock size={11} aria-hidden />
-                      {formatDateTime(ev.createdAt, tz)} · {ev.actorName || (ev.actorType === 'guest' ? 'Client' : ev.actorType === 'system' ? 'System' : ev.actorType === 'connector' ? 'Connector' : 'Staff')}
-                    </div>
+                  <li key={ev.id} className="flex gap-3">
+                    <span className={cn('mt-2 h-2.5 w-2.5 shrink-0 rounded-full', TIMELINE_DOT[ev.toStatus] ?? 'bg-ink-400')} aria-hidden />
+                    <span>
+                      <span className="block text-[16px] text-ink-900">{RESERVATION_STATUS_LABELS[ev.toStatus as ReservationStatus] ?? ev.toStatus}</span>
+                      <span className="block text-[14px] text-ink-500">
+                        {formatDateTime(ev.createdAt, tz)} · {ev.actorName || (ev.actorType === 'guest' ? 'Client' : ev.actorType === 'connector' ? 'Automatique' : ev.actorType === 'system' ? 'Système' : 'Équipe')}
+                      </span>
+                    </span>
                   </li>
                 ))}
               </ol>
             )}
           </SectionCard>
-
-          <p className="px-1 text-[13px] text-ink-400">
-            Property date today: {formatDate(today, { year: true })} ({tz}). {detail.publicToken ? 'Réservation en ligne : le client a un lien pour la gérer.' : 'Créée par l\'équipe.'}
-          </p>
         </div>
       </div>
 
