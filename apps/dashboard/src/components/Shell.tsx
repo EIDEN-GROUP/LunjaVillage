@@ -3,10 +3,8 @@ import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate, useSearchPar
 import {
   GraduationCap,
   Plus,
-  BarChart3,
   Bell,
   BellOff,
-  Boxes,
   CalendarDays,
   CalendarRange,
   CheckCheck,
@@ -20,14 +18,9 @@ import {
   Search,
   Settings,
   Layers,
-  Share2,
   ShieldCheck,
-  Sparkles,
-  Tags,
   User,
   Users,
-  Wallet,
-  Wrench,
   X,
   type LucideIcon,
 } from 'lucide-react';
@@ -92,17 +85,18 @@ export const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
-    label: 'Plus',
+    label: 'Clients',
     items: [
       { to: '/guests', label: 'Clients', icon: Users, permission: 'guests:read', isActive: startsWith('/guests') },
-      { to: '/contact-messages', label: 'Messages', icon: MessageSquare, permission: 'overview:read', isActive: startsWith('/contact-messages') },
-      { to: '/maintenance', label: 'Maintenance', icon: Wrench, permission: 'maintenance:read', isActive: startsWith('/maintenance') },
-      { to: '/rates', label: 'Tarifs', icon: Tags, permission: 'rates:read', isActive: startsWith('/rates') },
-      { to: '/inventory', label: 'Logements', icon: Boxes, permission: 'inventory:read', isActive: startsWith('/inventory') },
-      { to: '/finance', label: 'Finances', icon: Wallet, permission: 'finance:read', isActive: startsWith('/finance') },
-      { to: '/distribution', label: 'Canaux de vente', icon: Share2, permission: 'channels:read', isActive: startsWith('/distribution') },
-      { to: '/reports', label: 'Rapports', icon: BarChart3, permission: 'reports:read', isActive: startsWith('/reports') },
-      { to: '/settings', label: 'Réglages', icon: Settings, permission: ['settings:manage', 'users:manage', 'audit:read'], isActive: startsWith('/settings') },
+      { to: '/contact-messages', label: 'Messages du site', icon: MessageSquare, permission: 'overview:read', isActive: startsWith('/contact-messages') },
+    ],
+  },
+  // Tarifs, Logements, Finances, Canaux, Rapports, Maintenance, Ménage stay in the system (and their URLs work)
+  // but are left out of the menu: version 1 keeps only what the desk uses every day.
+  {
+    label: 'Réglages',
+    items: [
+      { to: '/settings', label: 'Réglages', icon: Settings, permission: ['settings:manage', 'users:manage'], isActive: startsWith('/settings') },
     ],
   },
 ];
@@ -203,7 +197,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
       <nav className="scroll-thin min-h-0 flex-1 space-y-5 overflow-y-auto px-3 pt-2 pb-4" aria-label="Menu principal">
         {groups.map((group) => (
           <div key={group.label}>
-            <div className="mb-2 px-3 text-[14px] text-ink-400">{group.label}</div>
+            <div className="mb-2 px-3 text-[14px] text-ink-400">{group.items.length > 1 ? group.label : ''}</div>
             <ul className="space-y-0.5">
               {group.items.map((item) => {
                 const active = item.isActive(location.pathname);
