@@ -24,8 +24,6 @@ import {
   X,
   type LucideIcon,
   Globe,
-  BedDouble,
-  Plane,
 } from 'lucide-react';
 import type { ContactMessageRow, NotificationRow, OverviewData, Permission, SearchResults } from '@lunja/contracts';
 import { useAuth, useSessionUser } from '../auth/AuthContext';
@@ -35,6 +33,7 @@ import { GuideProvider, useGuide } from '../guide/GuideContext';
 import { cn } from '../lib/cn';
 import { loginPortalHref, shouldUseLoginPortal } from '../lib/authUrls';
 import { formatDateLong, relativeTime, roleLabel, titleCase, todayInTz } from '../lib/format';
+import { BookingLogo, ExpediaLogo } from './ChannelLogos';
 import logoNavy from '../assets/horizontal-navy.svg';
 import { useAsync, useClickOutside, useDebounced } from '../lib/hooks';
 import { Avatar, Badge, Button, EmptyState, NoAccess, ReservationStatusBadge, Spinner } from './ui';
@@ -91,8 +90,8 @@ export const NAV_GROUPS: NavGroup[] = [
     label: 'Canaux',
     items: [
       { to: '/canaux/site', label: 'Site web', icon: Globe, permission: 'reservations:read', isActive: startsWith('/canaux/site') },
-      { to: '/canaux/booking', label: 'Booking.com', icon: BedDouble, permission: 'reservations:read', isActive: startsWith('/canaux/booking') },
-      { to: '/canaux/expedia', label: 'Expedia', icon: Plane, permission: 'reservations:read', isActive: startsWith('/canaux/expedia') },
+      { to: '/canaux/booking', label: 'Booking.com', icon: BookingLogo as unknown as LucideIcon, permission: 'reservations:read', isActive: startsWith('/canaux/booking') },
+      { to: '/canaux/expedia', label: 'Expedia', icon: ExpediaLogo as unknown as LucideIcon, permission: 'reservations:read', isActive: startsWith('/canaux/expedia') },
     ],
   },
   {

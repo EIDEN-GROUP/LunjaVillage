@@ -5,6 +5,8 @@ import type { AllocationBoard, ReservationSummary } from '@lunja/contracts';
 import { api, apiList } from '../lib/api';
 import { addDays, formatDate, formatMoney, localized, todayInTz } from '../lib/format';
 import { useAsync } from '../lib/hooks';
+import { BookingLogo, ExpediaLogo } from '../components/ChannelLogos';
+import { Globe } from 'lucide-react';
 import { useSessionUser } from '../auth/AuthContext';
 import {
   Card,
@@ -121,7 +123,7 @@ export default function ChannelPanelPage() {
               k === key ? 'bg-ink-900 text-white' : 'bg-white text-ink-800 hover:bg-ink-100'
             }`}
           >
-            <span className="h-3 w-3 rounded-full" style={{ background: CHANNEL_PANELS[k].tint }} />
+            <ChannelMark k={k} size={22} />
             {CHANNEL_PANELS[k].name}
           </Link>
         ))}
@@ -130,7 +132,10 @@ export default function ChannelPanelPage() {
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-[1.4fr_1fr] [&>*]:min-w-0">
         {/* hero card in the channel's colour */}
         <div className="rounded-[28px] p-7 md:p-9" style={{ background: cfg.tint }}>
-          <p className="text-[17px] text-ink-800">{cfg.name}</p>
+          <p className="flex items-center gap-3 text-[17px] text-ink-800">
+            <ChannelMark k={key} size={34} />
+            {cfg.name}
+          </p>
           <h1 className="mt-3 text-[clamp(2rem,3.6vw,3rem)] leading-[1.1] tracking-tight text-ink-900">
             {upcoming.loading && !upcoming.data ? '…' : up.length}{' '}
             {up.length === 1 ? 'réservation à venir' : 'réservations à venir'}
@@ -254,5 +259,15 @@ function Stat({ icon: Icon, label, value, small }: { icon: typeof Inbox; label: 
         {value}
       </span>
     </Card>
+  );
+}
+
+function ChannelMark({ k, size }: { k: ChannelPanelKey; size: number }) {
+  if (k === 'booking') return <BookingLogo size={size} />;
+  if (k === 'expedia') return <ExpediaLogo size={size} />;
+  return (
+    <span className="inline-flex items-center justify-center rounded-full bg-[#C9BBF7] text-ink-900" style={{ width: size, height: size }}>
+      <Globe size={Math.round(size * 0.6)} aria-hidden />
+    </span>
   );
 }
