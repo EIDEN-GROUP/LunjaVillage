@@ -280,7 +280,7 @@ export function NewReservationDrawer({
             <Field label="Langue" error={fe('guest.preferredLanguage')}>
               <Select value={language} onChange={(e) => setLanguage(e.target.value)}>
                 {LOCALES.map((l) => (
-                  <option key={l} value={l}>{l === 'fr' ? 'French' : l === 'en' ? 'English' : 'Arabic'}</option>
+                  <option key={l} value={l}>{l === 'fr' ? 'Français' : l === 'en' ? 'Anglais' : 'Arabe'}</option>
                 ))}
               </Select>
             </Field>

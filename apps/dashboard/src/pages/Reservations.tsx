@@ -188,7 +188,36 @@ export default function ReservationsPage() {
             action={hasFilters ? <Button size="sm" onClick={clearFilters}>Effacer les filtres</Button> : can('reservations:write') ? <Button size="sm" variant="primary" icon={CalendarPlus} onClick={() => setDrawerOpen(true)}>Nouvelle réservation</Button> : undefined}
           />
         ) : (
-          <div className={cn('scroll-thin overflow-x-auto transition-opacity', list.loading && 'opacity-60')}>
+          <>
+          {/* Phone: one card per booking */}
+          <ul className={cn('space-y-2 px-3 pb-2 md:hidden', list.loading && 'opacity-60')}>
+            {rows.map((r) => (
+              <li key={r.id}>
+                <button
+                  type="button"
+                  onClick={() => navigate(`/reservations/${r.id}`)}
+                  className="w-full rounded-[20px] bg-canvas p-4 text-left transition-colors active:bg-ink-100"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <span className="min-w-0">
+                      <span className="block truncate text-[17px] text-ink-900">{r.guest.firstName} {r.guest.lastName}</span>
+                      <span className="block truncate text-[15px] text-ink-600">{localized(r.unitType.name)}</span>
+                    </span>
+                    <span className="shrink-0 text-right text-[17px] text-ink-900 tabular-nums">{formatMoney(r.totalMinor, r.currency, { decimals: 'never' })}</span>
+                  </div>
+                  <div className="mt-2 text-[15px] text-ink-700 tabular-nums">
+                    {formatDate(r.checkIn)} → {formatDate(r.checkOut)} · {r.nights} {r.nights === 1 ? 'nuit' : 'nuits'}
+                  </div>
+                  <div className="mt-3 flex flex-wrap items-center gap-2">
+                    <ReservationStatusBadge status={r.status} />
+                    <PaymentStatusBadge status={r.paymentStatus} />
+                    <span className="ml-auto text-[14px] text-ink-500">{r.reference}</span>
+                  </div>
+                </button>
+              </li>
+            ))}
+          </ul>
+          <div className={cn('scroll-thin hidden overflow-x-auto transition-opacity md:block', list.loading && 'opacity-60')}>
             <table className="w-full min-w-[1040px] border-collapse">
               <thead className="sticky top-0 z-10">
                 <tr>
@@ -253,6 +282,7 @@ export default function ReservationsPage() {
               </tbody>
             </table>
           </div>
+          </>
         )}
         {meta && rows.length > 0 ? (
           <Pagination page={meta.page ?? page} pageSize={meta.pageSize ?? PAGE_SIZE} total={meta.total} onPage={setPage} />

@@ -619,36 +619,36 @@ export default function AllocationPage() {
       ) : null}
 
       {/* Summary tiles */}
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Card className="p-3.5">
-          <div className="text-[13px] font-medium text-ink-400 ">Presque complet (7 nuits)</div>
-          <div className={cn('mt-1 text-2xl font-medium tabular-nums', criticalCount > 0 ? 'text-danger-700' : 'text-ink-900')}>{criticalCount}</div>
-          <div className="text-[13px] text-ink-500">≥ {settings?.criticalPercent ?? 95}% rempli : arrêt des ventes ou transfert urgent</div>
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
+        <Card className="flex flex-col p-6">
+          <div className="text-[16px] text-ink-700">Presque complet (7 nuits)</div>
+          <div className={cn('mt-4 text-[clamp(2rem,2.6vw,2.6rem)] leading-none tracking-tight tabular-nums', criticalCount > 0 ? 'text-danger-700' : 'text-ink-900')}>{criticalCount}</div>
+          <div className="mt-auto pt-4 text-[14px] text-ink-500">≥ {settings?.criticalPercent ?? 95}% rempli : arrêt des ventes ou transfert urgent</div>
         </Card>
-        <Card className="p-3.5">
-          <div className="text-[13px] font-medium text-ink-400 ">Transferts conseillés (7 nuits)</div>
-          <div className={cn('mt-1 text-2xl font-medium tabular-nums', suggestCount > 0 ? 'text-clay-600' : 'text-ink-900')}>{suggestCount}</div>
-          <div className="text-[13px] text-ink-500">≥ {settings?.suggestPercent ?? 85}% rempli, un autre canal a des logements libres</div>
+        <Card className="flex flex-col p-6">
+          <div className="text-[16px] text-ink-700">Transferts conseillés (7 nuits)</div>
+          <div className={cn('mt-4 text-[clamp(2rem,2.6vw,2.6rem)] leading-none tracking-tight tabular-nums', suggestCount > 0 ? 'text-clay-600' : 'text-ink-900')}>{suggestCount}</div>
+          <div className="mt-auto pt-4 text-[14px] text-ink-500">≥ {settings?.suggestPercent ?? 85}% rempli, un autre canal a des logements libres</div>
         </Card>
-        <Card className="p-3.5">
-          <div className="text-[13px] font-medium text-ink-400 ">À valider</div>
-          <div className={cn('mt-1 text-2xl font-medium tabular-nums', pendingTransfers.length > 0 ? 'text-warn-700' : 'text-ink-900')}>{pendingTransfers.length}</div>
-          <div className="text-[13px] text-ink-500">Transferts proposés en attente</div>
+        <Card className="flex flex-col p-6">
+          <div className="text-[16px] text-ink-700">À valider</div>
+          <div className={cn('mt-4 text-[clamp(2rem,2.6vw,2.6rem)] leading-none tracking-tight tabular-nums', pendingTransfers.length > 0 ? 'text-warn-700' : 'text-ink-900')}>{pendingTransfers.length}</div>
+          <div className="mt-auto pt-4 text-[14px] text-ink-500">Transferts proposés en attente</div>
         </Card>
-        <Card className="p-3.5">
-          <div className="text-[13px] font-medium text-ink-400 ">Transferts actifs</div>
-          <div className="mt-2 flex items-center gap-2">
+        <Card className="flex flex-col p-6">
+          <div className="text-[16px] text-ink-700">Transferts actifs</div>
+          <div className="mt-4 flex items-center gap-3">
             <Toggle
               checked={settings?.transfersEnabled ?? true}
               onChange={(v) => void toggleKillSwitch(v)}
               label={settings?.transfersEnabled ? 'Transferts actifs, cliquez pour mettre en pause' : 'Transferts en pause, cliquez pour réactiver'}
               disabled={!canWrite || togglingKill || !settings}
             />
-            <span className={cn('text-[14px] font-medium', settings?.transfersEnabled ? 'text-ink-800' : 'text-danger-700')}>
+            <span className={cn('text-[22px]', settings?.transfersEnabled ? 'text-ink-800' : 'text-danger-700')}>
               {settings?.transfersEnabled ? 'Actifs' : 'En pause'}
             </span>
           </div>
-          <div className="mt-1 text-[13px] text-ink-500">Arrêter tous les transferts tout de suite</div>
+          <div className="mt-auto pt-4 text-[14px] text-ink-500">Arrêter tous les transferts tout de suite</div>
         </Card>
       </div>
 
