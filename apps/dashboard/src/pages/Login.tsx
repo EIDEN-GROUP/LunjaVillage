@@ -125,7 +125,7 @@ export default function LoginPage() {
         <img src={villagePhoto} alt="Lunja Village vu du ciel au coucher du soleil, face à l'océan" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: '50% 42%' }} />
         <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
         <div className="absolute inset-x-0 bottom-0 p-10 xl:p-12 text-white">
-          <p className="max-w-[16ch] text-[clamp(2.2rem,3.4vw,3.2rem)] leading-[1.08] tracking-tight">Tout le village, au même endroit.</p>
+          <p className="max-w-[14ch] font-display text-[clamp(3rem,5vw,4.6rem)] leading-[0.98] uppercase">Tout le village, au même endroit.</p>
           <p className="mt-4 max-w-[40ch] text-[17px] leading-relaxed text-white/85">Réservations, arrivées, calendriers et canaux de Lunja Village, à Imi Ouaddar.</p>
         </div>
       </aside>
@@ -183,7 +183,7 @@ export default function LoginPage() {
               </>
             ) : (
               <>
-                <h1 className="text-[clamp(2.2rem,3vw,2.8rem)] leading-[1.08] tracking-tight text-ink-900">Bon retour</h1>
+                <h1 className="text-[clamp(2.8rem,4vw,3.6rem)] text-ink-900">Bon retour</h1>
                 <p className="mt-3 text-[17px] leading-relaxed text-ink-600">
                   Connectez‑vous avec votre compte équipe.
                 </p>
