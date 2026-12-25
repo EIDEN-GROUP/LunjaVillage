@@ -35,24 +35,9 @@ import {
   X,
   type LucideIcon,
 } from 'lucide-react';
-import {
-  CHANNEL_HEALTH_LABELS,
-  DECLARATION_STATUS_LABELS,
-  HOUSEKEEPING_STATUS_LABELS,
-  PAYMENT_STATUS_LABELS,
-  PRIORITY_LABELS,
-  RESERVATION_STATUS_LABELS,
-  TICKET_STATUS_LABELS,
-  UNIT_STATUS_LABELS,
-  type ChannelHealth,
-  type DeclarationStatus,
-  type HousekeepingStatus,
-  type PaymentStatus,
-  type Priority,
-  type ReservationStatus,
-  type TicketStatus,
-  type UnitStatus,
-} from '@lunja/contracts';
+import { type ChannelHealth, type DeclarationStatus, type HousekeepingStatus, type PaymentStatus, type Priority, type ReservationStatus, type TicketStatus, type UnitStatus } from '@lunja/contracts';
+import { CHANNEL_HEALTH_LABELS, DECLARATION_STATUS_LABELS, PRIORITY_LABELS, TICKET_STATUS_LABELS } from '../lib/labels-fr';
+import { HOUSEKEEPING_STATUS_LABELS, PAYMENT_STATUS_LABELS, RESERVATION_STATUS_LABELS, UNIT_STATUS_LABELS } from '../lib/labels-fr';
 import { cn } from '../lib/cn';
 import { TASK_STATUS_LABELS } from '../lib/format';
 import { ApiError, errorMessage } from '../lib/api';
@@ -74,7 +59,7 @@ const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
 const BUTTON_SIZES: Record<ButtonSize, string> = {
   xs: 'h-7 px-2 text-xs gap-1 rounded-md',
   sm: 'h-8 px-2.5 text-xs gap-1.5 rounded-lg',
-  md: 'h-9 px-3.5 text-[13px] gap-1.5 rounded-lg',
+  md: 'h-9 px-3.5 text-[15px] gap-1.5 rounded-lg',
 };
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -223,7 +208,7 @@ export function Checkbox({
         onChange={(e) => onChange(e.target.checked)}
         className="mt-0.5 h-4 w-4 shrink-0 rounded border-ink-300 accent-[#0f6b78] disabled:opacity-50"
       />
-      <label htmlFor={id} className="min-w-0 cursor-pointer select-none text-[13px] text-ink-800">
+      <label htmlFor={id} className="min-w-0 cursor-pointer select-none text-[15px] text-ink-800">
         {label}
         {hint ? <span className="mt-0.5 block text-xs text-ink-500">{hint}</span> : null}
       </label>
@@ -292,7 +277,7 @@ export function SectionCard({
       {title || action ? (
         <header className="flex flex-wrap items-center justify-between gap-2 border-b border-ink-200/60 px-4 py-3">
           <div className="min-w-0">
-            {title ? <h2 className="text-[13px] font-bold tracking-tight text-ink-900">{title}</h2> : null}
+            {title ? <h2 className="text-[15px] font-bold tracking-tight text-ink-900">{title}</h2> : null}
             {subtitle ? <p className="mt-0.5 text-xs text-ink-500">{subtitle}</p> : null}
           </div>
           {action ? <div className="flex items-center gap-2">{action}</div> : null}
@@ -318,7 +303,7 @@ export function PageHeader({
     <div className={cn('mb-5 flex flex-wrap items-end justify-between gap-3', className)}>
       <div className="min-w-0">
         <h1 className="text-2xl font-extrabold tracking-tight text-ink-900">{title}</h1>
-        {subtitle ? <p className="mt-1 max-w-2xl text-[13px] text-ink-500">{subtitle}</p> : null}
+        {subtitle ? <p className="mt-1 max-w-2xl text-[15px] text-ink-500">{subtitle}</p> : null}
       </div>
       {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
     </div>
@@ -404,7 +389,7 @@ export function Badge({
     <span
       title={title}
       className={cn(
-        'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold whitespace-nowrap ring-1 ring-inset',
+        'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[13px] font-bold whitespace-nowrap ring-1 ring-inset',
         BADGE_TONES[tone],
         className,
       )}
@@ -509,9 +494,9 @@ export function Spinner({ size = 16, className }: { size?: number; className?: s
   return <Loader2 size={size} className={cn('animate-spin text-ink-400', className)} aria-hidden />;
 }
 
-export function LoadingBlock({ label = 'Loading…' }: { label?: string }) {
+export function LoadingBlock({ label = 'Chargement…' }: { label?: string }) {
   return (
-    <div className="flex items-center justify-center gap-2 py-10 text-[13px] text-ink-500">
+    <div className="flex items-center justify-center gap-2 py-10 text-[15px] text-ink-500">
       <Spinner />
       {label}
     </div>
@@ -524,7 +509,7 @@ export function Skeleton({ className }: { className?: string }) {
 
 export function TableSkeleton({ rows = 6, cols = 6 }: { rows?: number; cols?: number }) {
   return (
-    <div className="divide-y divide-ink-100" aria-label="Loading table" role="status">
+    <div className="divide-y divide-ink-100" aria-label="Chargement" role="status">
       {Array.from({ length: rows }).map((_, r) => (
         <div key={r} className="flex items-center gap-4 px-4 py-3">
           {Array.from({ length: cols }).map((__, c) => (
@@ -569,7 +554,7 @@ export function EmptyState({
         <Icon size={20} aria-hidden />
       </div>
       <p className="text-sm font-bold text-ink-800">{title}</p>
-      {description ? <p className="mt-1 max-w-sm text-[13px] text-ink-500">{description}</p> : null}
+      {description ? <p className="mt-1 max-w-sm text-[15px] text-ink-500">{description}</p> : null}
       {action ? <div className="mt-4">{action}</div> : null}
     </div>
   );
@@ -584,19 +569,19 @@ export function ErrorState({ error, onRetry, compact }: { error: unknown; onRetr
         {isForbidden ? <ShieldAlert size={20} aria-hidden /> : <AlertTriangle size={20} aria-hidden />}
       </div>
       <p className="text-sm font-bold text-ink-800">
-        {isForbidden ? 'You do not have access to this' : isNotFound ? 'Not found' : 'Could not load this data'}
+        {isForbidden ? 'Vous n\'avez pas accès à cette page' : isNotFound ? 'Introuvable' : 'Impossible de charger ces données'}
       </p>
-      <p className="mt-1 max-w-md text-[13px] text-ink-500">{errorMessage(error)}</p>
+      <p className="mt-1 max-w-md text-[15px] text-ink-500">{errorMessage(error)}</p>
       {onRetry && !isForbidden && !isNotFound ? (
         <Button size="sm" className="mt-4" onClick={onRetry}>
-          Try again
+          Réessayer
         </Button>
       ) : null}
     </div>
   );
 }
 
-export function NoAccess({ title = 'No access', description }: { title?: string; description?: string }) {
+export function NoAccess({ title = 'Accès refusé', description }: { title?: string; description?: string }) {
   return (
     <div className="mx-auto mt-10 max-w-md">
       <Card className="p-8 text-center">
@@ -604,8 +589,8 @@ export function NoAccess({ title = 'No access', description }: { title?: string;
           <ShieldAlert size={22} aria-hidden />
         </div>
         <h1 className="text-lg font-extrabold tracking-tight text-ink-900">{title}</h1>
-        <p className="mt-1.5 text-[13px] text-ink-500">
-          {description ?? 'Your role does not include permission for this area. Ask a general manager if you need access.'}
+        <p className="mt-1.5 text-[15px] text-ink-500">
+          {description ?? 'Votre rôle ne donne pas accès à cette page. Demandez à la direction.'}
         </p>
       </Card>
     </div>
@@ -666,14 +651,14 @@ export function Tabs<T extends string>({
             aria-selected={active}
             onClick={() => onChange(t.id)}
             className={cn(
-              'relative -mb-px inline-flex shrink-0 items-center gap-1.5 border-b-2 px-3 py-2.5 text-[13px] font-semibold whitespace-nowrap transition-colors',
+              'relative -mb-px inline-flex shrink-0 items-center gap-1.5 border-b-2 px-3 py-2.5 text-[15px] font-semibold whitespace-nowrap transition-colors',
               active ? 'border-primary-600 text-primary-700' : 'border-transparent text-ink-500 hover:border-ink-200 hover:text-ink-800',
             )}
           >
             {Icon ? <Icon size={14} aria-hidden /> : null}
             {t.label}
             {t.count !== undefined ? (
-              <span className={cn('rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums', active ? 'bg-primary-100 text-primary-700' : 'bg-ink-100 text-ink-500')}>
+              <span className={cn('rounded-full px-1.5 py-0.5 text-[13px] font-bold tabular-nums', active ? 'bg-primary-100 text-primary-700' : 'bg-ink-100 text-ink-500')}>
                 {t.count}
               </span>
             ) : null}
@@ -707,7 +692,7 @@ export function SegmentedControl<T extends string>({
           onClick={() => onChange(o.id)}
           className={cn(
             'rounded-md font-semibold whitespace-nowrap transition-colors',
-            size === 'sm' ? 'px-2 py-1 text-[11px]' : 'px-2.5 py-1.5 text-xs',
+            size === 'sm' ? 'px-2 py-1 text-[13px]' : 'px-2.5 py-1.5 text-xs',
             o.id === value ? 'bg-white text-ink-900 shadow-sm' : 'text-ink-500 hover:text-ink-800',
           )}
         >
@@ -738,14 +723,14 @@ export function Pagination({
   return (
     <div className={cn('flex flex-wrap items-center justify-between gap-2 border-t border-ink-200/60 px-4 py-2.5 text-xs text-ink-500', className)}>
       <span className="tabular-nums">
-        Showing <strong className="font-semibold text-ink-800">{from}–{to}</strong> of <strong className="font-semibold text-ink-800">{total}</strong>
+        Affiche <strong className="font-semibold text-ink-800">{from}–{to}</strong> sur <strong className="font-semibold text-ink-800">{total}</strong>
       </span>
       <div className="flex items-center gap-1">
-        <IconButton label="Previous page" icon={ChevronLeft} size="sm" variant="secondary" disabled={page <= 1} onClick={() => onPage(page - 1)} />
+        <IconButton label="Page précédente" icon={ChevronLeft} size="sm" variant="secondary" disabled={page <= 1} onClick={() => onPage(page - 1)} />
         <span className="px-2 tabular-nums">
           Page {page} / {totalPages}
         </span>
-        <IconButton label="Next page" icon={ChevronRight} size="sm" variant="secondary" disabled={page >= totalPages} onClick={() => onPage(page + 1)} />
+        <IconButton label="Page suivante" icon={ChevronRight} size="sm" variant="secondary" disabled={page >= totalPages} onClick={() => onPage(page + 1)} />
       </div>
     </div>
   );
@@ -765,7 +750,7 @@ export function Avatar({ name, size = 'md', className }: { name: string; size?: 
     <span
       className={cn(
         'inline-flex shrink-0 items-center justify-center rounded-full bg-primary-50 font-bold text-primary-700 ring-1 ring-primary-100',
-        size === 'sm' ? 'h-7 w-7 text-[10px]' : size === 'lg' ? 'h-11 w-11 text-sm' : 'h-8 w-8 text-[11px]',
+        size === 'sm' ? 'h-7 w-7 text-[13px]' : size === 'lg' ? 'h-11 w-11 text-sm' : 'h-8 w-8 text-[13px]',
         className,
       )}
       aria-hidden
@@ -782,8 +767,8 @@ export function DL({ children, className, cols = 2 }: { children: ReactNode; cla
 export function DLItem({ label, children, className }: { label: ReactNode; children: ReactNode; className?: string }) {
   return (
     <div className={cn('min-w-0', className)}>
-      <dt className="text-[11px] font-semibold tracking-wide text-ink-500 uppercase">{label}</dt>
-      <dd className="mt-0.5 text-[13px] break-words text-ink-900">{children}</dd>
+      <dt className="text-[13px] font-semibold tracking-wide text-ink-500 uppercase">{label}</dt>
+      <dd className="mt-0.5 text-[15px] break-words text-ink-900">{children}</dd>
     </div>
   );
 }
@@ -810,7 +795,7 @@ export function SummaryTile({ label, value, tone = 'default', icon: Icon }: { la
         </span>
       ) : null}
       <div className="min-w-0">
-        <div className="line-clamp-2 text-[11px] leading-tight font-semibold text-ink-500">{label}</div>
+        <div className="line-clamp-2 text-[13px] leading-tight font-semibold text-ink-500">{label}</div>
         <div className={cn('mt-0.5 text-lg leading-tight font-extrabold tabular-nums', tones[tone])}>{value}</div>
       </div>
     </div>

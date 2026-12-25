@@ -1,23 +1,24 @@
 @import 'tailwindcss';
 
 @theme {
-  --color-ink-950: #0e1422;
-  --color-ink-900: #141a29;
-  --color-ink-800: #1d2639;
-  --color-ink-700: #26324a;
-  --color-ink-600: #3a4763;
-  --color-ink-500: #5b6780;
-  --color-ink-400: #8591a8;
-  --color-ink-300: #b3bccd;
-  --color-ink-200: #d7dde8;
-  --color-ink-100: #eceff5;
-  --color-canvas: #f6f4ef;
+  /* v7 Lunja palette: navy #173D68, light blue #8CAEC4, tint #E2EBF1 */
+  --color-ink-950: #0b2240;
+  --color-ink-900: #173d68;
+  --color-ink-800: #1f4a7a;
+  --color-ink-700: #2a5683;
+  --color-ink-600: #3d6189;
+  --color-ink-500: #4c6c8f;
+  --color-ink-400: #7f9fb9;
+  --color-ink-300: #a9c1d3;
+  --color-ink-200: #cfdde8;
+  --color-ink-100: #e2ebf1;
+  --color-canvas: #f2f6f9;
   --color-surface: #ffffff;
-  --color-primary-700: #0c5661;
-  --color-primary-600: #0f6b78;
-  --color-primary-500: #148296;
-  --color-primary-100: #d9edef;
-  --color-primary-50: #edf7f8;
+  --color-primary-700: #0f2d50;
+  --color-primary-600: #173d68;
+  --color-primary-500: #24538a;
+  --color-primary-100: #e2ebf1;
+  --color-primary-50: #eef3f7;
   --color-clay-600: #9a4836;
   --color-clay-500: #b45a46;
   --color-clay-100: #f8e8e2;
@@ -32,9 +33,14 @@
   --color-danger-100: #fbe4e0;
   --color-info-700: #1a4f86;
   --color-info-100: #dcecfb;
-  --font-sans: 'Manrope Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-display: 'Fraunces Variable', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'League Gothic', 'Arial Narrow', sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* never small: xs is 14px, sm is 15px */
+  --text-xs: 0.875rem;
+  --text-xs--line-height: 1.35;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.45;
 }
 
 @layer base {
@@ -46,8 +52,8 @@
     background-color: var(--color-canvas);
     color: var(--color-ink-900);
     font-family: var(--font-sans);
-    font-size: 14px;
-    line-height: 1.45;
+    font-size: 16px;
+    line-height: 1.5;
   }
   :focus-visible {
     outline: 2px solid var(--color-primary-500);
@@ -75,7 +81,7 @@
     border: 1px solid var(--color-ink-200);
     background: #fff;
     padding: 0 0.7rem;
-    font-size: 13px;
+    font-size: 15px;
     color: var(--color-ink-900);
     transition: border-color 120ms ease, box-shadow 120ms ease;
   }
@@ -88,7 +94,7 @@
   .input:focus {
     outline: none;
     border-color: var(--color-primary-500);
-    box-shadow: 0 0 0 3px rgba(20, 130, 150, 0.16);
+    box-shadow: 0 0 0 3px rgba(23, 61, 104, 0.16);
   }
   .input:disabled {
     background: var(--color-ink-100);
@@ -114,7 +120,7 @@
   .label {
     display: block;
     margin-bottom: 0.3rem;
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 600;
     color: var(--color-ink-600);
   }
@@ -126,7 +132,7 @@
   }
   .th {
     text-align: left;
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 700;
     letter-spacing: 0.04em;
     text-transform: uppercase;
@@ -138,7 +144,7 @@
   }
   .td {
     padding: 0.55rem 0.85rem;
-    font-size: 13px;
+    font-size: 15px;
     vertical-align: middle;
     border-bottom: 1px solid color-mix(in srgb, var(--color-ink-200) 55%, transparent);
   }
@@ -201,4 +207,12 @@
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* League Gothic has one weight: never fake bold, always set in capitals like the website */
+.font-display {
+  font-weight: 400 !important;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  line-height: 0.95;
 }

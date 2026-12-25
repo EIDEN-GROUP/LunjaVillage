@@ -96,10 +96,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                   <Icon size={14} aria-hidden />
                 </span>
                 <div className="min-w-0 flex-1 pt-0.5">
-                  <p className="text-[13px] leading-snug font-bold text-ink-900">{t.message}</p>
+                  <p className="text-[15px] leading-snug font-bold text-ink-900">{t.message}</p>
                   {t.description ? <p className="mt-0.5 text-xs leading-snug break-words text-ink-500">{t.description}</p> : null}
                 </div>
-                <button type="button" onClick={() => dismiss(t.id)} className="rounded-md p-1 text-ink-400 hover:bg-ink-100 hover:text-ink-700" aria-label="Dismiss notification">
+                <button type="button" onClick={() => dismiss(t.id)} className="rounded-md p-1 text-ink-400 hover:bg-ink-100 hover:text-ink-700" aria-label="Fermer l'alerte">
                   <X size={14} aria-hidden />
                 </button>
               </div>
@@ -223,7 +223,7 @@ export function Modal({ open, onClose, title, description, children, footer, siz
             </h2>
             {description ? <p className="mt-0.5 text-xs text-ink-500">{description}</p> : null}
           </div>
-          <IconButton label="Close dialog" icon={X} size="sm" onClick={onClose} disabled={busy} />
+          <IconButton label="Fermer" icon={X} size="sm" onClick={onClose} disabled={busy} />
         </header>
         <div className="scroll-thin min-h-0 flex-1 overflow-y-auto px-5 py-4">{children}</div>
         {footer ? <footer className="flex flex-wrap items-center justify-end gap-2 border-t border-ink-200/70 bg-canvas/50 px-5 py-3">{footer}</footer> : null}
@@ -269,7 +269,7 @@ export function Drawer({ open, onClose, title, description, children, footer, si
             </h2>
             {description ? <p className="mt-0.5 text-xs text-ink-500">{description}</p> : null}
           </div>
-          <IconButton label="Close panel" icon={X} size="sm" onClick={onClose} disabled={busy} />
+          <IconButton label="Fermer" icon={X} size="sm" onClick={onClose} disabled={busy} />
         </header>
         <div className="scroll-thin min-h-0 flex-1 overflow-y-auto px-5 py-4">{children}</div>
         {footer ? <footer className="flex flex-wrap items-center justify-end gap-2 border-t border-ink-200/70 bg-canvas/60 px-5 py-3">{footer}</footer> : null}
@@ -324,7 +324,7 @@ export function ConfirmDialog({
       {tone === 'danger' ? (
         <div className="mb-3 flex items-start gap-2 rounded-lg bg-danger-100/60 px-3 py-2 text-xs text-danger-700">
           <TriangleAlert size={14} className="mt-0.5 shrink-0" aria-hidden />
-          <span>This action is recorded in the audit log.</span>
+          <span>Cette action est enregistrée dans l'historique.</span>
         </div>
       ) : null}
       {children}

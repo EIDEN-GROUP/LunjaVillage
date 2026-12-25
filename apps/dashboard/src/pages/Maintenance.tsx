@@ -190,32 +190,32 @@ export default function MaintenancePage() {
                     <tr key={t.id} className="align-top hover:bg-primary-50/30">
                       <td className="td max-w-[320px]">
                         <div className="font-bold text-ink-900">{t.title}</div>
-                        {t.description ? <div className="mt-0.5 line-clamp-2 text-[12px] text-ink-500">{t.description}</div> : null}
-                        <div className="mt-1 text-[11px] text-ink-400">
+                        {t.description ? <div className="mt-0.5 line-clamp-2 text-[14px] text-ink-500">{t.description}</div> : null}
+                        <div className="mt-1 text-[13px] text-ink-400">
                           #{t.id.slice(0, 8)} · reported {formatDateTime(t.createdAt, tz)}{t.reportedByName ? ` by ${t.reportedByName}` : ''}
                         </div>
                         {t.resolutionNotes ? (
-                          <div className="mt-1.5 rounded-md bg-success-100/50 px-2 py-1 text-[11px] text-success-700"><strong>Resolution:</strong> {t.resolutionNotes}</div>
+                          <div className="mt-1.5 rounded-md bg-success-100/50 px-2 py-1 text-[13px] text-success-700"><strong>Resolution:</strong> {t.resolutionNotes}</div>
                         ) : null}
-                        {t.blockId ? <div className="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-danger-700"><Ban size={11} aria-hidden /> Unit blocked in inventory</div> : null}
+                        {t.blockId ? <div className="mt-1 inline-flex items-center gap-1 text-[13px] font-semibold text-danger-700"><Ban size={11} aria-hidden /> Unit blocked in inventory</div> : null}
                       </td>
                       <td className="td">
                         {t.unitCode ? (
                           <>
                             <div className="font-bold text-ink-900">Unit {t.unitCode}</div>
-                            <div className="text-[11px] text-ink-500">{localized(t.unitTypeName) || ''}</div>
+                            <div className="text-[13px] text-ink-500">{localized(t.unitTypeName) || ''}</div>
                           </>
                         ) : (
                           <span className="text-ink-500">—</span>
                         )}
-                        {t.location ? <div className="mt-0.5 text-[11px] text-ink-600">{t.location}</div> : null}
+                        {t.location ? <div className="mt-0.5 text-[13px] text-ink-600">{t.location}</div> : null}
                       </td>
                       <td className="td"><span className="text-ink-700">{TICKET_CATEGORY_LABELS[t.category] ?? t.category}</span></td>
                       <td className="td"><PriorityBadge status={t.priority} /></td>
                       <td className="td"><TicketStatusBadge status={t.status} /></td>
                       <td className="td">
                         {t.assignedToName ? (
-                          <span className="text-ink-800">{t.assignedToName}{mine ? <span className="ml-1 text-[11px] font-bold text-primary-700">(you)</span> : null}</span>
+                          <span className="text-ink-800">{t.assignedToName}{mine ? <span className="ml-1 text-[13px] font-bold text-primary-700">(you)</span> : null}</span>
                         ) : (
                           <span className="text-ink-400">Unassigned</span>
                         )}
@@ -252,7 +252,7 @@ export default function MaintenancePage() {
                             <Button size="xs" variant="ghost" icon={Pencil} disabled={busy} onClick={() => setEditTarget(t)} aria-label={`Edit ticket ${t.title}`} />
                           </div>
                         ) : (
-                          <span className="text-[11px] text-ink-400">Read only</span>
+                          <span className="text-[13px] text-ink-400">Read only</span>
                         )}
                       </td>
                     </tr>
@@ -264,7 +264,7 @@ export default function MaintenancePage() {
         )}
       </SectionCard>
 
-      {!canWrite ? <p className="mt-3 text-[11px] text-ink-500">Your role can view maintenance tickets but cannot change them.</p> : null}
+      {!canWrite ? <p className="mt-3 text-[13px] text-ink-500">Your role can view maintenance tickets but cannot change them.</p> : null}
 
       {newOpen ? <NewTicketModal open onClose={() => setNewOpen(false)} onCreated={() => list.reload()} /> : null}
       {resolveTarget ? <ResolveModal ticket={resolveTarget} today={today} currency={user.property.currency} onClose={() => setResolveTarget(null)} onDone={() => list.reload()} /> : null}
@@ -284,7 +284,7 @@ export default function MaintenancePage() {
         confirmLabel="Close ticket"
         description={closeTarget?.title}
       >
-        <p className="text-[13px] text-ink-700">Closing marks the work as finished and final. You can reopen it later if the issue returns.</p>
+        <p className="text-[15px] text-ink-700">Closing marks the work as finished and final. You can reopen it later if the issue returns.</p>
       </ConfirmDialog>
     </div>
   );
@@ -484,7 +484,7 @@ function ResolveModal({ ticket, today, currency, onClose, onDone }: { ticket: Ma
                 <Field label="Block until (end date, exclusive)" error={fieldErrors.blockEndDate} required>
                   <Input type="date" value={blockEndDate} min={today} onChange={(e) => setBlockEndDate(e.target.value)} invalid={!!fieldErrors.blockEndDate} />
                 </Field>
-                <p className="mt-1 text-[11px] text-ink-500">The unit is sellable again from this date. The block can be released early in Inventory → Blocks.</p>
+                <p className="mt-1 text-[13px] text-ink-500">The unit is sellable again from this date. The block can be released early in Inventory → Blocks.</p>
               </div>
             ) : null}
           </div>
@@ -582,7 +582,7 @@ function EditTicketModal({ ticket, userId, currency, onClose, onDone }: { ticket
         <Field label="Resolution notes" error={fieldErrors.resolutionNotes}>
           <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={3} maxLength={2000} />
         </Field>
-        <div className="flex items-start gap-2 text-[11px] text-ink-500">
+        <div className="flex items-start gap-2 text-[13px] text-ink-500">
           <Clock size={12} className="mt-0.5 shrink-0" aria-hidden />
           <span>Title, description, category and unit cannot be changed after creation. Resolve the ticket to add an inventory block.</span>
         </div>

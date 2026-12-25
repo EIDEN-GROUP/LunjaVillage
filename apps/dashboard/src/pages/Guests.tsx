@@ -44,7 +44,7 @@ export default function GuestsPage() {
     <div>
       <PageHeader
         title="Guests"
-        subtitle="Guest profiles, stay history and consent. Contact details are masked automatically for roles without PII access."
+        subtitle="Fiches clients et historique des séjours. Les coordonnées sont masquées selon votre rôle."
       />
 
       <Card className="mb-4 flex flex-wrap items-center gap-3 p-3">
@@ -52,13 +52,13 @@ export default function GuestsPage() {
           <Search size={15} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-ink-400" aria-hidden />
           <Input
             className="pl-9"
-            placeholder="Search name, email or phone…"
+            placeholder="Nom, e-mail ou téléphone…"
             value={search}
             onChange={(e) => { setSearch(e.target.value); setPage(1); }}
-            aria-label="Search guests"
+            aria-label="Rechercher un client"
           />
         </div>
-        <Checkbox checked={vip} onChange={(v) => { setVip(v); setPage(1); }} label="VIP only" />
+        <Checkbox checked={vip} onChange={(v) => { setVip(v); setPage(1); }} label="VIP uniquement" />
         <Checkbox checked={marketing} onChange={(v) => { setMarketing(v); setPage(1); }} label="Marketing consent" />
       </Card>
 
@@ -70,8 +70,8 @@ export default function GuestsPage() {
         <Card>
           <EmptyState
             icon={Users}
-            title="No guests found"
-            description={q ? `Nothing matches “${q}”. Try a shorter search or clear the filters.` : 'Guests appear here after their first booking — online or at the front desk.'}
+            title="Aucun client trouvé"
+            description={q ? `Nothing matches “${q}”. Try a shorter search or clear the filters.` : 'Les clients apparaissent ici après leur première réservation, en ligne ou à la réception.'}
           />
         </Card>
       ) : (
@@ -82,11 +82,11 @@ export default function GuestsPage() {
                 <tr>
                   <th className="th">Guest</th>
                   <th className="th">Contact</th>
-                  <th className="th">Country</th>
-                  <th className="th text-right">Stays</th>
+                  <th className="th">Pays</th>
+                  <th className="th text-right">Séjours</th>
                   <th className="th text-right">Lifetime value</th>
-                  <th className="th">Last stay</th>
-                  <th className="th">Flags</th>
+                  <th className="th">Dernier séjour</th>
+                  <th className="th">Repères</th>
                 </tr>
               </thead>
               <tbody>
@@ -103,23 +103,23 @@ export default function GuestsPage() {
                         <Avatar name={`${g.firstName} ${g.lastName}`} size="sm" />
                         <div>
                           <div className="font-bold text-ink-900">{g.firstName} {g.lastName}</div>
-                          <div className="text-[11px] text-ink-500">Guest since {formatDate(g.createdAt.slice(0, 10), { year: true, weekday: false })}</div>
+                          <div className="text-[13px] text-ink-500">Guest since {formatDate(g.createdAt.slice(0, 10), { year: true, weekday: false })}</div>
                         </div>
                       </div>
                     </td>
                     <td className="td">
-                      <div className="flex items-center gap-1.5 text-[12px] text-ink-700">
+                      <div className="flex items-center gap-1.5 text-[14px] text-ink-700">
                         <Mail size={12} className="text-ink-400" aria-hidden />
                         {displayContact(g.email, g.emailMasked) || '—'}
                       </div>
-                      <div className="mt-0.5 flex items-center gap-1.5 text-[12px] text-ink-600">
+                      <div className="mt-0.5 flex items-center gap-1.5 text-[14px] text-ink-600">
                         <Phone size={12} className="text-ink-400" aria-hidden />
                         {displayContact(g.phone, g.phoneMasked) || '—'}
                       </div>
                     </td>
                     <td className="td">
                       <span className="font-semibold">{g.country ?? '—'}</span>
-                      <div className="text-[11px] text-ink-500 uppercase">{g.preferredLanguage}</div>
+                      <div className="text-[13px] text-ink-500 uppercase">{g.preferredLanguage}</div>
                     </td>
                     <td className="td text-right font-bold tabular-nums">{g.stays ?? 0}</td>
                     <td className="td text-right font-semibold tabular-nums">{formatMoney(g.totalSpentMinor ?? 0)}</td>
@@ -127,7 +127,7 @@ export default function GuestsPage() {
                     <td className="td">
                       <div className="flex flex-wrap gap-1">
                         {g.vip ? <Badge tone="clay" icon={Crown}>VIP</Badge> : null}
-                        {g.marketingConsent ? <Badge tone="info" icon={Star}>Marketing</Badge> : null}
+                        {g.marketingConsent ? <Badge tone="info" icon={Star}>Newsletter</Badge> : null}
                         {!g.vip && !g.marketingConsent ? <span className="text-xs text-ink-400">—</span> : null}
                       </div>
                     </td>
@@ -139,7 +139,7 @@ export default function GuestsPage() {
           <Pagination page={page} pageSize={PAGE_SIZE} total={total} onPage={setPage} />
         </Card>
       )}
-      <p className="mt-3 text-[11px] text-ink-400">
+      <p className="mt-3 text-[13px] text-ink-400">
         Showing {guests.length} of {total} guest profiles · {relativeTime(new Date().toISOString())} refresh
       </p>
     </div>

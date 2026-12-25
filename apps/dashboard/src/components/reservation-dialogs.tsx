@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { PAYMENT_METHODS, PAYMENT_METHOD_LABELS, type PaymentMethod, type ReservationDetail, type ReservationSummary } from '@lunja/contracts';
+import { PAYMENT_METHODS, type PaymentMethod, type ReservationDetail, type ReservationSummary } from '@lunja/contracts';
+import { PAYMENT_METHOD_LABELS } from '../lib/labels-fr';
 import { api, ApiError, errorMessage, validationErrors } from '../lib/api';
 import { formatDate, formatMoney, minorToMadInput, parseMadToMinor } from '../lib/format';
 import { useToast } from './overlays';
@@ -59,7 +60,7 @@ export function CheckInDialog({
     e.preventDefault();
     setError(null);
     if (!idVerified) {
-      setError('Confirm that you have verified the guest’s identity document before checking in.');
+      setError('Confirmez que vous avez vérifié la pièce d\'identité avant l\'arrivée.');
       return;
     }
     setSaving(true);
@@ -83,33 +84,33 @@ export function CheckInDialog({
       open={open}
       onClose={onClose}
       busy={saving}
-      title="Check in guest"
+      title="Enregistrer l'arrivée"
       description={`${reservation.reference}${reservation.guest ? ` · ${reservation.guest.firstName} ${reservation.guest.lastName}` : ''}`}
       footer={
         <>
-          <Button variant="secondary" onClick={onClose} disabled={saving}>Cancel</Button>
-          <Button variant="primary" type="submit" form="checkin-form" loading={saving} icon={LogIn}>Check in</Button>
+          <Button variant="secondary" onClick={onClose} disabled={saving}>Annuler</Button>
+          <Button variant="primary" type="submit" form="checkin-form" loading={saving} icon={LogIn}>Enregistrer l'arrivée</Button>
         </>
       }
     >
       <form id="checkin-form" onSubmit={submit} className="space-y-4">
         <ErrorBanner error={error} />
-        <Field label="Assign unit" hint={units.length === 0 ? 'No unit is currently free for this stay — the server will try to auto-assign and may reject if none is available.' : 'Choose a unit or let the system pick the first assignable one.'}>
+        <Field label="Attribuer un logement" hint={units.length === 0 ? 'Aucun logement libre pour l\'instant. Le système essaiera d\'en attribuer un.' : 'Choisissez un logement ou laissez le système choisir.'}>
           <Select value={unitId} onChange={(e) => setUnitId(e.target.value)}>
-            <option value="">Auto-assign first available unit</option>
+            <option value="">Attribuer automatiquement un logement libre</option>
             {units.map((u) => (
               <option key={u.id} value={u.id}>Unit {u.code}</option>
             ))}
           </Select>
         </Field>
-        <label className="flex items-start gap-2.5 rounded-lg border border-ink-200 bg-canvas/60 px-3 py-2.5 text-[13px] text-ink-800">
+        <label className="flex items-start gap-2.5 rounded-lg border border-ink-200 bg-canvas/60 px-3 py-2.5 text-[15px] text-ink-800">
           <input type="checkbox" checked={idVerified} onChange={(e) => setIdVerified(e.target.checked)} className="mt-0.5 h-4 w-4 accent-[#0f6b78]" />
           <span>
-            I verified the guest’s ID document <span className="text-clay-500">*</span>
-            <span className="mt-0.5 block text-xs text-ink-500">Required for guest registration and police declarations.</span>
+            J'ai vérifié la pièce d'identité du client <span className="text-clay-500">*</span>
+            <span className="mt-0.5 block text-xs text-ink-500">Obligatoire pour la fiche de police.</span>
           </span>
         </label>
-        <Field label="Front desk note (optional)">
+        <Field label="Note de réception (facultatif)">
           <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} maxLength={500} placeholder="e.g. Early arrival, room upgraded" />
         </Field>
       </form>
@@ -153,7 +154,7 @@ export function CheckOutDialog({
         method: 'POST',
         body: { notes: notes.trim() || undefined },
       });
-      toast.success(`Checked out — ${reservation.reference}`, 'Folio closed and a departure clean task was queued.');
+      toast.success(`Checked out — ${reservation.reference}`, 'Compte clôturé, ménage demandé.');
       onDone(detail);
       onClose();
     } catch (err) {
@@ -169,12 +170,12 @@ export function CheckOutDialog({
       open={open}
       onClose={onClose}
       busy={saving}
-      title="Check out guest"
+      title="Enregistrer le départ"
       description={`${reservation.reference}${reservation.guest ? ` · ${reservation.guest.firstName} ${reservation.guest.lastName}` : ''}`}
       footer={
         <>
-          <Button variant="secondary" onClick={onClose} disabled={saving}>Cancel</Button>
-          <Button variant="primary" type="submit" form="checkout-form" loading={saving} icon={LogOut}>Check out</Button>
+          <Button variant="secondary" onClick={onClose} disabled={saving}>Annuler</Button>
+          <Button variant="primary" type="submit" form="checkout-form" loading={saving} icon={LogOut}>Enregistrer le départ</Button>
         </>
       }
     >
@@ -182,12 +183,12 @@ export function CheckOutDialog({
         <ErrorBanner error={error} />
         {balance > 0 ? (
           <InfoNote tone="warn">
-            This reservation still has an outstanding balance of <strong>{formatMoney(balance, reservation.currency)}</strong>. You can still check out; record a payment afterwards from the reservation or finance screen.
+            Il reste à payer sur cette réservation : <strong>{formatMoney(balance, reservation.currency)}</strong>. You can still check out; record a payment afterwards from the reservation or finance screen.
           </InfoNote>
         ) : (
-          <InfoNote tone="success">Balance is settled. Checking out closes the folio and flags the unit for departure cleaning.</InfoNote>
+          <InfoNote tone="success">Tout est payé. Le départ clôture le compte et demande le ménage du logement.</InfoNote>
         )}
-        <Field label="Check-out note (optional)">
+        <Field label="Note de départ (facultatif)">
           <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} maxLength={500} placeholder="e.g. Left luggage until 16:00" />
         </Field>
       </form>
@@ -225,14 +226,14 @@ export function AssignUnitDialog({
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (!unitId) {
-      setError('Select a unit to assign.');
+      setError('Choisissez un logement.');
       return;
     }
     setSaving(true);
     setError(null);
     try {
       const detail = await api<ReservationDetail>(`/reservations/${reservation.id}/assign-unit`, { method: 'POST', body: { unitId } });
-      toast.success('Unit assigned', detail.unit ? `Unit ${detail.unit.code} is now linked to ${reservation.reference}.` : undefined);
+      toast.success('Logement attribué', detail.unit ? `Unit ${detail.unit.code} is now linked to ${reservation.reference}.` : undefined);
       onDone(detail);
       onClose();
     } catch (err) {
@@ -247,23 +248,23 @@ export function AssignUnitDialog({
       open={open}
       onClose={onClose}
       busy={saving}
-      title="Assign unit"
+      title="Attribuer un logement"
       description={`${reservation.reference} · ${formatDate(reservation.checkIn)} → ${formatDate(reservation.checkOut)}`}
       footer={
         <>
-          <Button variant="secondary" onClick={onClose} disabled={saving}>Cancel</Button>
-          <Button variant="primary" type="submit" form="assign-unit-form" loading={saving} icon={UserCheck}>Assign unit</Button>
+          <Button variant="secondary" onClick={onClose} disabled={saving}>Annuler</Button>
+          <Button variant="primary" type="submit" form="assign-unit-form" loading={saving} icon={UserCheck}>Attribuer un logement</Button>
         </>
       }
     >
       <form id="assign-unit-form" onSubmit={submit} className="space-y-4">
         <ErrorBanner error={error} />
         {reservation.availableUnits.length === 0 ? (
-          <InfoNote tone="warn">No unit of this type is free for the full stay. Adjust the dates or resolve the conflicting booking first.</InfoNote>
+          <InfoNote tone="warn">Aucun logement de ce type n'est libre pour tout le séjour. Changez les dates ou réglez la réservation en conflit.</InfoNote>
         ) : null}
-        <Field label="Available units" required>
+        <Field label="Logements libres" required>
           <Select value={unitId} onChange={(e) => setUnitId(e.target.value)}>
-            <option value="">Select a unit…</option>
+            <option value="">Choisir un logement…</option>
             {reservation.availableUnits.map((u) => (
               <option key={u.id} value={u.id}>Unit {u.code}{reservation.unit?.id === u.id ? ' (currently assigned)' : ''}</option>
             ))}
@@ -325,7 +326,7 @@ export function PaymentDialog({
     setFieldErrors({});
     const amountMinor = parseMadToMinor(amount);
     if (amountMinor === null || amountMinor <= 0) {
-      setFieldErrors({ amountMinor: 'Enter an amount greater than zero.' });
+      setFieldErrors({ amountMinor: 'Entrez un montant supérieur à zéro.' });
       return;
     }
     if (direction === 'refund' && amountMinor > netPaid) {
@@ -338,7 +339,7 @@ export function PaymentDialog({
         method: 'POST',
         body: { amountMinor, method, direction, reference: reference.trim() || null, notes: notes.trim() || null },
       });
-      toast.success(direction === 'payment' ? 'Payment recorded' : 'Refund recorded', `${formatMoney(amountMinor, currency)} · ${PAYMENT_METHOD_LABELS[method]} · ${reservation.reference}`);
+      toast.success(direction === 'payment' ? 'Paiement enregistré' : 'Remboursement enregistré', `${formatMoney(amountMinor, currency)} · ${PAYMENT_METHOD_LABELS[method]} · ${reservation.reference}`);
       onDone(detail);
       onClose();
     } catch (err) {
@@ -354,13 +355,13 @@ export function PaymentDialog({
       open={open}
       onClose={onClose}
       busy={saving}
-      title="Record payment or refund"
+      title="Encaisser ou rembourser"
       description={`${reservation.reference} · Total ${formatMoney(reservation.totalMinor, currency)} · Paid ${formatMoney(reservation.paidMinor, currency)} · Balance ${formatMoney(reservation.balanceMinor, currency)}`}
       footer={
         <>
-          <Button variant="secondary" onClick={onClose} disabled={saving}>Cancel</Button>
+          <Button variant="secondary" onClick={onClose} disabled={saving}>Annuler</Button>
           <Button variant="primary" type="submit" form="payment-form" loading={saving} icon={Wallet}>
-            {direction === 'payment' ? 'Record payment' : 'Record refund'}
+            {direction === 'payment' ? 'Encaisser' : 'Rembourser'}
           </Button>
         </>
       }
@@ -375,7 +376,7 @@ export function PaymentDialog({
               onClick={() => switchDirection(d)}
               className={`rounded-md px-3 py-1.5 text-xs font-bold capitalize transition-colors ${direction === d ? 'bg-white text-ink-900 shadow-sm' : 'text-ink-500 hover:text-ink-800'}`}
             >
-              {d === 'payment' ? 'Payment received' : 'Refund to guest'}
+              {d === 'payment' ? 'Paiement reçu' : 'Remboursement au client'}
             </button>
           ))}
         </div>
@@ -383,7 +384,7 @@ export function PaymentDialog({
           <Field label={`Amount (${currency})`} error={fieldErrors.amountMinor} required>
             <Input value={amount} onChange={(e) => setAmount(e.target.value)} inputMode="decimal" placeholder="0.00" invalid={!!fieldErrors.amountMinor} data-autofocus />
           </Field>
-          <Field label="Method" error={fieldErrors.method} required>
+          <Field label="Mode" error={fieldErrors.method} required>
             <Select value={method} onChange={(e) => setMethod(e.target.value as PaymentMethod)}>
               {PAYMENT_METHODS.map((m) => (
                 <option key={m} value={m}>{PAYMENT_METHOD_LABELS[m]}</option>
@@ -391,10 +392,10 @@ export function PaymentDialog({
             </Select>
           </Field>
         </div>
-        <Field label="Reference (optional)" hint="Receipt number, transfer reference or terminal slip." error={fieldErrors.reference}>
+        <Field label="Référence (facultatif)" hint="Numéro de reçu, de virement ou de ticket." error={fieldErrors.reference}>
           <Input value={reference} onChange={(e) => setReference(e.target.value)} maxLength={160} placeholder="e.g. TXN-48213" />
         </Field>
-        <Field label="Notes (optional)" error={fieldErrors.notes}>
+        <Field label="Notes (facultatif)" error={fieldErrors.notes}>
           <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} maxLength={500} />
         </Field>
         {direction === 'refund' ? (
@@ -446,14 +447,14 @@ export function CancelDialog({
     setError(null);
     setFieldErrors({});
     if (reason.trim().length < 2) {
-      setFieldErrors({ reason: 'Give a short reason for the cancellation.' });
+      setFieldErrors({ reason: 'Indiquez la raison de l\'annulation.' });
       return;
     }
     let refundAmountMinor: number | undefined;
     if (refundAmount.trim() !== '') {
       const parsed = parseMadToMinor(refundAmount);
       if (parsed === null || parsed < 0) {
-        setFieldErrors({ refundAmountMinor: 'Enter a valid refund amount in MAD, or leave blank for the policy default.' });
+        setFieldErrors({ refundAmountMinor: 'Entrez un montant en MAD, ou laissez vide.' });
         return;
       }
       refundAmountMinor = parsed;
@@ -464,7 +465,7 @@ export function CancelDialog({
         method: 'POST',
         body: { reason: reason.trim(), waivePenalty, ...(refundAmountMinor !== undefined ? { refundAmountMinor } : {}) },
       });
-      toast.success(`Reservation cancelled — ${reservation.reference}`, detail.paidMinor !== reservation.paidMinor ? 'Any applicable refund was recorded on the folio.' : undefined);
+      toast.success(`Reservation cancelled — ${reservation.reference}`, detail.paidMinor !== reservation.paidMinor ? 'Le remboursement éventuel a été enregistré.' : undefined);
       onDone(detail);
       onClose();
     } catch (err) {
@@ -480,29 +481,29 @@ export function CancelDialog({
       open={open}
       onClose={onClose}
       busy={saving}
-      title="Cancel reservation"
+      title="Annuler la réservation"
       description={`${reservation.reference} · ${formatMoney(reservation.totalMinor, currency)} · Paid ${formatMoney(reservation.paidMinor, currency)}`}
       footer={
         <>
-          <Button variant="secondary" onClick={onClose} disabled={saving}>Keep reservation</Button>
-          <Button variant="danger" type="submit" form="cancel-form" loading={saving}>Cancel reservation</Button>
+          <Button variant="secondary" onClick={onClose} disabled={saving}>Garder la réservation</Button>
+          <Button variant="danger" type="submit" form="cancel-form" loading={saving}>Annuler la réservation</Button>
         </>
       }
     >
       <form id="cancel-form" onSubmit={submit} className="space-y-4">
         <ErrorBanner error={error && Object.keys(fieldErrors).length === 0 ? error : null} />
         <InfoNote tone="warn">
-          Cancelling releases the room nights. The cancellation penalty follows the rate plan policy unless you waive it; any refund is recorded as a refund payment.
+          L'annulation libère le logement. Les frais d'annulation suivent les conditions du tarif, sauf si vous les retirez. Un remboursement éventuel est enregistré.
         </InfoNote>
-        <Field label="Reason" error={fieldErrors.reason} required>
+        <Field label="Raison" error={fieldErrors.reason} required>
           <Textarea value={reason} onChange={(e) => setReason(e.target.value)} rows={2} maxLength={500} placeholder="e.g. Guest requested cancellation by phone" invalid={!!fieldErrors.reason} data-autofocus />
         </Field>
-        <label className="flex items-start gap-2.5 text-[13px] text-ink-800">
+        <label className="flex items-start gap-2.5 text-[15px] text-ink-800">
           <input type="checkbox" checked={waivePenalty} onChange={(e) => setWaivePenalty(e.target.checked)} className="mt-0.5 h-4 w-4 accent-[#0f6b78]" />
-          <span>Waive cancellation penalty<span className="mt-0.5 block text-xs text-ink-500">No penalty is charged regardless of rate plan or timing.</span></span>
+          <span>Ne pas facturer de frais d'annulation<span className="mt-0.5 block text-xs text-ink-500">Aucun frais, quel que soit le tarif.</span></span>
         </label>
-        <Field label={`Refund amount (${currency}, optional)`} hint="Leave blank to refund whatever remains after the policy penalty." error={fieldErrors.refundAmountMinor}>
-          <Input value={refundAmount} onChange={(e) => setRefundAmount(e.target.value)} inputMode="decimal" placeholder="Policy default" invalid={!!fieldErrors.refundAmountMinor} />
+        <Field label={`Refund amount (${currency}, optional)`} hint="Laissez vide pour rembourser ce qui reste après les frais." error={fieldErrors.refundAmountMinor}>
+          <Input value={refundAmount} onChange={(e) => setRefundAmount(e.target.value)} inputMode="decimal" placeholder="Selon les conditions" invalid={!!fieldErrors.refundAmountMinor} />
         </Field>
       </form>
     </Modal>
@@ -560,19 +561,19 @@ export function NoShowDialog({
       open={open}
       onClose={onClose}
       busy={saving}
-      title="Mark as no-show"
+      title="Marquer non présenté"
       description={`${reservation.reference}${reservation.guest ? ` · ${reservation.guest.firstName} ${reservation.guest.lastName}` : ''}`}
       footer={
         <>
-          <Button variant="secondary" onClick={onClose} disabled={saving}>Cancel</Button>
-          <Button variant="danger" type="submit" form="noshow-form" loading={saving}>Mark no-show</Button>
+          <Button variant="secondary" onClick={onClose} disabled={saving}>Annuler</Button>
+          <Button variant="danger" type="submit" form="noshow-form" loading={saving}>Client non présenté</Button>
         </>
       }
     >
       <form id="noshow-form" onSubmit={submit} className="space-y-4">
         <ErrorBanner error={error} />
-        <InfoNote tone="warn">The guest did not arrive. Inventory is released and the reservation can no longer be checked in.</InfoNote>
-        <Field label="Reason (optional)">
+        <InfoNote tone="warn">Le client n'est pas venu. Le logement est libéré.</InfoNote>
+        <Field label="Raison (facultatif)">
           <Textarea value={reason} onChange={(e) => setReason(e.target.value)} rows={2} maxLength={500} placeholder="e.g. Guest did not arrive and could not be reached" data-autofocus />
         </Field>
       </form>

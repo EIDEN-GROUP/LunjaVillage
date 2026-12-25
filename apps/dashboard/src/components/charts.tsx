@@ -43,7 +43,7 @@ export function AreaChart({
   formatSecondary,
   secondaryLabel,
   className,
-  emptyLabel = 'No data for this period',
+  emptyLabel = 'Aucune donnée sur cette période',
 }: {
   data: ChartPoint[];
   height?: number;
@@ -136,7 +136,7 @@ export function AreaChart({
           </svg>
           {hovered && hover !== null ? (
             <div
-              className="pointer-events-none absolute top-0 z-10 -translate-x-1/2 rounded-lg border border-ink-200 bg-white px-2.5 py-1.5 text-[11px] whitespace-nowrap shadow-lg"
+              className="pointer-events-none absolute top-0 z-10 -translate-x-1/2 rounded-lg border border-ink-200 bg-white px-2.5 py-1.5 text-[13px] whitespace-nowrap shadow-lg"
               style={{ left: `${Math.min(88, Math.max(12, (pts[hover]!.x / W) * 100))}%` }}
             >
               <div className="font-bold text-ink-800">{formatDateShort(hovered.label)}</div>
@@ -163,8 +163,8 @@ export function TrendChart({
   data,
   height = 220,
   formatValue,
-  valueLabel = 'Revenue',
-  secondaryLabel = 'Occupancy',
+  valueLabel = 'Chiffre d\'affaires',
+  secondaryLabel = 'Occupation',
   className,
 }: {
   data: ChartPoint[];
@@ -192,7 +192,7 @@ export function TrendChart({
   const hovered = hover !== null ? data[hover] : null;
 
   if (n === 0) {
-    return <div className="flex items-center justify-center text-xs text-ink-400" style={{ height }}>No data for this period</div>;
+    return <div className="flex items-center justify-center text-xs text-ink-400" style={{ height }}>Aucune donnée sur cette période</div>;
   }
 
   return (
@@ -254,13 +254,13 @@ export function TrendChart({
           />
         ))}
       </svg>
-      <div className="mt-1 flex items-center gap-4 text-[11px] text-ink-500">
+      <div className="mt-1 flex items-center gap-4 text-[13px] text-ink-500">
         <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-sm bg-primary-600" />{valueLabel}</span>
         <span className="inline-flex items-center gap-1.5"><span className="h-0.5 w-3 rounded bg-clay-500" />{secondaryLabel}</span>
       </div>
       {hovered && hover !== null ? (
         <div
-          className="pointer-events-none absolute top-0 z-10 -translate-x-1/2 rounded-lg border border-ink-200 bg-white px-2.5 py-1.5 text-[11px] whitespace-nowrap shadow-lg"
+          className="pointer-events-none absolute top-0 z-10 -translate-x-1/2 rounded-lg border border-ink-200 bg-white px-2.5 py-1.5 text-[13px] whitespace-nowrap shadow-lg"
           style={{ left: `${Math.min(86, Math.max(14, (xCenter(hover) / W) * 100))}%` }}
         >
           <div className="font-bold text-ink-800">{formatDateShort(hovered.label)}</div>
@@ -326,7 +326,7 @@ export function DonutChart({
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
           {centerValue ? <span className="text-lg leading-tight font-extrabold text-ink-900 tabular-nums">{centerValue}</span> : null}
-          {centerLabel ? <span className="text-[10px] font-semibold text-ink-500">{centerLabel}</span> : null}
+          {centerLabel ? <span className="text-[13px] font-semibold text-ink-500">{centerLabel}</span> : null}
         </div>
       </div>
       <ul className="min-w-0 flex-1 space-y-1.5">
@@ -368,7 +368,7 @@ export function HBarList({
               style={{ width: `${Math.max(item.value > 0 ? 2 : 0, (item.value / max) * 100)}%`, background: item.color ?? CHART_COLORS[idx % CHART_COLORS.length] }}
             />
           </div>
-          {item.sub ? <div className="mt-0.5 text-[11px] text-ink-500">{item.sub}</div> : null}
+          {item.sub ? <div className="mt-0.5 text-[13px] text-ink-500">{item.sub}</div> : null}
         </li>
       ))}
     </ul>
@@ -390,7 +390,7 @@ export function Gauge({ percent, label, size = 132 }: { percent: number; label?:
           {clamped}%
         </text>
       </svg>
-      {label ? <span className="-mt-1 text-[11px] font-semibold text-ink-500">{label}</span> : null}
+      {label ? <span className="-mt-1 text-[13px] font-semibold text-ink-500">{label}</span> : null}
     </div>
   );
 }

@@ -95,14 +95,14 @@ export default function ContactMessagesPage() {
                   <tr key={m.id} className="cursor-pointer transition-colors hover:bg-primary-50/40" onClick={() => setSelected(m)}>
                     <td className="td text-xs whitespace-nowrap text-ink-600">
                       {formatDate(m.createdAt.slice(0, 10), { weekday: false })}
-                      <div className="text-[11px] text-ink-400">{relativeTime(m.createdAt)}</div>
+                      <div className="text-[13px] text-ink-400">{relativeTime(m.createdAt)}</div>
                     </td>
                     <td className="td">
                       <div className="font-bold text-ink-900">{m.name}</div>
-                      <div className="flex items-center gap-1 text-[11px] text-ink-500"><Mail size={11} aria-hidden />{m.email}</div>
+                      <div className="flex items-center gap-1 text-[13px] text-ink-500"><Mail size={11} aria-hidden />{m.email}</div>
                     </td>
                     <td className="td"><Badge tone={m.topic === 'wedding' ? 'clay' : m.topic === 'group' ? 'info' : 'neutral'}>{TOPIC_LABELS[m.topic] ?? m.topic}</Badge></td>
-                    <td className="td max-w-[360px]"><p className="line-clamp-2 text-[12.5px] text-ink-700">{m.message}</p></td>
+                    <td className="td max-w-[360px]"><p className="line-clamp-2 text-[14px] text-ink-700">{m.message}</p></td>
                     <td className="td"><Badge tone={STATUS_META[m.status].tone}>{STATUS_META[m.status].label}</Badge></td>
                     <td className="td text-right"><Button size="sm" icon={MessageSquare} onClick={(e) => { e.stopPropagation(); setSelected(m); }}>Open</Button></td>
                   </tr>
@@ -183,7 +183,7 @@ function MessageDrawer({
     >
       <div className="space-y-4">
         <SectionCard title="Contact details">
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[13px] text-ink-700">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[15px] text-ink-700">
             <a className="inline-flex items-center gap-1.5 font-semibold text-primary-700 hover:underline" href={`mailto:${message.email}`}><Mail size={14} aria-hidden />{message.email}</a>
             {message.phone ? <a className="inline-flex items-center gap-1.5 hover:underline" href={`tel:${message.phone}`}><Phone size={14} aria-hidden />{message.phone}</a> : null}
             {message.preferredDates ? <span className="text-ink-500">Preferred dates: <strong className="text-ink-800">{message.preferredDates}</strong></span> : null}
@@ -191,7 +191,7 @@ function MessageDrawer({
         </SectionCard>
 
         <SectionCard title="Message">
-          <p className="text-[14px] leading-relaxed whitespace-pre-line text-ink-800">{message.message}</p>
+          <p className="text-[16px] leading-relaxed whitespace-pre-line text-ink-800">{message.message}</p>
         </SectionCard>
 
         <SectionCard title="Follow-up status" subtitle="Workflow state for the team — handled enquiries get a timestamp">
@@ -209,9 +209,9 @@ function MessageDrawer({
               {message.status !== 'new' ? <Button icon={RotateCcw} disabled={saving} onClick={() => void save('new')}>Reopen</Button> : null}
             </div>
           ) : (
-            <p className="text-[13px] text-ink-500">Your role can read enquiries but not change their status (requires reservation write access).</p>
+            <p className="text-[15px] text-ink-500">Your role can read enquiries but not change their status (requires reservation write access).</p>
           )}
-          {message.handledAt ? <p className="mt-2 text-[11px] text-ink-400">Last handled {formatDateTime(message.handledAt, tz)}</p> : null}
+          {message.handledAt ? <p className="mt-2 text-[13px] text-ink-400">Last handled {formatDateTime(message.handledAt, tz)}</p> : null}
         </SectionCard>
       </div>
     </Drawer>

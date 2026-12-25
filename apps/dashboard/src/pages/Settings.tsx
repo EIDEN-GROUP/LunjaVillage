@@ -18,7 +18,8 @@ import {
   Users,
 } from 'lucide-react';
 import type { AuditEvent, Permission, PropertySettingsAdmin, UserAdmin } from '@lunja/contracts';
-import { ROLE_LABELS, type RoleCode } from '@lunja/contracts';
+import { type RoleCode } from '@lunja/contracts';
+import { ROLE_LABELS } from '../lib/labels-fr';
 import { useAuth, useSessionUser } from '../auth/AuthContext';
 import { api, apiList, errorMessage, validationErrors } from '../lib/api';
 import { cn } from '../lib/cn';
@@ -245,7 +246,7 @@ function PropertyTab() {
             <Input value={form.invoiceFooter ?? ''} onChange={(e) => set('invoiceFooter', e.target.value)} placeholder="Legal name, ICE, RC, IF, address, VAT mention…" />
           </Field>
         </div>
-        <div className="mt-3 flex items-center gap-2 rounded-lg bg-canvas px-3 py-2 text-[11.5px] text-ink-500">
+        <div className="mt-3 flex items-center gap-2 rounded-lg bg-canvas px-3 py-2 text-[14px] text-ink-500">
           <ShieldCheck size={14} className="text-ink-400" aria-hidden />
           Online card payments: <strong className={flags.cardGatewayEnabled ? 'text-success-700' : 'text-ink-700'}>{flags.cardGatewayEnabled ? 'enabled' : 'disabled (no approved PSP configured)'}</strong> — no card data is ever stored by this platform.
         </div>
@@ -261,7 +262,7 @@ function PropertyTab() {
             ] as const
           ).map((group) => (
             <div key={group.key}>
-              <h3 className="mb-2 text-[12px] font-bold tracking-wide text-ink-700 uppercase">{group.label}</h3>
+              <h3 className="mb-2 text-[14px] font-bold tracking-wide text-ink-700 uppercase">{group.label}</h3>
               <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
                 <Field label="Français">
                   <Textarea rows={5} value={form[`${group.key}Fr`] ?? ''} onChange={(e) => set(`${group.key}Fr`, e.target.value)} />
@@ -279,7 +280,7 @@ function PropertyTab() {
       </SectionCard>
 
       <div className="sticky bottom-4 z-10 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-ink-200 bg-white/95 px-4 py-3 shadow-lg backdrop-blur">
-        <p className="text-[12px] text-ink-500">Every change is validated server-side and recorded in the audit log (action <code>settings.update</code>).</p>
+        <p className="text-[14px] text-ink-500">Every change is validated server-side and recorded in the audit log (action <code>settings.update</code>).</p>
         <div className="flex gap-2">
           <Button type="button" variant="secondary" icon={RefreshCw} onClick={() => reload()} disabled={saving}>Discard & reload</Button>
           <Button type="submit" variant="primary" icon={Save} loading={saving}>Save settings</Button>
@@ -339,8 +340,8 @@ function UsersTab() {
                 {list.map((u) => (
                   <tr key={u.id} className="hover:bg-primary-50/30">
                     <td className="td">
-                      <div className="font-bold text-ink-900">{u.fullName}{me?.id === u.id ? <span className="ml-1.5 text-[11px] font-semibold text-primary-700">(you)</span> : null}</div>
-                      <div className="text-[12px] text-ink-500">{u.email}</div>
+                      <div className="font-bold text-ink-900">{u.fullName}{me?.id === u.id ? <span className="ml-1.5 text-[13px] font-semibold text-primary-700">(you)</span> : null}</div>
+                      <div className="text-[14px] text-ink-500">{u.email}</div>
                     </td>
                     <td className="td"><div className="flex flex-wrap gap-1">{u.roles.map((r) => <Badge key={r} tone={r === 'general_manager' ? 'primary' : 'neutral'}>{ROLE_LABELS[r] ?? r}</Badge>)}</div></td>
                     <td className="td"><Badge tone={u.status === 'active' ? 'success' : 'danger'}>{u.status === 'active' ? 'Active' : 'Disabled'}</Badge></td>
@@ -364,14 +365,14 @@ function UsersTab() {
               <div key={r.code} className="rounded-xl border border-ink-200 p-3.5">
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <div className="text-[13.5px] font-extrabold text-ink-900">{ROLE_LABELS[r.code] ?? r.name}</div>
-                    <div className="mt-0.5 text-[11.5px] leading-snug text-ink-500">{r.description}</div>
+                    <div className="text-[15px] font-extrabold text-ink-900">{ROLE_LABELS[r.code] ?? r.name}</div>
+                    <div className="mt-0.5 text-[14px] leading-snug text-ink-500">{r.description}</div>
                   </div>
                   <Badge tone="neutral">{r.usersCount} user{r.usersCount === 1 ? '' : 's'}</Badge>
                 </div>
                 <div className="mt-2 flex flex-wrap gap-1">
-                  {r.permissions.length === 0 ? <span className="text-[11px] text-ink-400">No permissions</span> : r.permissions.map((p) => (
-                    <span key={p} className="rounded bg-canvas px-1.5 py-0.5 font-mono text-[10px] text-ink-600">{p}</span>
+                  {r.permissions.length === 0 ? <span className="text-[13px] text-ink-400">No permissions</span> : r.permissions.map((p) => (
+                    <span key={p} className="rounded bg-canvas px-1.5 py-0.5 font-mono text-[13px] text-ink-600">{p}</span>
                   ))}
                 </div>
               </div>
@@ -490,9 +491,9 @@ function UserModal({ row, roles, isSelf, onClose, onSaved }: { row: UserAdmin | 
         <Field label="Roles" required error={errors.roleCodes} className="sm:col-span-2" hint={isSelf ? 'You cannot change your own roles.' : 'Effective permissions are the union of the selected roles.'}>
           <div className={cn('grid grid-cols-1 gap-1.5 rounded-lg border border-ink-200 p-3 sm:grid-cols-2', isSelf && 'opacity-60')}>
             {(roles.length ? roles : Object.keys(ROLE_LABELS).map((code) => ({ code: code as RoleCode, name: ROLE_LABELS[code as RoleCode] }))).map((r) => (
-              <label key={r.code} className="flex cursor-pointer items-start gap-2 text-[12.5px]">
+              <label key={r.code} className="flex cursor-pointer items-start gap-2 text-[14px]">
                 <input type="checkbox" className="mt-0.5 accent-[#0f6b78]" checked={form.roleCodes.includes(r.code)} disabled={isSelf} onChange={() => toggleRole(r.code)} />
-                <span><strong className="text-ink-800">{ROLE_LABELS[r.code] ?? r.name}</strong><span className="block font-mono text-[10px] text-ink-400">{r.code}</span></span>
+                <span><strong className="text-ink-800">{ROLE_LABELS[r.code] ?? r.name}</strong><span className="block font-mono text-[13px] text-ink-400">{r.code}</span></span>
               </label>
             ))}
           </div>
@@ -571,25 +572,25 @@ function AuditTab() {
                 {rows.map((e) => (
                   <Fragment key={e.id}>
                     <tr className="cursor-pointer hover:bg-primary-50/30" onClick={() => setExpanded(expanded === e.id ? null : e.id)}>
-                      <td className="td text-xs whitespace-nowrap text-ink-600">{formatDateTime(e.createdAt, tz)}<div className="text-[10.5px] text-ink-400">{relativeTime(e.createdAt)}</div></td>
-                      <td className="td"><div className="text-[12px] font-semibold text-ink-800">{e.actorEmail ?? '—'}</div><div className="text-[10.5px] text-ink-400">{e.actorType}</div></td>
-                      <td className="td"><code className="rounded bg-canvas px-1.5 py-0.5 font-mono text-[11px] text-primary-700">{e.action}</code></td>
-                      <td className="td text-[12px] text-ink-700">{e.entityType}<div className="font-mono text-[10.5px] text-ink-400">{e.entityId ? e.entityId.slice(0, 18) : '—'}</div></td>
-                      <td className="td max-w-[340px] text-[12.5px] text-ink-700">{e.summary ?? '—'}</td>
+                      <td className="td text-xs whitespace-nowrap text-ink-600">{formatDateTime(e.createdAt, tz)}<div className="text-[13px] text-ink-400">{relativeTime(e.createdAt)}</div></td>
+                      <td className="td"><div className="text-[14px] font-semibold text-ink-800">{e.actorEmail ?? '—'}</div><div className="text-[13px] text-ink-400">{e.actorType}</div></td>
+                      <td className="td"><code className="rounded bg-canvas px-1.5 py-0.5 font-mono text-[13px] text-primary-700">{e.action}</code></td>
+                      <td className="td text-[14px] text-ink-700">{e.entityType}<div className="font-mono text-[13px] text-ink-400">{e.entityId ? e.entityId.slice(0, 18) : '—'}</div></td>
+                      <td className="td max-w-[340px] text-[14px] text-ink-700">{e.summary ?? '—'}</td>
                       <td className="td text-right"><Button size="sm" variant="ghost" onClick={(ev) => { ev.stopPropagation(); setExpanded(expanded === e.id ? null : e.id); }}>{expanded === e.id ? 'Hide' : 'View'}</Button></td>
                     </tr>
                     {expanded === e.id ? (
                       <tr>
                         <td colSpan={6} className="bg-canvas/70 px-4 py-3">
-                          <div className="grid grid-cols-1 gap-3 text-[11.5px] text-ink-500 md:grid-cols-[1fr_auto]">
+                          <div className="grid grid-cols-1 gap-3 text-[14px] text-ink-500 md:grid-cols-[1fr_auto]">
                             <div>
                               <div className="font-bold text-ink-700">Change / metadata</div>
-                              <pre className="scroll-thin mt-1 max-h-64 overflow-auto rounded-lg border border-ink-200 bg-white p-2.5 font-mono text-[11px] text-ink-700">{e.diff ? JSON.stringify(e.diff, null, 2) : 'No detail recorded'}</pre>
+                              <pre className="scroll-thin mt-1 max-h-64 overflow-auto rounded-lg border border-ink-200 bg-white p-2.5 font-mono text-[13px] text-ink-700">{e.diff ? JSON.stringify(e.diff, null, 2) : 'No detail recorded'}</pre>
                             </div>
                             <dl className="space-y-1 md:w-[200px]">
-                              <div><dt className="text-[10px] font-bold tracking-wide text-ink-400 uppercase">Event ID</dt><dd className="font-mono">{e.id}</dd></div>
-                              <div><dt className="text-[10px] font-bold tracking-wide text-ink-400 uppercase">IP address</dt><dd className="font-mono">{e.ip ?? '—'}</dd></div>
-                              <div><dt className="text-[10px] font-bold tracking-wide text-ink-400 uppercase">Exact time</dt><dd>{formatDateTime(e.createdAt, tz)}</dd></div>
+                              <div><dt className="text-[13px] font-bold tracking-wide text-ink-400 uppercase">Event ID</dt><dd className="font-mono">{e.id}</dd></div>
+                              <div><dt className="text-[13px] font-bold tracking-wide text-ink-400 uppercase">IP address</dt><dd className="font-mono">{e.ip ?? '—'}</dd></div>
+                              <div><dt className="text-[13px] font-bold tracking-wide text-ink-400 uppercase">Exact time</dt><dd>{formatDateTime(e.createdAt, tz)}</dd></div>
                             </dl>
                           </div>
                         </td>
@@ -603,7 +604,7 @@ function AuditTab() {
           <Pagination page={page} pageSize={PAGE_SIZE} total={total} onPage={setPage} />
         </Card>
       )}
-      <p className="mt-3 text-[11px] text-ink-400">
+      <p className="mt-3 text-[13px] text-ink-400">
         Showing the last 30 days by default · <Link to="/settings?tab=users" className="hover:underline">Users & roles</Link> defines who can act.
       </p>
     </>
@@ -710,7 +711,7 @@ function SecurityTab() {
 
         {user?.mfaEnabled ? (
           <div className="mt-4 space-y-3">
-            <p className="text-[13px] text-ink-600">At sign-in you will be asked for your password followed by a 6-digit code. Recovery is handled by a General Manager resetting the account.</p>
+            <p className="text-[15px] text-ink-600">At sign-in you will be asked for your password followed by a 6-digit code. Recovery is handled by a General Manager resetting the account.</p>
             <Field label="Confirm with your password to disable MFA" error={errors.disablePassword}>
               <Input type="password" value={disablePassword} onChange={(e) => setDisablePassword(e.target.value)} autoComplete="current-password" placeholder="Your password" />
             </Field>
@@ -718,20 +719,20 @@ function SecurityTab() {
           </div>
         ) : setup ? (
           <div className="mt-4 space-y-3">
-            <ol className="list-decimal space-y-1.5 pl-5 text-[13px] text-ink-700">
+            <ol className="list-decimal space-y-1.5 pl-5 text-[15px] text-ink-700">
               <li>Open your authenticator app and add an account using a setup key.</li>
               <li>Enter the setup key below (time-based, 6 digits).</li>
               <li>Type the 6-digit code the app shows to finish.</li>
             </ol>
             <div className="rounded-xl border border-ink-200 bg-canvas p-3">
-              <div className="text-[10.5px] font-bold tracking-wide text-ink-400 uppercase">Setup key</div>
+              <div className="text-[13px] font-bold tracking-wide text-ink-400 uppercase">Setup key</div>
               <div className="mt-1 flex items-center gap-2">
                 <code className="min-w-0 flex-1 font-mono text-[15px] font-bold tracking-wider break-all text-ink-900">{setup.secret}</code>
                 <Button size="sm" icon={copied ? Check : Copy} onClick={() => void copy(setup.secret, 'Setup key')}>Copy</Button>
               </div>
-              <div className="mt-2 text-[10.5px] font-bold tracking-wide text-ink-400 uppercase">otpauth URI</div>
+              <div className="mt-2 text-[13px] font-bold tracking-wide text-ink-400 uppercase">otpauth URI</div>
               <div className="mt-1 flex items-center gap-2">
-                <code className="min-w-0 flex-1 truncate font-mono text-[11px] text-ink-500" title={setup.otpauthUri}>{setup.otpauthUri}</code>
+                <code className="min-w-0 flex-1 truncate font-mono text-[13px] text-ink-500" title={setup.otpauthUri}>{setup.otpauthUri}</code>
                 <Button size="sm" icon={Copy} onClick={() => void copy(setup.otpauthUri, 'URI')}>Copy</Button>
               </div>
             </div>
@@ -745,7 +746,7 @@ function SecurityTab() {
           </div>
         ) : (
           <div className="mt-4">
-            <p className="text-[13px] text-ink-600">Add a second factor to protect guest data and financial operations. Privileged roles are expected to enrol before production use.</p>
+            <p className="text-[15px] text-ink-600">Add a second factor to protect guest data and financial operations. Privileged roles are expected to enrol before production use.</p>
             <Button className="mt-3" variant="primary" icon={Smartphone} loading={busy === 'setup'} onClick={() => void startSetup()}>Set up authenticator app</Button>
           </div>
         )}
@@ -767,13 +768,13 @@ function SecurityTab() {
       </SectionCard>
 
       <SectionCard title="Session & account" subtitle="Signed-in device and operator details">
-        <dl className="grid grid-cols-1 gap-2 text-[13px] sm:grid-cols-2">
-          <div><dt className="text-[10.5px] font-bold tracking-wide text-ink-400 uppercase">Signed in as</dt><dd className="mt-0.5 font-semibold text-ink-900">{user?.fullName}</dd></div>
-          <div><dt className="text-[10.5px] font-bold tracking-wide text-ink-400 uppercase">Email</dt><dd className="mt-0.5 text-ink-700">{user?.email}</dd></div>
-          <div><dt className="text-[10.5px] font-bold tracking-wide text-ink-400 uppercase">Roles</dt><dd className="mt-0.5 flex flex-wrap gap-1">{user?.roles.map((r) => <Badge key={r} tone="neutral">{roleLabel(r)}</Badge>)}</dd></div>
-          <div><dt className="text-[10.5px] font-bold tracking-wide text-ink-400 uppercase">Property</dt><dd className="mt-0.5 text-ink-700">{user?.property.name} · {user?.property.timezone}</dd></div>
+        <dl className="grid grid-cols-1 gap-2 text-[15px] sm:grid-cols-2">
+          <div><dt className="text-[13px] font-bold tracking-wide text-ink-400 uppercase">Signed in as</dt><dd className="mt-0.5 font-semibold text-ink-900">{user?.fullName}</dd></div>
+          <div><dt className="text-[13px] font-bold tracking-wide text-ink-400 uppercase">Email</dt><dd className="mt-0.5 text-ink-700">{user?.email}</dd></div>
+          <div><dt className="text-[13px] font-bold tracking-wide text-ink-400 uppercase">Roles</dt><dd className="mt-0.5 flex flex-wrap gap-1">{user?.roles.map((r) => <Badge key={r} tone="neutral">{roleLabel(r)}</Badge>)}</dd></div>
+          <div><dt className="text-[13px] font-bold tracking-wide text-ink-400 uppercase">Property</dt><dd className="mt-0.5 text-ink-700">{user?.property.name} · {user?.property.timezone}</dd></div>
         </dl>
-        <p className="mt-3 text-[11.5px] text-ink-500">Sessions expire after 12 hours of inactivity (7 days maximum). Sign out from the user menu on the top bar. If you suspect a compromised account, change your password immediately and tell a General Manager.</p>
+        <p className="mt-3 text-[14px] text-ink-500">Sessions expire after 12 hours of inactivity (7 days maximum). Sign out from the user menu on the top bar. If you suspect a compromised account, change your password immediately and tell a General Manager.</p>
       </SectionCard>
     </div>
   );

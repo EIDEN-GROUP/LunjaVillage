@@ -17,7 +17,8 @@ import {
   Wallet,
 } from 'lucide-react';
 import type { CashShift, FinanceSummary, InvoiceSummary, Payment, PaymentMethod } from '@lunja/contracts';
-import { PAYMENT_METHODS, PAYMENT_METHOD_LABELS } from '@lunja/contracts';
+import { PAYMENT_METHODS } from '@lunja/contracts';
+import { PAYMENT_METHOD_LABELS } from '../lib/labels-fr';
 import { useAuth, useSessionUser } from '../auth/AuthContext';
 import { api, apiList, errorMessage, validationErrors } from '../lib/api';
 import { cn } from '../lib/cn';
@@ -122,7 +123,7 @@ export default function FinancePage() {
           <div className="mb-4 grid grid-cols-1 gap-4 lg:grid-cols-3">
             <SectionCard title="Payments by method" subtitle="Net collected in period (payments minus refunds)" className="lg:col-span-1">
               {s.paymentsByMethod.length === 0 ? (
-                <p className="text-[13px] text-ink-500">No payments recorded in this period.</p>
+                <p className="text-[15px] text-ink-500">No payments recorded in this period.</p>
               ) : (
                 <HBarList
                   items={s.paymentsByMethod.map((m) => ({
@@ -136,7 +137,7 @@ export default function FinancePage() {
             </SectionCard>
             <SectionCard title="Recent payments" subtitle="Latest transactions across all reservations" className="lg:col-span-2" noPadding>
               {s.recentPayments.length === 0 ? (
-                <p className="px-4 py-6 text-center text-[13px] text-ink-500">Nothing recorded in this period.</p>
+                <p className="px-4 py-6 text-center text-[15px] text-ink-500">Nothing recorded in this period.</p>
               ) : (
                 <div className="scroll-thin overflow-x-auto">
                   <table className="w-full min-w-[620px] border-collapse">
@@ -154,11 +155,11 @@ export default function FinancePage() {
                         <tr key={p.id} className="cursor-pointer hover:bg-primary-50/40" onClick={() => navigate(`/reservations/${p.reservationId}`)}>
                           <td className="td text-xs whitespace-nowrap text-ink-600">{formatDateTime(p.receivedAt, tz)}</td>
                           <td className="td">
-                            <span className="font-mono text-[12px] font-semibold text-primary-700">{p.reservationReference ?? p.reservationId.slice(0, 8)}</span>
-                            <div className="text-[11px] text-ink-500">{p.guestName ?? '—'}</div>
+                            <span className="font-mono text-[14px] font-semibold text-primary-700">{p.reservationReference ?? p.reservationId.slice(0, 8)}</span>
+                            <div className="text-[13px] text-ink-500">{p.guestName ?? '—'}</div>
                           </td>
                           <td className="td text-xs">{PAYMENT_METHOD_LABELS[p.method]}</td>
-                          <td className="td font-mono text-[11px] text-ink-500">{p.reference ?? '—'}</td>
+                          <td className="td font-mono text-[13px] text-ink-500">{p.reference ?? '—'}</td>
                           <td className={cn('td text-right font-bold tabular-nums', p.direction === 'refund' ? 'text-danger-700' : 'text-success-700')}>
                             {p.direction === 'refund' ? '−' : '+'}{formatMoney(p.amountMinor, p.currency)}
                           </td>
@@ -270,7 +271,7 @@ function PaymentsTab({ period, tz }: { period: { from: string; to: string }; tz:
                 {rows.map((p) => (
                   <tr key={p.id} className="cursor-pointer transition-colors hover:bg-primary-50/40" onClick={() => navigate(`/reservations/${p.reservationId}`)}>
                     <td className="td text-xs whitespace-nowrap text-ink-600">{formatDateTime(p.receivedAt, tz)}</td>
-                    <td className="td"><span className="font-mono text-[12px] font-semibold text-primary-700">{p.reservationReference ?? '—'}</span></td>
+                    <td className="td"><span className="font-mono text-[14px] font-semibold text-primary-700">{p.reservationReference ?? '—'}</span></td>
                     <td className="td">{p.guestName ?? '—'}</td>
                     <td className="td">
                       <Badge tone={p.direction === 'refund' ? 'danger' : 'success'} icon={p.direction === 'refund' ? ArrowUpRight : ArrowDownLeft}>
@@ -278,7 +279,7 @@ function PaymentsTab({ period, tz }: { period: { from: string; to: string }; tz:
                       </Badge>
                     </td>
                     <td className="td">{PAYMENT_METHOD_LABELS[p.method]}</td>
-                    <td className="td font-mono text-[11px] text-ink-600">{p.reference ?? '—'}</td>
+                    <td className="td font-mono text-[13px] text-ink-600">{p.reference ?? '—'}</td>
                     <td className="td text-xs text-ink-600">{p.recordedByName ?? 'System'}</td>
                     <td className={cn('td text-right font-bold tabular-nums', p.direction === 'refund' ? 'text-danger-700' : 'text-ink-900')}>
                       {p.direction === 'refund' ? '−' : ''}{formatMoney(p.amountMinor, p.currency)}
@@ -377,16 +378,16 @@ function InvoicesTab({ canWrite, canViewReservation }: { canWrite: boolean; canV
               <tbody>
                 {rows.map((inv) => (
                   <tr key={inv.id} className="hover:bg-primary-50/30">
-                    <td className="td font-mono text-[12px] font-bold text-ink-900">{inv.invoiceNumber}</td>
+                    <td className="td font-mono text-[14px] font-bold text-ink-900">{inv.invoiceNumber}</td>
                     <td className="td">
                       <div className="font-semibold text-ink-800">{inv.customerName}</div>
-                      <div className="text-[11px] text-ink-500">{inv.customerCountry ?? '—'}</div>
+                      <div className="text-[13px] text-ink-500">{inv.customerCountry ?? '—'}</div>
                     </td>
                     <td className="td">
                       {canViewReservation ? (
-                        <Link to={`/reservations/${inv.reservationId}`} className="font-mono text-[12px] font-semibold text-primary-700 hover:underline">{inv.reservationReference ?? 'Open'}</Link>
+                        <Link to={`/reservations/${inv.reservationId}`} className="font-mono text-[14px] font-semibold text-primary-700 hover:underline">{inv.reservationReference ?? 'Open'}</Link>
                       ) : (
-                        <span className="font-mono text-[12px] text-ink-600">{inv.reservationReference ?? '—'}</span>
+                        <span className="font-mono text-[14px] text-ink-600">{inv.reservationReference ?? '—'}</span>
                       )}
                     </td>
                     <td className="td text-xs text-ink-600">{formatDate(inv.issuedAt.slice(0, 10), { weekday: false })}</td>
@@ -433,7 +434,7 @@ function InvoicesTab({ canWrite, canViewReservation }: { canWrite: boolean; canV
         <Field label="Reason" required error={reasonError}>
           <Textarea rows={2} value={reason} onChange={(e) => setReason(e.target.value)} placeholder="e.g. Issued in error, duplicate" />
         </Field>
-        {!can('audit:read') ? null : <p className="mt-2 text-[11px] text-ink-500">The cancellation is written to the audit log.</p>}
+        {!can('audit:read') ? null : <p className="mt-2 text-[13px] text-ink-500">The cancellation is written to the audit log.</p>}
       </ConfirmDialog>
     </>
   );
@@ -515,16 +516,16 @@ function ShiftsTab({
       <div className="mb-4 grid grid-cols-1 gap-4 lg:grid-cols-3">
         <Card className="p-4 lg:col-span-1">
           <div className="flex items-center justify-between">
-            <h2 className="text-[13px] font-bold text-ink-900">Current shift</h2>
+            <h2 className="text-[15px] font-bold text-ink-900">Current shift</h2>
             {openShift ? <Badge tone="success" icon={Unlock}>Open</Badge> : <Badge tone="neutral" icon={Lock}>Closed</Badge>}
           </div>
           {openShift ? (
             <>
-              <div className="mt-3 grid grid-cols-2 gap-3 text-[13px]">
-                <div><div className="text-[11px] font-bold text-ink-400 uppercase">Opened</div><div className="mt-0.5 font-semibold text-ink-800">{formatDateTime(openShift.openedAt, tz)}</div><div className="text-[11px] text-ink-500">by {openShift.openedByName ?? '—'}</div></div>
-                <div><div className="text-[11px] font-bold text-ink-400 uppercase">Opening float</div><div className="mt-0.5 font-semibold tabular-nums text-ink-800">{formatMoney(openShift.openingFloatMinor)}</div></div>
-                <div><div className="text-[11px] font-bold text-ink-400 uppercase">Cash payments</div><div className="mt-0.5 font-semibold tabular-nums text-ink-800">{formatMoney(openShift.paymentsTotalMinor)}</div><div className="text-[11px] text-ink-500">{openShift.paymentsCount} transaction{openShift.paymentsCount === 1 ? '' : 's'}</div></div>
-                <div><div className="text-[11px] font-bold text-ink-400 uppercase">Expected in drawer</div><div className="mt-0.5 font-extrabold tabular-nums text-ink-900">{formatMoney(openShift.openingFloatMinor + openShift.paymentsTotalMinor)}</div></div>
+              <div className="mt-3 grid grid-cols-2 gap-3 text-[15px]">
+                <div><div className="text-[13px] font-bold text-ink-400 uppercase">Opened</div><div className="mt-0.5 font-semibold text-ink-800">{formatDateTime(openShift.openedAt, tz)}</div><div className="text-[13px] text-ink-500">by {openShift.openedByName ?? '—'}</div></div>
+                <div><div className="text-[13px] font-bold text-ink-400 uppercase">Opening float</div><div className="mt-0.5 font-semibold tabular-nums text-ink-800">{formatMoney(openShift.openingFloatMinor)}</div></div>
+                <div><div className="text-[13px] font-bold text-ink-400 uppercase">Cash payments</div><div className="mt-0.5 font-semibold tabular-nums text-ink-800">{formatMoney(openShift.paymentsTotalMinor)}</div><div className="text-[13px] text-ink-500">{openShift.paymentsCount} transaction{openShift.paymentsCount === 1 ? '' : 's'}</div></div>
+                <div><div className="text-[13px] font-bold text-ink-400 uppercase">Expected in drawer</div><div className="mt-0.5 font-extrabold tabular-nums text-ink-900">{formatMoney(openShift.openingFloatMinor + openShift.paymentsTotalMinor)}</div></div>
               </div>
               {canWrite ? (
                 <Button className="mt-4 w-full" variant="primary" icon={Lock} onClick={() => { setClosing(openShift); setCountedInput(minorToMadInput(openShift.openingFloatMinor + openShift.paymentsTotalMinor)); setNotes(''); setErrors({}); }}>
@@ -536,7 +537,7 @@ function ShiftsTab({
             </>
           ) : (
             <>
-              <p className="mt-2 text-[13px] text-ink-500">No cashier shift is open. Open a shift at the start of the cash day so cash payments are attached to it.</p>
+              <p className="mt-2 text-[15px] text-ink-500">No cashier shift is open. Open a shift at the start of the cash day so cash payments are attached to it.</p>
               {canWrite ? (
                 <Button className="mt-4 w-full" variant="primary" icon={Plus} onClick={() => { setFloatInput('2000'); setErrors({}); setOpenModal(true); }}>
                   Open cash shift
@@ -569,8 +570,8 @@ function ShiftsTab({
                   {list.map((sh) => (
                     <tr key={sh.id}>
                       <td className="td text-xs text-ink-500">{sh.notes ? <span title={sh.notes}>{sh.notes}</span> : formatDate(sh.openedAt.slice(0, 10), { weekday: false })}</td>
-                      <td className="td text-xs whitespace-nowrap text-ink-600">{formatDateTime(sh.openedAt, tz)}<div className="text-[11px] text-ink-400">{sh.openedByName ?? '—'}</div></td>
-                      <td className="td text-xs whitespace-nowrap text-ink-600">{sh.closedAt ? formatDateTime(sh.closedAt, tz) : '—'}<div className="text-[11px] text-ink-400">{sh.closedByName ?? ''}</div></td>
+                      <td className="td text-xs whitespace-nowrap text-ink-600">{formatDateTime(sh.openedAt, tz)}<div className="text-[13px] text-ink-400">{sh.openedByName ?? '—'}</div></td>
+                      <td className="td text-xs whitespace-nowrap text-ink-600">{sh.closedAt ? formatDateTime(sh.closedAt, tz) : '—'}<div className="text-[13px] text-ink-400">{sh.closedByName ?? ''}</div></td>
                       <td className="td text-right tabular-nums">{formatMoney(sh.openingFloatMinor)}</td>
                       <td className="td text-right tabular-nums">{formatMoney(sh.paymentsTotalMinor)}</td>
                       <td className="td text-right font-semibold tabular-nums">{sh.expectedCashMinor === null ? '—' : formatMoney(sh.expectedCashMinor)}</td>
@@ -626,10 +627,10 @@ function ShiftsTab({
       >
         {closing ? (
           <form onSubmit={closeShiftSubmit} className="space-y-3">
-            <div className="rounded-lg bg-canvas p-3 text-[13px]">
+            <div className="rounded-lg bg-canvas p-3 text-[15px]">
               <div className="flex justify-between"><span className="text-ink-500">Opening float</span><span className="font-semibold tabular-nums">{formatMoney(closing.openingFloatMinor)}</span></div>
               <div className="mt-1 flex justify-between"><span className="text-ink-500">Cash payments on shift</span><span className="font-semibold tabular-nums">{formatMoney(closing.paymentsTotalMinor)}</span></div>
-              <div className="mt-2 flex justify-between border-t border-ink-200 pt-2 text-[14px] font-extrabold"><span>Expected in drawer</span><span className="tabular-nums">{formatMoney(closing.openingFloatMinor + closing.paymentsTotalMinor)}</span></div>
+              <div className="mt-2 flex justify-between border-t border-ink-200 pt-2 text-[16px] font-extrabold"><span>Expected in drawer</span><span className="tabular-nums">{formatMoney(closing.openingFloatMinor + closing.paymentsTotalMinor)}</span></div>
             </div>
             <Field label="Counted cash (MAD)" required error={errors.countedCashMinor ?? errors.counted}>
               <Input type="number" step="0.01" min="0" value={countedInput} onChange={(e) => setCountedInput(e.target.value)} />

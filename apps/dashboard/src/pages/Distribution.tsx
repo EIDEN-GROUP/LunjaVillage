@@ -190,30 +190,30 @@ export default function DistributionPage() {
               <Card key={c.code} className="flex flex-col p-4">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <div className="truncate text-[14px] font-extrabold tracking-tight text-ink-900">{c.name}</div>
-                    <div className="mt-0.5 text-[11px] text-ink-500">
+                    <div className="truncate text-[16px] font-extrabold tracking-tight text-ink-900">{c.name}</div>
+                    <div className="mt-0.5 text-[13px] text-ink-500">
                       <span className="font-mono">{c.code}</span> · {c.kind} · commission {c.commissionPercent}%
                     </div>
                   </div>
                   <ChannelHealthBadge status={c.health} />
                 </div>
-                <dl className="mt-3 grid grid-cols-2 gap-2 text-[12px]">
-                  <div><dt className="text-[10px] font-bold tracking-wide text-ink-400 uppercase">Connector</dt><dd className="font-semibold text-ink-800">{c.connectorType === 'mock' ? 'Mock (test only)' : c.connectorType === 'api' ? 'API' : c.connectorType === 'ical' ? 'iCal' : 'None'}</dd></div>
-                  <div><dt className="text-[10px] font-bold tracking-wide text-ink-400 uppercase">Account</dt><dd className="font-semibold text-ink-800">{c.accountStatus.replace(/_/g, ' ')}</dd></div>
-                  <div><dt className="text-[10px] font-bold tracking-wide text-ink-400 uppercase">Listings mapped</dt><dd className="font-semibold tabular-nums text-ink-800">{c.listingsCount}</dd></div>
-                  <div><dt className="text-[10px] font-bold tracking-wide text-ink-400 uppercase">Reservations</dt><dd className="font-semibold tabular-nums text-ink-800">{c.reservationsCount ?? 0}</dd></div>
+                <dl className="mt-3 grid grid-cols-2 gap-2 text-[14px]">
+                  <div><dt className="text-[13px] font-bold tracking-wide text-ink-400 uppercase">Connector</dt><dd className="font-semibold text-ink-800">{c.connectorType === 'mock' ? 'Mock (test only)' : c.connectorType === 'api' ? 'API' : c.connectorType === 'ical' ? 'iCal' : 'None'}</dd></div>
+                  <div><dt className="text-[13px] font-bold tracking-wide text-ink-400 uppercase">Account</dt><dd className="font-semibold text-ink-800">{c.accountStatus.replace(/_/g, ' ')}</dd></div>
+                  <div><dt className="text-[13px] font-bold tracking-wide text-ink-400 uppercase">Listings mapped</dt><dd className="font-semibold tabular-nums text-ink-800">{c.listingsCount}</dd></div>
+                  <div><dt className="text-[13px] font-bold tracking-wide text-ink-400 uppercase">Reservations</dt><dd className="font-semibold tabular-nums text-ink-800">{c.reservationsCount ?? 0}</dd></div>
                 </dl>
-                <div className="mt-2 text-[11px] text-ink-500">
+                <div className="mt-2 text-[13px] text-ink-500">
                   {c.lastSyncAt ? `Last sync ${relativeTime(c.lastSyncAt)}` : 'Never synced'}
                   {c.configFlag === false && c.connectorType !== 'none' ? ' · disabled by config flag' : ''}
                 </div>
                 {c.lastError ? (
-                  <p className={cn('mt-2 rounded-lg px-2.5 py-2 text-[11px] leading-snug', c.accountStatus === 'pending_approval' ? 'bg-warn-100/70 text-warn-700' : 'bg-danger-100/60 text-danger-700')}>{c.lastError}</p>
+                  <p className={cn('mt-2 rounded-lg px-2.5 py-2 text-[13px] leading-snug', c.accountStatus === 'pending_approval' ? 'bg-warn-100/70 text-warn-700' : 'bg-danger-100/60 text-danger-700')}>{c.lastError}</p>
                 ) : null}
                 {c.kind === 'ota' && c.ota ? (
                   <div className="mt-3 space-y-2 border-t border-ink-100 pt-3">
                     {c.ota.api.enabled ? (
-                      <div className="flex items-start gap-2 rounded-lg bg-success-100/60 px-2.5 py-2 text-[11px] leading-snug text-success-700">
+                      <div className="flex items-start gap-2 rounded-lg bg-success-100/60 px-2.5 py-2 text-[13px] leading-snug text-success-700">
                         <KeyRound size={13} className="mt-0.5 shrink-0" aria-hidden />
                         <span>
                           <strong>Partner API enabled</strong>
@@ -222,7 +222,7 @@ export default function DistributionPage() {
                         </span>
                       </div>
                     ) : (
-                      <p className="flex items-start gap-1.5 rounded-lg bg-canvas px-2.5 py-2 text-[11px] leading-snug text-ink-600">
+                      <p className="flex items-start gap-1.5 rounded-lg bg-canvas px-2.5 py-2 text-[13px] leading-snug text-ink-600">
                         <ShieldAlert size={13} className="mt-0.5 shrink-0 text-warn-700" aria-hidden />
                         <span><strong>Not connected live</strong> — manual import &amp; email only. {c.ota.api.network} is partner-only.</span>
                       </p>
@@ -252,10 +252,10 @@ export default function DistributionPage() {
                           <Button size="sm" icon={Send} onClick={() => setInboundOpen(true)}>Simulate inbound booking</Button>
                         </>
                       ) : (
-                        <span className="text-[11px] text-ink-400">Mock connector — read-only for your role</span>
+                        <span className="text-[13px] text-ink-400">Mock connector — read-only for your role</span>
                       )
                     ) : (
-                      <span className="text-[11px] text-ink-400">Internal channel — always available</span>
+                      <span className="text-[13px] text-ink-400">Internal channel — always available</span>
                     )}
                   </div>
                 ) : null}
@@ -301,15 +301,15 @@ export default function DistributionPage() {
                   {(jobs.data ?? []).map((j) => (
                     <tr key={j.id}>
                       <td className="td text-xs whitespace-nowrap text-ink-600">{formatDateTime(j.createdAt, tz)}</td>
-                      <td className="td"><div className="font-semibold text-ink-800">{j.channelName}</div><div className="font-mono text-[11px] text-ink-500">{j.channelCode}</div></td>
+                      <td className="td"><div className="font-semibold text-ink-800">{j.channelName}</div><div className="font-mono text-[13px] text-ink-500">{j.channelCode}</div></td>
                       <td className="td"><Badge tone={j.direction === 'inbound' ? 'info' : 'neutral'}>{j.direction}</Badge></td>
-                      <td className="td font-mono text-[12px]">{j.operation}</td>
+                      <td className="td font-mono text-[14px]">{j.operation}</td>
                       <td className="td">
                         <Badge tone={j.status === 'succeeded' ? 'success' : j.status === 'failed' ? 'danger' : j.status === 'skipped' ? 'warn' : j.status === 'running' ? 'primary' : 'neutral'}>{j.status}</Badge>
                       </td>
-                      <td className="td max-w-[340px] text-[11px] text-ink-600">
-                        {j.lastError ? <span className="text-danger-700">{j.lastError}</span> : j.result ? <code className="block truncate rounded bg-canvas px-1.5 py-0.5 font-mono text-[10.5px] text-ink-600" title={JSON.stringify(j.result)}>{JSON.stringify(j.result)}</code> : '—'}
-                        <div className="mt-0.5 text-[10.5px] text-ink-400">attempts {j.attempts}</div>
+                      <td className="td max-w-[340px] text-[13px] text-ink-600">
+                        {j.lastError ? <span className="text-danger-700">{j.lastError}</span> : j.result ? <code className="block truncate rounded bg-canvas px-1.5 py-0.5 font-mono text-[13px] text-ink-600" title={JSON.stringify(j.result)}>{JSON.stringify(j.result)}</code> : '—'}
+                        <div className="mt-0.5 text-[13px] text-ink-400">attempts {j.attempts}</div>
                       </td>
                       <td className="td text-right">
                         {canWrite && (j.status === 'failed' || j.status === 'skipped') ? (
@@ -445,12 +445,12 @@ function ListingsTab({
               <tbody>
                 {rows.map((l) => (
                   <tr key={l.id} className="hover:bg-primary-50/30">
-                    <td className="td"><div className="font-semibold text-ink-800">{l.channelName}</div><div className="font-mono text-[11px] text-ink-500">{l.channelCode}</div></td>
-                    <td className="td font-mono text-[12px]">{l.externalListingId ?? '—'}</td>
-                    <td className="td font-semibold text-ink-800">{l.externalRoomName}<div className="text-[11px] font-normal text-ink-500">{l.externalRateName ?? ''}</div></td>
+                    <td className="td"><div className="font-semibold text-ink-800">{l.channelName}</div><div className="font-mono text-[13px] text-ink-500">{l.channelCode}</div></td>
+                    <td className="td font-mono text-[14px]">{l.externalListingId ?? '—'}</td>
+                    <td className="td font-semibold text-ink-800">{l.externalRoomName}<div className="text-[13px] font-normal text-ink-500">{l.externalRateName ?? ''}</div></td>
                     <td className="td">{localized(l.unitTypeName)}</td>
                     <td className="td"><Badge tone={l.active ? 'success' : 'neutral'}>{l.active ? 'Active' : 'Inactive'}</Badge></td>
-                    <td className="td max-w-[260px] text-[11px] text-ink-500">{l.notes ?? '—'}</td>
+                    <td className="td max-w-[260px] text-[13px] text-ink-500">{l.notes ?? '—'}</td>
                     <td className="td text-right">
                       {canWrite ? <Button size="sm" icon={Pencil} onClick={() => onOpen(l)}>Edit</Button> : <span className="text-xs text-ink-400">Read only</span>}
                     </td>
@@ -461,7 +461,7 @@ function ListingsTab({
           </div>
         </Card>
       )}
-      <p className="mt-3 text-[11px] text-ink-400">{unitTypes.length} canonical unit types · external names are documented from public listings only.</p>
+      <p className="mt-3 text-[13px] text-ink-400">{unitTypes.length} canonical unit types · external names are documented from public listings only.</p>
     </>
   );
 }
@@ -595,7 +595,7 @@ function IcalTab({
   return (
     <>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <p className="max-w-2xl text-[12px] text-ink-500">
+        <p className="max-w-2xl text-[14px] text-ink-500">
           One-way export feeds list booked nights and blocked periods without guest details. Calendar sync is a limited fallback (providers refresh infrequently) and is never the only double-booking control.
         </p>
         {canWrite ? <Button variant="primary" icon={Plus} onClick={onNew}>New export feed</Button> : null}
@@ -608,18 +608,18 @@ function IcalTab({
             <Card key={f.id} className="p-4">
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <div className="text-[14px] font-extrabold text-ink-900">{f.name}</div>
-                  <div className="mt-0.5 text-[11px] text-ink-500">
+                  <div className="text-[16px] font-extrabold text-ink-900">{f.name}</div>
+                  <div className="mt-0.5 text-[13px] text-ink-500">
                     {f.direction} · {f.unitTypeName ? localized(f.unitTypeName) : 'All unit types'}{f.channelCode ? ` · ${f.channelCode}` : ''}
                   </div>
                 </div>
                 <Badge tone={f.active ? 'success' : 'neutral'}>{f.active ? 'Active' : 'Inactive'}</Badge>
               </div>
               <div className="mt-3 flex items-center gap-1.5 rounded-lg bg-canvas px-2.5 py-2">
-                <code className="min-w-0 flex-1 truncate font-mono text-[11px] text-ink-600">{f.url}</code>
+                <code className="min-w-0 flex-1 truncate font-mono text-[13px] text-ink-600">{f.url}</code>
                 <Button size="sm" icon={Copy} onClick={() => void copy(f.url)}>Copy</Button>
               </div>
-              <div className="mt-2 flex items-center justify-between text-[11px] text-ink-500">
+              <div className="mt-2 flex items-center justify-between text-[13px] text-ink-500">
                 <span>{f.lastPolledAt ? `Last polled ${relativeTime(f.lastPolledAt)}` : 'Export endpoint — read-only'}</span>
                 {canWrite ? <Button size="sm" onClick={() => onToggle(f)}>{f.active ? 'Deactivate' : 'Activate'}</Button> : null}
               </div>
@@ -627,7 +627,7 @@ function IcalTab({
           ))}
         </div>
       )}
-      <p className="mt-3 text-[11px] text-ink-400">{unitTypes.length} unit types available for filtering.</p>
+      <p className="mt-3 text-[13px] text-ink-400">{unitTypes.length} unit types available for filtering.</p>
     </>
   );
 }
@@ -789,15 +789,15 @@ function MockInboundModal({
           </>
         }
       >
-        <div className="space-y-1.5 text-[13px]">
+        <div className="space-y-1.5 text-[15px]">
           <div className="flex justify-between"><span className="text-ink-500">Status</span><Badge tone="success">{result.detail.status}</Badge></div>
           <div className="flex justify-between"><span className="text-ink-500">Payment</span><Badge tone="success">{result.detail.paymentStatus} (OTA collect)</Badge></div>
           <div className="flex justify-between"><span className="text-ink-500">Channel</span><span className="font-semibold">{result.detail.channelName}</span></div>
-          <div className="flex justify-between"><span className="text-ink-500">External ref</span><span className="font-mono text-[12px]">{result.detail.externalRef ?? '—'}</span></div>
+          <div className="flex justify-between"><span className="text-ink-500">External ref</span><span className="font-mono text-[14px]">{result.detail.externalRef ?? '—'}</span></div>
           <div className="flex justify-between"><span className="text-ink-500">Stay</span><span className="font-semibold">{formatDate(result.detail.checkIn)} → {formatDate(result.detail.checkOut)}</span></div>
           <div className="flex justify-between"><span className="text-ink-500">Commission</span><span className="font-semibold tabular-nums">{formatDate(today, { weekday: false })} · {result.detail.commissionMinor}</span></div>
         </div>
-        <p className="mt-3 rounded-lg bg-canvas px-3 py-2 text-[11.5px] text-ink-500">
+        <p className="mt-3 rounded-lg bg-canvas px-3 py-2 text-[14px] text-ink-500">
           {result.duplicate ? 'The same external reference already exists; no second reservation was created and no new webhook was stored.' : 'Saved with a processed webhook-inbox row. Re-sending the same external reference returns this booking (idempotent).'}
         </p>
       </Modal>
@@ -862,7 +862,7 @@ function MockInboundModal({
         <Field label="Guest phone" error={errors.guestPhone}>
           <Input value={form.guestPhone} onChange={(e) => setForm({ ...form, guestPhone: e.target.value })} placeholder="+212…" />
         </Field>
-        <div className="rounded-lg bg-canvas p-3 text-[11.5px] text-ink-500 sm:col-span-2">
+        <div className="rounded-lg bg-canvas p-3 text-[14px] text-ink-500 sm:col-span-2">
           The import recalculates the price server-side, applies the channel commission, records an <code>ota_collect</code> payment, posts the folio and writes a processed webhook row. If the dates are sold out the import is rejected with <code>SOLD_OUT</code>.
         </div>
         <button type="submit" className="hidden" aria-hidden tabIndex={-1} />
@@ -989,33 +989,33 @@ function WebhooksTab({ canWrite, tz }: { canWrite: boolean; tz: string }) {
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-[13.5px] font-extrabold tracking-tight text-ink-900">{ep.name}</span>
+                      <span className="text-[15px] font-extrabold tracking-tight text-ink-900">{ep.name}</span>
                       <Badge tone={ep.active ? 'success' : 'neutral'} icon={Power}>{ep.active ? 'Active' : 'Paused'}</Badge>
                     </div>
-                    <code className="mt-1.5 block truncate rounded-md bg-canvas px-2 py-1 font-mono text-[11px] text-ink-600" title={ep.url}>{ep.url}</code>
+                    <code className="mt-1.5 block truncate rounded-md bg-canvas px-2 py-1 font-mono text-[13px] text-ink-600" title={ep.url}>{ep.url}</code>
                   </div>
                   <Badge tone="neutral" icon={KeyRound}>{ep.secretMasked}</Badge>
                 </div>
-                {ep.description ? <p className="mt-2 text-[11.5px] leading-snug text-ink-500">{ep.description}</p> : null}
+                {ep.description ? <p className="mt-2 text-[14px] leading-snug text-ink-500">{ep.description}</p> : null}
                 <div className="mt-2 flex flex-wrap gap-1">
                   {ep.events.includes('*') ? (
                     <Badge tone="primary">All events</Badge>
                   ) : (
                     ep.events.map((ev) => (
-                      <span key={ev} className="rounded bg-canvas px-1.5 py-0.5 font-mono text-[10px] text-ink-600">{ev}</span>
+                      <span key={ev} className="rounded bg-canvas px-1.5 py-0.5 font-mono text-[13px] text-ink-600">{ev}</span>
                     ))
                   )}
                 </div>
                 <div className="mt-3 grid grid-cols-3 gap-2 border-t border-ink-100 pt-3 text-center">
-                  <div><div className="text-[17px] font-extrabold tabular-nums text-success-700">{ep.deliveredCount ?? 0}</div><div className="text-[10px] font-bold tracking-wide text-ink-400 uppercase">Delivered</div></div>
-                  <div><div className="text-[17px] font-extrabold tabular-nums text-warn-700">{ep.pendingCount ?? 0}</div><div className="text-[10px] font-bold tracking-wide text-ink-400 uppercase">Pending</div></div>
-                  <div><div className="text-[17px] font-extrabold tabular-nums text-danger-700">{ep.failedCount ?? 0}</div><div className="text-[10px] font-bold tracking-wide text-ink-400 uppercase">Failed</div></div>
+                  <div><div className="text-[17px] font-extrabold tabular-nums text-success-700">{ep.deliveredCount ?? 0}</div><div className="text-[13px] font-bold tracking-wide text-ink-400 uppercase">Delivered</div></div>
+                  <div><div className="text-[17px] font-extrabold tabular-nums text-warn-700">{ep.pendingCount ?? 0}</div><div className="text-[13px] font-bold tracking-wide text-ink-400 uppercase">Pending</div></div>
+                  <div><div className="text-[17px] font-extrabold tabular-nums text-danger-700">{ep.failedCount ?? 0}</div><div className="text-[13px] font-bold tracking-wide text-ink-400 uppercase">Failed</div></div>
                 </div>
-                <div className="mt-2 text-[11px] text-ink-500">
+                <div className="mt-2 text-[13px] text-ink-500">
                   {ep.lastSuccessAt ? `Last delivery ${relativeTime(ep.lastSuccessAt)}` : 'No successful delivery yet'}
                   {ep.lastFailureAt ? ` · last failure ${relativeTime(ep.lastFailureAt)}` : ''}
                 </div>
-                {ep.lastError ? <p className="mt-1.5 rounded-lg bg-danger-100/60 px-2.5 py-1.5 text-[11px] text-danger-700">Last error: {ep.lastError}</p> : null}
+                {ep.lastError ? <p className="mt-1.5 rounded-lg bg-danger-100/60 px-2.5 py-1.5 text-[13px] text-danger-700">Last error: {ep.lastError}</p> : null}
                 {canWrite ? (
                   <div className="mt-3 flex flex-wrap gap-1.5 border-t border-ink-100 pt-3">
                     <Button size="sm" variant="primary" icon={Play} loading={testing === ep.id} onClick={() => void sendTest(ep)}>Send test event</Button>
@@ -1067,16 +1067,16 @@ function WebhooksTab({ canWrite, tz }: { canWrite: boolean; tz: string }) {
               <tbody>
                 {rows.map((d) => (
                   <tr key={d.id}>
-                    <td className="td text-xs whitespace-nowrap text-ink-600">{formatDateTime(d.createdAt, tz)}<div className="text-[10.5px] text-ink-400">{d.durationMs !== null ? `${d.durationMs} ms` : '—'}</div></td>
-                    <td className="td"><code className="rounded bg-canvas px-1.5 py-0.5 font-mono text-[11px] text-primary-700">{d.eventType}</code></td>
-                    <td className="td text-[12px] font-semibold text-ink-800">{d.endpointName}</td>
+                    <td className="td text-xs whitespace-nowrap text-ink-600">{formatDateTime(d.createdAt, tz)}<div className="text-[13px] text-ink-400">{d.durationMs !== null ? `${d.durationMs} ms` : '—'}</div></td>
+                    <td className="td"><code className="rounded bg-canvas px-1.5 py-0.5 font-mono text-[13px] text-primary-700">{d.eventType}</code></td>
+                    <td className="td text-[14px] font-semibold text-ink-800">{d.endpointName}</td>
                     <td className="td">
                       <Badge tone={d.status === 'succeeded' ? 'success' : d.status === 'failed' ? 'danger' : 'warn'}>{d.status}</Badge>
-                      {d.deliveredAt ? <div className="mt-0.5 text-[10.5px] text-ink-400">{relativeTime(d.deliveredAt)}</div> : null}
+                      {d.deliveredAt ? <div className="mt-0.5 text-[13px] text-ink-400">{relativeTime(d.deliveredAt)}</div> : null}
                     </td>
                     <td className="td text-right tabular-nums">{d.attempts} / {d.maxAttempts}</td>
                     <td className="td text-right tabular-nums">{d.httpStatus ?? '—'}</td>
-                    <td className="td max-w-[280px] text-[11.5px]">
+                    <td className="td max-w-[280px] text-[14px]">
                       {d.lastError ? <span className="text-danger-700">{d.lastError}</span> : <span className="font-mono text-ink-600">{deliveryReference(d.payload) ?? d.eventId.slice(0, 8)}</span>}
                     </td>
                     <td className="td text-right">
@@ -1109,8 +1109,8 @@ function WebhooksTab({ canWrite, tz }: { canWrite: boolean; tz: string }) {
                 {(inbound.data ?? []).map((w) => (
                   <tr key={w.id}>
                     <td className="td text-xs whitespace-nowrap text-ink-600">{formatDateTime(w.receivedAt, tz)}</td>
-                    <td className="td font-mono text-[12px] font-semibold">{w.provider}</td>
-                    <td className="td font-mono text-[11px] text-ink-600">{w.eventId}</td>
+                    <td className="td font-mono text-[14px] font-semibold">{w.provider}</td>
+                    <td className="td font-mono text-[13px] text-ink-600">{w.eventId}</td>
                     <td className="td"><Badge tone={w.status === 'processed' ? 'success' : w.status === 'rejected' || w.status === 'failed' ? 'danger' : w.status === 'duplicate' ? 'warn' : 'neutral'}>{w.status}</Badge></td>
                     <td className="td text-xs text-ink-600">{w.processedAt ? formatDateTime(w.processedAt, tz) : '—'}</td>
                     <td className="td max-w-[320px] text-xs text-danger-700">{w.error ?? '—'}</td>
@@ -1143,10 +1143,10 @@ function WebhooksTab({ canWrite, tz }: { canWrite: boolean; tz: string }) {
           size="md"
           footer={<Button variant="primary" onClick={() => setSecret(null)}>Done — I saved the secret</Button>}
         >
-          <p className="text-[12.5px] leading-relaxed text-ink-600">
+          <p className="text-[14px] leading-relaxed text-ink-600">
             Copy this secret now — it is shown only once. In n8n, verify <code>X-Lunja-Token</code> equals this value or recompute <code>X-Lunja-Signature = "sha256=" + HMAC_SHA256(secret, timestamp + "." + rawBody)</code>.
           </p>
-          <code className="mt-3 block rounded-lg border border-ink-200 bg-canvas p-3 font-mono text-[12px] break-all text-ink-800">{secret.secret}</code>
+          <code className="mt-3 block rounded-lg border border-ink-200 bg-canvas p-3 font-mono text-[14px] break-all text-ink-800">{secret.secret}</code>
           <div className="mt-3">
             <Button
               size="sm"
@@ -1255,9 +1255,9 @@ function EndpointModal({ row, onClose, onSaved }: { row: WebhookEndpoint | null;
             {!allEvents ? (
               <div className="mt-3 grid grid-cols-1 gap-1.5 border-t border-ink-100 pt-3 sm:grid-cols-2">
                 {WEBHOOK_EVENTS.map((ev) => (
-                  <label key={ev} className="flex cursor-pointer items-start gap-2 text-[12px]">
+                  <label key={ev} className="flex cursor-pointer items-start gap-2 text-[14px]">
                     <input type="checkbox" className="mt-0.5 accent-[#0f6b78]" checked={events.includes(ev)} onChange={() => toggleEvent(ev)} />
-                    <span><strong className="font-mono text-[11px] text-ink-800">{ev}</strong><span className="block text-[10.5px] leading-snug text-ink-500">{WEBHOOK_EVENT_LABELS[ev]}</span></span>
+                    <span><strong className="font-mono text-[13px] text-ink-800">{ev}</strong><span className="block text-[13px] leading-snug text-ink-500">{WEBHOOK_EVENT_LABELS[ev]}</span></span>
                   </label>
                 ))}
               </div>
@@ -1475,16 +1475,16 @@ function BookingComImportTab({
       {/* Channel selector + manual-mode notice */}
       <div className="space-y-2">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-[12px] font-semibold text-ink-500">Import from</span>
+          <span className="text-[14px] font-semibold text-ink-500">Import from</span>
           {uiChannels.map((o) => (
             <Button key={o.code} size="sm" variant={channel === o.code ? 'primary' : 'secondary'} icon={Globe} title={o.apiEnabled ? `${o.label} — partner API enabled` : `${o.label} — manual import only (not connected live)`} onClick={() => switchChannel(o.code)}>
               {o.label}
             </Button>
           ))}
-          <span className="text-[11.5px] text-ink-400">CSV report or notification email — no extranet automation or scraping.</span>
+          <span className="text-[14px] text-ink-400">CSV report or notification email — no extranet automation or scraping.</span>
         </div>
         {!apiEnabled ? (
-          <p className="flex items-start gap-1.5 text-[11.5px] font-medium text-warn-700">
+          <p className="flex items-start gap-1.5 text-[14px] font-medium text-warn-700">
             <ShieldAlert size={13} className="mt-0.5 shrink-0" aria-hidden />
             <span><strong>{label} is not connected live</strong> — this channel is manual only here (no automatic sync). Import its CSV report or notification email below; nothing is sent to {label}.</span>
           </p>
@@ -1509,16 +1509,16 @@ function BookingComImportTab({
             />
           </label>
           <Button size="sm" icon={FileSpreadsheet} disabled={!canWrite || analysing} onClick={loadSample}>Load sample CSV (3 test {label} bookings)</Button>
-          <span className="text-[12px] text-ink-500">{fileName ? <>Loaded <strong className="font-semibold text-ink-800">{fileName}</strong> · {csvText.split(/\r?\n/).filter((l) => l.trim()).length} line(s) · {(csvText.length / 1024).toFixed(1)} KB</> : 'No file loaded yet'}</span>
+          <span className="text-[14px] text-ink-500">{fileName ? <>Loaded <strong className="font-semibold text-ink-800">{fileName}</strong> · {csvText.split(/\r?\n/).filter((l) => l.trim()).length} line(s) · {(csvText.length / 1024).toFixed(1)} KB</> : 'No file loaded yet'}</span>
           <div className="ms-auto">
             <Button size="sm" variant="primary" icon={FileSpreadsheet} loading={analysing} disabled={!csvText || !canWrite} onClick={() => void analyse()}>Analyse file</Button>
           </div>
         </div>
-        {!canWrite ? <div className="border-t border-ink-100 px-4 py-2 text-[11.5px] text-ink-500">Your role can view imports but not run them (requires reservation write access).</div> : null}
+        {!canWrite ? <div className="border-t border-ink-100 px-4 py-2 text-[14px] text-ink-500">Your role can view imports but not run them (requires reservation write access).</div> : null}
       </SectionCard>
 
       {error ? (
-        <div role="alert" className="rounded-xl border border-danger-600/25 bg-danger-100 px-4 py-3 text-[13px] font-semibold text-danger-700">{error}</div>
+        <div role="alert" className="rounded-xl border border-danger-600/25 bg-danger-100 px-4 py-3 text-[15px] font-semibold text-danger-700">{error}</div>
       ) : null}
 
       {/* Step 2 — mapping */}
@@ -1606,7 +1606,7 @@ function BookingComImportTab({
                 {rows.map((r) => (
                   <tr key={r.line} className={cn(r.issues.length > 0 && 'bg-danger-100/30', r.duplicate && r.issues.length === 0 && 'bg-warn-100/30')}>
                     <td className="td text-xs text-ink-500 tabular-nums">{r.line}</td>
-                    <td className="td font-mono text-[12px] font-semibold text-ink-900">{r.bookingNumber || '—'}</td>
+                    <td className="td font-mono text-[14px] font-semibold text-ink-900">{r.bookingNumber || '—'}</td>
                     <td className="td">
                       {r.mappedStatus ? (
                         <Badge tone={r.mappedStatus === 'confirmed' ? 'success' : r.mappedStatus === 'cancelled' ? 'danger' : r.mappedStatus === 'no_show' ? 'clay' : 'warn'}>{r.mappedStatus.replace('_', '-')}</Badge>
@@ -1615,27 +1615,27 @@ function BookingComImportTab({
                       )}
                     </td>
                     <td className="td">
-                      <div className="text-[12.5px] font-semibold text-ink-800">{r.guestName}</div>
-                      <div className="text-[11px] text-ink-500">{r.email ?? 'no e-mail'}{r.phone ? ` · ${r.phone}` : ''}</div>
+                      <div className="text-[14px] font-semibold text-ink-800">{r.guestName}</div>
+                      <div className="text-[13px] text-ink-500">{r.email ?? 'no e-mail'}{r.phone ? ` · ${r.phone}` : ''}</div>
                     </td>
                     <td className="td text-xs whitespace-nowrap text-ink-700 tabular-nums">
                       {r.checkIn ? formatDate(r.checkIn, { weekday: false }) : '?'} → {r.checkOut ? formatDate(r.checkOut, { weekday: false }) : '?'}
-                      <div className="text-[10.5px] text-ink-500">{r.nights ? `${r.nights} night${r.nights === 1 ? '' : 's'}` : 'invalid dates'} · {r.adults}A{r.children ? ` ${r.children}C` : ''}{r.rooms > 1 ? ` · ${r.rooms} rooms` : ''}</div>
+                      <div className="text-[13px] text-ink-500">{r.nights ? `${r.nights} night${r.nights === 1 ? '' : 's'}` : 'invalid dates'} · {r.adults}A{r.children ? ` ${r.children}C` : ''}{r.rooms > 1 ? ` · ${r.rooms} rooms` : ''}</div>
                     </td>
                     <td className="td">
-                      <div className="text-[12px] text-ink-700">{r.roomType || '—'}</div>
+                      <div className="text-[14px] text-ink-700">{r.roomType || '—'}</div>
                       {r.mappedUnitTypeName ? (
-                        <div className="mt-0.5 text-[11px] font-semibold text-primary-700">→ {localized(r.mappedUnitTypeName)}</div>
+                        <div className="mt-0.5 text-[13px] font-semibold text-primary-700">→ {localized(r.mappedUnitTypeName)}</div>
                       ) : (
-                        <div className="mt-0.5 text-[11px] font-semibold text-danger-700">→ not mapped</div>
+                        <div className="mt-0.5 text-[13px] font-semibold text-danger-700">→ not mapped</div>
                       )}
-                      {r.ratePlan ? <div className="text-[10.5px] text-ink-500">{r.ratePlan}{r.mappedRatePlanName ? ` → ${localized(r.mappedRatePlanName)}` : ''}</div> : null}
+                      {r.ratePlan ? <div className="text-[13px] text-ink-500">{r.ratePlan}{r.mappedRatePlanName ? ` → ${localized(r.mappedRatePlanName)}` : ''}</div> : null}
                     </td>
                     <td className="td text-right whitespace-nowrap tabular-nums">
                       <div className="font-semibold text-ink-900">{r.totalMinor !== null ? formatMoney(r.totalMinor, r.currency) : <span className="text-ink-400">platform price</span>}</div>
-                      {r.commissionMinor !== null ? <div className="text-[10.5px] text-ink-500">commission {formatMoney(r.commissionMinor, r.currency)}</div> : null}
+                      {r.commissionMinor !== null ? <div className="text-[13px] text-ink-500">commission {formatMoney(r.commissionMinor, r.currency)}</div> : null}
                     </td>
-                    <td className="td max-w-[300px] text-[11px] leading-snug">
+                    <td className="td max-w-[300px] text-[13px] leading-snug">
                       {r.issues.map((x) => <div key={x} className="font-semibold text-danger-700">✕ {x}</div>)}
                       {r.warnings.map((x) => <div key={x} className="text-warn-700">! {x}</div>)}
                       {r.duplicate && r.issues.length === 0 ? <div className="text-ink-500">Already imported — will be skipped{r.warnings.some((w) => w.includes('will be updated')) ? ' (status updated)' : ''}</div> : null}
@@ -1670,14 +1670,14 @@ function BookingComImportTab({
                 {result.results.map((r) => (
                   <tr key={`${r.line}-${r.bookingNumber}`}>
                     <td className="td text-xs text-ink-500 tabular-nums">{r.line}</td>
-                    <td className="td font-mono text-[12px] font-semibold">{r.bookingNumber}</td>
+                    <td className="td font-mono text-[14px] font-semibold">{r.bookingNumber}</td>
                     <td className="td">
                       <Badge tone={r.status === 'imported' ? (r.overbooked ? 'warn' : 'success') : r.status === 'duplicate' ? 'neutral' : 'danger'}>
                         {r.status === 'imported' && r.overbooked ? 'imported · overbooked' : r.status}
                       </Badge>
                     </td>
-                    <td className="td">{r.reservationId ? <Link className="font-mono text-[12px] font-semibold text-primary-700 hover:underline" to={`/reservations/${r.reservationId}`}>{r.reference ?? 'open'}</Link> : '—'}</td>
-                    <td className="td max-w-[420px] text-[12px] text-ink-600">{r.message ?? (r.mappedStatus ? `status: ${r.mappedStatus}` : '')}</td>
+                    <td className="td">{r.reservationId ? <Link className="font-mono text-[14px] font-semibold text-primary-700 hover:underline" to={`/reservations/${r.reservationId}`}>{r.reference ?? 'open'}</Link> : '—'}</td>
+                    <td className="td max-w-[420px] text-[14px] text-ink-600">{r.message ?? (r.mappedStatus ? `status: ${r.mappedStatus}` : '')}</td>
                   </tr>
                 ))}
               </tbody>
@@ -1686,7 +1686,7 @@ function BookingComImportTab({
         </SectionCard>
       ) : null}
       <BookingComEmailPanel canWrite={canWrite} onDone={onDone} slug={slug} label={label} channel={channel} info={info} />
-      <p className="text-[11px] text-ink-400">Times are shown in {tz}. Imported reservations appear in Reservations with channel <code>{channel}</code> and source <code>import</code>; status changes in later reports (cancelled / no-show) are applied to already-imported bookings.</p>
+      <p className="text-[13px] text-ink-400">Times are shown in {tz}. Imported reservations appear in Reservations with channel <code>{channel}</code> and source <code>import</code>; status changes in later reports (cancelled / no-show) are applied to already-imported bookings.</p>
     </div>
   );
 }
@@ -1826,88 +1826,88 @@ function BookingComEmailPanel({ canWrite, onDone, slug, label, channel, info }: 
             </Button>
           ) : null}
           {sourceName ? (
-            <span className="text-[12px] text-ink-500">
+            <span className="text-[14px] text-ink-500">
               Loaded <strong className="font-semibold text-ink-800">{sourceName}</strong>
             </span>
           ) : null}
         </div>
 
-        {error ? <div role="alert" className="rounded-lg border border-danger-600/25 bg-danger-100 px-3.5 py-2.5 text-[12.5px] font-semibold text-danger-700">{error}</div> : null}
+        {error ? <div role="alert" className="rounded-lg border border-danger-600/25 bg-danger-100 px-3.5 py-2.5 text-[14px] font-semibold text-danger-700">{error}</div> : null}
 
         {preview ? (
           <div className="rounded-xl border border-ink-200/80 bg-canvas/40 p-3.5">
             <div className="flex flex-wrap items-center gap-2">
               <Badge tone={preview.kind === 'cancellation' ? 'danger' : preview.kind === 'unknown' ? 'neutral' : 'success'}>{EMAIL_KIND_LABEL[preview.kind] ?? preview.kind}</Badge>
-              {preview.parsed.bookingNumber ? <span className="font-mono text-[12px] font-semibold text-ink-900">#{preview.parsed.bookingNumber}</span> : null}
+              {preview.parsed.bookingNumber ? <span className="font-mono text-[14px] font-semibold text-ink-900">#{preview.parsed.bookingNumber}</span> : null}
               {preview.alreadyProcessed ? <Badge tone="neutral">Already handled</Badge> : null}
               {preview.duplicate && preview.existing ? <Badge tone="warn">Existing {preview.existing.reference} · {preview.existing.status}</Badge> : null}
               {preview.ready ? <Badge tone="success">Ready to import</Badge> : null}
             </div>
-            <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-[12px] sm:grid-cols-3">
+            <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-[14px] sm:grid-cols-3">
               <div>
-                <dt className="text-[10.5px] font-semibold text-ink-400">Guest</dt>
+                <dt className="text-[13px] font-semibold text-ink-400">Guest</dt>
                 <dd className="font-semibold text-ink-800">{preview.parsed.guestName || '—'}</dd>
               </div>
               <div>
-                <dt className="text-[10.5px] font-semibold text-ink-400">Stay</dt>
+                <dt className="text-[13px] font-semibold text-ink-400">Stay</dt>
                 <dd className="text-ink-800">
                   {preview.parsed.checkIn ? `${formatDate(preview.parsed.checkIn)} → ${preview.parsed.checkOut ? formatDate(preview.parsed.checkOut) : '?'}` : 'Not in this email'}
                 </dd>
               </div>
               <div>
-                <dt className="text-[10.5px] font-semibold text-ink-400">Room type → mapped</dt>
+                <dt className="text-[13px] font-semibold text-ink-400">Room type → mapped</dt>
                 <dd className="text-ink-800">
                   {preview.parsed.roomType || '—'}
-                  {preview.mappedUnitTypeName ? <span className="block text-[11px] font-semibold text-primary-700">→ {localized(preview.mappedUnitTypeName)}</span> : null}
+                  {preview.mappedUnitTypeName ? <span className="block text-[13px] font-semibold text-primary-700">→ {localized(preview.mappedUnitTypeName)}</span> : null}
                 </dd>
               </div>
               <div>
-                <dt className="text-[10.5px] font-semibold text-ink-400">Rate plan</dt>
+                <dt className="text-[13px] font-semibold text-ink-400">Rate plan</dt>
                 <dd className="text-ink-800">
                   {preview.parsed.ratePlan || '—'}
-                  {preview.mappedRatePlanName ? <span className="block text-[11px] text-ink-500">→ {localized(preview.mappedRatePlanName)}</span> : null}
+                  {preview.mappedRatePlanName ? <span className="block text-[13px] text-ink-500">→ {localized(preview.mappedRatePlanName)}</span> : null}
                 </dd>
               </div>
               <div>
-                <dt className="text-[10.5px] font-semibold text-ink-400">Guests &amp; rooms</dt>
+                <dt className="text-[13px] font-semibold text-ink-400">Guests &amp; rooms</dt>
                 <dd className="text-ink-800">
                   {preview.parsed.adults ?? 2} adult(s){preview.parsed.children ? ` · ${preview.parsed.children} child(ren)` : ''} · {preview.parsed.rooms ?? 1} room(s)
                 </dd>
               </div>
               <div>
-                <dt className="text-[10.5px] font-semibold text-ink-400">Total in email</dt>
+                <dt className="text-[13px] font-semibold text-ink-400">Total in email</dt>
                 <dd className="font-semibold text-ink-800">
                   {preview.parsed.totalMinor !== null ? formatMoney(preview.parsed.totalMinor, preview.parsed.currency || 'MAD') : 'Platform price'}
                 </dd>
               </div>
             </dl>
-            {preview.parsed.subject ? <p className="mt-2 truncate text-[11px] text-ink-500">Subject: {preview.parsed.subject}</p> : null}
+            {preview.parsed.subject ? <p className="mt-2 truncate text-[13px] text-ink-500">Subject: {preview.parsed.subject}</p> : null}
             {preview.issues.length > 0 ? (
-              <div className="mt-2 space-y-0.5 text-[11.5px] font-semibold text-danger-700">
+              <div className="mt-2 space-y-0.5 text-[14px] font-semibold text-danger-700">
                 {preview.issues.map((x) => (
                   <div key={x}>✕ {x}</div>
                 ))}
               </div>
             ) : null}
             {preview.warnings.length > 0 ? (
-              <div className="mt-2 space-y-0.5 text-[11.5px] text-warn-700">
+              <div className="mt-2 space-y-0.5 text-[14px] text-warn-700">
                 {preview.warnings.map((x) => (
                   <div key={x}>! {x}</div>
                 ))}
               </div>
             ) : null}
-            {preview.message ? <p className="mt-2 text-[12px] text-ink-600">{preview.message}</p> : null}
+            {preview.message ? <p className="mt-2 text-[14px] text-ink-600">{preview.message}</p> : null}
           </div>
         ) : null}
 
         {outcome ? (
-          <div className={cn('rounded-xl border px-3.5 py-3 text-[12.5px]', outcome.ok ? 'border-success-500/25 bg-success-100/60 text-success-700' : 'border-danger-600/25 bg-danger-100 text-danger-700')}>
+          <div className={cn('rounded-xl border px-3.5 py-3 text-[14px]', outcome.ok ? 'border-success-500/25 bg-success-100/60 text-success-700' : 'border-danger-600/25 bg-danger-100 text-danger-700')}>
             <div className="font-bold">
               {outcome.ok ? (outcome.status === 'duplicate' ? 'Nothing new to import' : outcome.kind === 'cancellation' ? 'Cancellation applied' : 'Booking imported') : 'Not imported'}
             </div>
             <div className="mt-0.5">{outcome.message}</div>
             {outcome.reservationId ? (
-              <Link to={`/reservations/${outcome.reservationId}`} className="mt-1 inline-block font-mono text-[12px] font-semibold underline">
+              <Link to={`/reservations/${outcome.reservationId}`} className="mt-1 inline-block font-mono text-[14px] font-semibold underline">
                 {outcome.reference ?? 'Open reservation'}
               </Link>
             ) : null}
@@ -1915,7 +1915,7 @@ function BookingComEmailPanel({ canWrite, onDone, slug, label, channel, info }: 
         ) : null}
 
         <div>
-          <div className="mb-1.5 text-[11px] font-bold tracking-wide text-ink-500 uppercase">Recent email imports</div>
+          <div className="mb-1.5 text-[13px] font-bold tracking-wide text-ink-500 uppercase">Recent email imports</div>
           {log.data && log.data.data.length > 0 ? (
             <div className="scroll-thin max-h-[220px] overflow-auto rounded-xl border border-ink-200/70">
               <table className="w-full min-w-[760px] border-collapse">
@@ -1932,16 +1932,16 @@ function BookingComEmailPanel({ canWrite, onDone, slug, label, channel, info }: 
                 <tbody>
                   {log.data.data.map((r) => (
                     <tr key={r.id}>
-                      <td className="td text-[11.5px] whitespace-nowrap text-ink-500">{relativeTime(r.createdAt)}</td>
+                      <td className="td text-[14px] whitespace-nowrap text-ink-500">{relativeTime(r.createdAt)}</td>
                       <td className="td">
                         <Badge tone={r.kind === 'cancellation' ? 'danger' : r.kind === 'unknown' ? 'neutral' : 'success'}>{EMAIL_KIND_LABEL[r.kind] ?? r.kind}</Badge>
                       </td>
-                      <td className="td font-mono text-[12px] font-semibold text-ink-800">{r.bookingNumber ?? '—'}</td>
+                      <td className="td font-mono text-[14px] font-semibold text-ink-800">{r.bookingNumber ?? '—'}</td>
                       <td className="td">
                         <Badge tone={r.status === 'processed' ? 'success' : r.status === 'duplicate' ? 'warn' : r.status === 'failed' ? 'danger' : 'neutral'}>{r.status}</Badge>
-                        {r.message ? <div className="mt-0.5 max-w-[340px] text-[11px] text-ink-500">{r.message}</div> : null}
+                        {r.message ? <div className="mt-0.5 max-w-[340px] text-[13px] text-ink-500">{r.message}</div> : null}
                       </td>
-                      <td className="td text-[12px]">
+                      <td className="td text-[14px]">
                         {r.reservationId ? (
                           <Link className="font-mono font-semibold text-primary-700 hover:underline" to={`/reservations/${r.reservationId}`}>
                             {r.reference ?? 'open'}
@@ -1950,7 +1950,7 @@ function BookingComEmailPanel({ canWrite, onDone, slug, label, channel, info }: 
                           '—'
                         )}
                       </td>
-                      <td className="td text-[11px] text-ink-500">
+                      <td className="td text-[13px] text-ink-500">
                         {r.source}
                         {r.createdByName ? ` · ${r.createdByName}` : ''}
                       </td>
@@ -1960,7 +1960,7 @@ function BookingComEmailPanel({ canWrite, onDone, slug, label, channel, info }: 
               </table>
             </div>
           ) : (
-            <p className="text-[12px] text-ink-500">No {label} email has been handled yet.</p>
+            <p className="text-[14px] text-ink-500">No {label} email has been handled yet.</p>
           )}
         </div>
 
@@ -2020,41 +2020,41 @@ function PartnerApiModal({ channel, onClose, onSaved }: { channel: ChannelRow; o
         </>
       }
     >
-      <div className="space-y-3 text-[12.5px] leading-relaxed text-ink-700">
+      <div className="space-y-3 text-[14px] leading-relaxed text-ink-700">
         <InfoNote tone="warn" icon={ShieldAlert}>
           <strong>{apiInfo.network} is partner-only.</strong> {apiInfo.requirements}
         </InfoNote>
 
         <dl className="grid grid-cols-1 gap-x-4 gap-y-2 rounded-xl border border-ink-200/70 bg-canvas/40 p-3.5 sm:grid-cols-2">
-          <div><dt className="text-[10.5px] font-bold tracking-wide text-ink-400 uppercase">Network &amp; protocol</dt><dd className="font-semibold text-ink-800">{apiInfo.network} · {apiInfo.protocol}</dd></div>
-          <div><dt className="text-[10.5px] font-bold tracking-wide text-ink-400 uppercase">Authentication</dt><dd className="text-ink-800">{apiInfo.auth}</dd></div>
-          <div><dt className="text-[10.5px] font-bold tracking-wide text-ink-400 uppercase">Token endpoint</dt><dd className="break-all font-mono text-[11px] text-ink-700">{apiInfo.tokenUrl ?? 'supplied by the partner (*_API_TOKEN_URL)'}</dd></div>
-          <div><dt className="text-[10.5px] font-bold tracking-wide text-ink-400 uppercase">Base URL</dt><dd className="break-all font-mono text-[11px] text-ink-700">{apiInfo.baseUrl ?? 'supplied by the partner (*_API_BASE_URL)'}</dd></div>
-          <div className="sm:col-span-2"><dt className="text-[10.5px] font-bold tracking-wide text-ink-400 uppercase">Published rate limits</dt><dd className="text-ink-700">{apiInfo.rateLimits}</dd></div>
-          <div className="sm:col-span-2"><dt className="text-[10.5px] font-bold tracking-wide text-ink-400 uppercase">Notes</dt><dd className="text-ink-700">{apiInfo.notes}</dd></div>
+          <div><dt className="text-[13px] font-bold tracking-wide text-ink-400 uppercase">Network &amp; protocol</dt><dd className="font-semibold text-ink-800">{apiInfo.network} · {apiInfo.protocol}</dd></div>
+          <div><dt className="text-[13px] font-bold tracking-wide text-ink-400 uppercase">Authentication</dt><dd className="text-ink-800">{apiInfo.auth}</dd></div>
+          <div><dt className="text-[13px] font-bold tracking-wide text-ink-400 uppercase">Token endpoint</dt><dd className="break-all font-mono text-[13px] text-ink-700">{apiInfo.tokenUrl ?? 'supplied by the partner (*_API_TOKEN_URL)'}</dd></div>
+          <div><dt className="text-[13px] font-bold tracking-wide text-ink-400 uppercase">Base URL</dt><dd className="break-all font-mono text-[13px] text-ink-700">{apiInfo.baseUrl ?? 'supplied by the partner (*_API_BASE_URL)'}</dd></div>
+          <div className="sm:col-span-2"><dt className="text-[13px] font-bold tracking-wide text-ink-400 uppercase">Published rate limits</dt><dd className="text-ink-700">{apiInfo.rateLimits}</dd></div>
+          <div className="sm:col-span-2"><dt className="text-[13px] font-bold tracking-wide text-ink-400 uppercase">Notes</dt><dd className="text-ink-700">{apiInfo.notes}</dd></div>
           <div className="sm:col-span-2">
             <a href={apiInfo.docsUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 font-semibold text-primary-700 hover:underline">
               <Link2 size={13} aria-hidden /> Official documentation
             </a>
-            <span className="ms-2 break-all text-[11px] text-ink-400">{apiInfo.docsUrl}</span>
+            <span className="ms-2 break-all text-[13px] text-ink-400">{apiInfo.docsUrl}</span>
           </div>
         </dl>
 
         <div className={cn('rounded-xl border p-3.5', apiInfo.credentialsConfigured ? 'border-success-500/25 bg-success-100/40' : 'border-warn-500/30 bg-warn-100/50')}>
-          <div className="text-[11px] font-bold tracking-wide text-ink-600 uppercase">Server credentials checklist</div>
+          <div className="text-[13px] font-bold tracking-wide text-ink-600 uppercase">Server credentials checklist</div>
           <ul className="mt-2 space-y-1.5">
             {apiInfo.requiredEnv.map((name) => {
               const missing = apiInfo.missingEnv.includes(name);
               return (
-                <li key={name} className="flex items-center gap-2 text-[12px]">
-                  <span className={cn('inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[10px] font-bold', missing ? 'bg-danger-100 text-danger-700' : 'bg-success-100 text-success-700')}>{missing ? '✕' : '✓'}</span>
-                  <code className="font-mono text-[11.5px] text-ink-800">{name}</code>
-                  <span className="text-[11px] text-ink-500">{missing ? 'not set in the server environment' : 'configured'}</span>
+                <li key={name} className="flex items-center gap-2 text-[14px]">
+                  <span className={cn('inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[13px] font-bold', missing ? 'bg-danger-100 text-danger-700' : 'bg-success-100 text-success-700')}>{missing ? '✕' : '✓'}</span>
+                  <code className="font-mono text-[14px] text-ink-800">{name}</code>
+                  <span className="text-[13px] text-ink-500">{missing ? 'not set in the server environment' : 'configured'}</span>
                 </li>
               );
             })}
           </ul>
-          <p className="mt-2 text-[11.5px] text-ink-600">
+          <p className="mt-2 text-[14px] text-ink-600">
             {apiInfo.credentialsConfigured
               ? 'Credentials are present in the server environment (they are never stored in the database or shown here).'
               : 'Add the missing variables to the API server .env and restart the API before enabling Partner API. Manual import / email capture works without them.'}
@@ -2078,7 +2078,7 @@ function PartnerApiModal({ channel, onClose, onSaved }: { channel: ChannelRow; o
           </InfoNote>
         ) : null}
 
-        {error ? <div role="alert" className="rounded-lg border border-danger-600/25 bg-danger-100 px-3.5 py-2.5 text-[12.5px] font-semibold text-danger-700">{error}</div> : null}
+        {error ? <div role="alert" className="rounded-lg border border-danger-600/25 bg-danger-100 px-3.5 py-2.5 text-[14px] font-semibold text-danger-700">{error}</div> : null}
       </div>
     </Modal>
   );

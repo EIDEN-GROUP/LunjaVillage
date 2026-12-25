@@ -95,7 +95,7 @@ function LangSelect() {
       aria-label={g.t.language}
       value={g.lang}
       onChange={(e) => g.setLang(e.target.value as GuideLang)}
-      className="h-7 rounded-lg border border-ink-200 bg-white px-1.5 text-[11px] font-semibold text-ink-600 outline-none focus:border-primary-400"
+      className="h-7 rounded-lg border border-ink-200 bg-white px-1.5 text-[13px] font-semibold text-ink-600 outline-none focus:border-primary-400"
     >
       {GUIDE_LANGS.map((l) => (
         <option key={l.code} value={l.code}>
@@ -146,7 +146,7 @@ export function TourOverlay() {
         className="fixed bottom-4 left-1/2 z-10 w-[min(470px,calc(100vw-1.5rem))] -translate-x-1/2 rounded-2xl bg-white p-4 shadow-2xl ring-1 ring-ink-900/10 sm:bottom-6 sm:p-5"
       >
         <div className="flex items-center justify-between gap-2">
-          <span className="text-[11px] font-bold tracking-wide text-primary-700 uppercase">
+          <span className="text-[13px] font-bold tracking-wide text-primary-700 uppercase">
             {g.t.stepOf.replace('{n}', String(g.stepIndex + 1)).replace('{total}', String(total))}
           </span>
           <div className="flex items-center gap-1.5">
@@ -162,7 +162,7 @@ export function TourOverlay() {
           </div>
         </div>
         <h2 className="mt-2 text-[17px] leading-snug font-extrabold tracking-tight text-ink-900">{step.title[g.lang]}</h2>
-        <p className="mt-1.5 text-[13px] leading-relaxed whitespace-pre-line text-ink-600">{step.body[g.lang]}</p>
+        <p className="mt-1.5 text-[15px] leading-relaxed whitespace-pre-line text-ink-600">{step.body[g.lang]}</p>
         <div className="mt-3 h-1 overflow-hidden rounded-full bg-ink-100" aria-hidden>
           <div className="h-full rounded-full bg-primary-600 transition-all" style={{ width: `${((g.stepIndex + 1) / total) * 100}%` }} />
         </div>
@@ -223,7 +223,7 @@ export function HighlightOverlay() {
             <X size={15} aria-hidden />
           </button>
         </div>
-        <div className="scroll-thin mt-2 max-h-[42vh] overflow-y-auto text-[13px] leading-relaxed whitespace-pre-line text-ink-700">{hl.text}</div>
+        <div className="scroll-thin mt-2 max-h-[42vh] overflow-y-auto text-[15px] leading-relaxed whitespace-pre-line text-ink-700">{hl.text}</div>
         <div className="mt-3 flex justify-end">
           <Button size="sm" variant="primary" onClick={g.clearHighlight}>
             {g.t.gotIt}

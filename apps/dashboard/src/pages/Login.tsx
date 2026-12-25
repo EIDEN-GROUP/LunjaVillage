@@ -11,27 +11,27 @@ function loginErrorText(err: unknown): { title: string; body: string } {
   if (err instanceof ApiError) {
     switch (err.code) {
       case 'INVALID_CREDENTIALS':
-        return { title: 'Sign-in failed', body: 'That email and password combination is not correct. Check your details and try again.' };
+        return { title: 'Connexion impossible', body: 'E-mail ou mot de passe incorrect. Vérifiez et réessayez.' };
       case 'ACCOUNT_LOCKED': {
         const until = (err.details as { lockedUntil?: string; until?: string } | undefined)?.lockedUntil ?? (err.details as { until?: string } | undefined)?.until;
         return {
-          title: 'Account temporarily locked',
+          title: 'Compte bloqué pour le moment',
           body: until
             ? `Too many failed attempts. Try again after ${new Date(until).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}.`
-            : 'Too many failed attempts. Please wait a few minutes before trying again.',
+            : 'Trop d\'essais. Attendez quelques minutes avant de réessayer.',
         };
       }
       case 'RATE_LIMITED':
-        return { title: 'Too many attempts', body: 'Slow down for a moment: sign-in is rate limited. Try again in a few minutes.' };
+        return { title: 'Trop d\'essais', body: 'Trop d\'essais. Réessayez dans quelques minutes.' };
       case 'ACCOUNT_DISABLED':
-        return { title: 'Account disabled', body: 'This account has been disabled. Contact a general manager to restore access.' };
+        return { title: 'Compte désactivé', body: 'Ce compte est désactivé. Contactez la direction.' };
       case 'INVALID_CODE':
-        return { title: 'Invalid code', body: 'That authenticator code is not valid or has expired. Enter the current 6-digit code.' };
+        return { title: 'Code incorrect', body: 'Ce code n\'est pas bon ou a expiré. Entrez le code actuel à 6 chiffres.' };
       default:
-        return { title: 'Sign-in failed', body: err.message };
+        return { title: 'Connexion impossible', body: err.message };
     }
   }
-  return { title: 'Sign-in failed', body: errorMessage(err) };
+  return { title: 'Connexion impossible', body: errorMessage(err) };
 }
 
 /**
@@ -115,14 +115,14 @@ export default function LoginPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loading, user]);
   if (!loading && user) {
-    return <div className="flex min-h-screen items-center justify-center bg-canvas text-[13px] font-semibold text-ink-500">Redirecting…</div>;
+    return <div className="flex min-h-screen items-center justify-center bg-canvas text-[15px] font-semibold text-ink-500">Redirection…</div>;
   }
 
   const onCredentials = async (e: FormEvent) => {
     e.preventDefault();
     setError(null);
     if (!email.trim() || !password) {
-      setError({ title: 'Missing details', body: 'Enter your work email and password to continue.' });
+      setError({ title: 'Informations manquantes', body: 'Entrez votre e-mail et votre mot de passe.' });
       return;
     }
     setSubmitting(true);
@@ -146,7 +146,7 @@ export default function LoginPage() {
     if (!challenge) return;
     setError(null);
     if (!/^\d{6}$/.test(code.trim())) {
-      setError({ title: 'Invalid code', body: 'Enter the 6-digit code shown in your authenticator app.' });
+      setError({ title: 'Code incorrect', body: 'Entrez le code à 6 chiffres de votre application.' });
       return;
     }
     setSubmitting(true);
@@ -162,7 +162,7 @@ export default function LoginPage() {
 
   const errorBox = error ? (
     <div role="alert" className="mt-6 rounded-xl border border-danger-600/25 bg-danger-100/70 px-3.5 py-3">
-      <div className="text-[13px] font-bold text-danger-700">{error.title}</div>
+      <div className="text-[15px] font-bold text-danger-700">{error.title}</div>
       <div className="mt-0.5 text-xs leading-relaxed text-danger-700/90">{error.body}</div>
     </div>
   ) : null;
@@ -175,18 +175,18 @@ export default function LoginPage() {
           <LunjaMark className="h-10 w-10" />
           <div>
             <div className="font-display text-[19px] leading-tight font-semibold tracking-tight">Lunja Village</div>
-            <div className="text-[12px] text-ink-300">Staff operations</div>
+            <div className="text-[14px] text-ink-300">Espace équipe</div>
           </div>
         </header>
 
         <div className="flex flex-1 flex-col justify-center px-12 py-10 xl:px-16">
           <h1 className="font-display max-w-[11ch] text-[46px] leading-[1.02] font-medium tracking-tight xl:text-[56px]">
-            The village, one desk.
+            Tout le village, au même endroit.
           </h1>
           <p className="mt-5 max-w-[44ch] text-[14.5px] leading-relaxed text-ink-200">
-            Reservations, front desk, housekeeping, rates and finance for Lunja Village, on the Atlantic coast at Imi Ouaddar.
+            Réservations, arrivées, ménage, tarifs et finances de Lunja Village, au bord de l'Atlantique à Imi Ouaddar.
           </p>
-          <p className="mt-8 text-[12px] text-ink-400">Imi Ouaddar, Taghazout Bay · 30.5901° N, 9.7534° W</p>
+          <p className="mt-8 text-[14px] text-ink-400">Imi Ouaddar, Agadir</p>
         </div>
 
         <div className="relative h-[32%] min-h-[190px] w-full shrink-0">
@@ -200,7 +200,7 @@ export default function LoginPage() {
           <LunjaMark className="h-9 w-9" />
           <div>
             <div className="font-display text-[17px] leading-tight font-semibold tracking-tight text-ink-900">Lunja Village</div>
-            <div className="text-[11.5px] text-ink-500">Staff operations</div>
+            <div className="text-[14px] text-ink-500">Espace équipe</div>
           </div>
         </div>
 
@@ -210,17 +210,17 @@ export default function LoginPage() {
               <>
                 <div className="flex items-center gap-2 text-primary-700">
                   <ShieldCheck size={18} aria-hidden />
-                  <span className="text-[12.5px] font-semibold">Two-factor verification</span>
+                  <span className="text-[14px] font-semibold">Double vérification</span>
                 </div>
-                <h1 className="font-display mt-2 text-[34px] leading-[1.08] font-semibold tracking-tight text-ink-900">Enter your code</h1>
-                <p className="mt-2 text-[13.5px] leading-relaxed text-ink-600">
-                  Type the 6-digit code from your authenticator app for <strong className="font-semibold text-ink-800">{email.trim()}</strong>.
+                <h1 className="font-display mt-2 text-[34px] leading-[1.08] font-semibold tracking-tight text-ink-900">Entrez votre code</h1>
+                <p className="mt-2 text-[15px] leading-relaxed text-ink-600">
+                  Tapez le code à 6 chiffres de votre application pour <strong className="font-semibold text-ink-800">{email.trim()}</strong>.
                 </p>
 
                 {errorBox}
 
                 <form onSubmit={onVerify} className="mt-6 space-y-4" noValidate>
-                  <Field label="Authentication code" htmlFor="totp" required>
+                  <Field label="Code de vérification" htmlFor="totp" required>
                     <Input
                       id="totp"
                       autoFocus
@@ -235,7 +235,7 @@ export default function LoginPage() {
                     />
                   </Field>
                   <Button type="submit" variant="primary" size="md" loading={submitting} className="h-11 w-full text-sm">
-                    Verify and sign in
+                    Vérifier et se connecter
                   </Button>
                   <button
                     type="button"
@@ -245,21 +245,21 @@ export default function LoginPage() {
                     }}
                     className="inline-flex items-center gap-1.5 text-xs font-bold text-ink-600 hover:text-ink-900"
                   >
-                    <ArrowLeft size={13} aria-hidden /> Use a different account
+                    <ArrowLeft size={13} aria-hidden /> Utiliser un autre compte
                   </button>
                 </form>
               </>
             ) : (
               <>
-                <h1 className="font-display text-[36px] leading-[1.05] font-semibold tracking-tight text-ink-900">Sign in</h1>
-                <p className="mt-2 text-[13.5px] leading-relaxed text-ink-600">
-                  Use your staff account. What you can open depends on your role.
+                <h1 className="font-display text-[36px] leading-[1.05] font-semibold tracking-tight text-ink-900">Se connecter</h1>
+                <p className="mt-2 text-[15px] leading-relaxed text-ink-600">
+                  Utilisez votre compte équipe. Ce que vous voyez dépend de votre rôle.
                 </p>
 
                 {errorBox}
 
                 <form onSubmit={onCredentials} className="mt-7 space-y-4" noValidate>
-                  <Field label="Work email" htmlFor="email" required>
+                  <Field label="E-mail professionnel" htmlFor="email" required>
                     <div className="relative">
                       <Mail size={15} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-ink-400" aria-hidden />
                       <Input
@@ -275,14 +275,14 @@ export default function LoginPage() {
                       />
                     </div>
                   </Field>
-                  <Field label="Password" htmlFor="password" required>
+                  <Field label="Mot de passe" htmlFor="password" required>
                     <div className="relative">
                       <Lock size={15} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-ink-400" aria-hidden />
                       <Input
                         id="password"
                         type={showPassword ? 'text' : 'password'}
                         autoComplete="current-password"
-                        placeholder="Enter your password"
+                        placeholder="Votre mot de passe"
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         className="h-11 pr-10 pl-9 text-sm"
@@ -292,26 +292,26 @@ export default function LoginPage() {
                         type="button"
                         onClick={() => setShowPassword((s) => !s)}
                         className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded p-1 text-ink-500 hover:bg-ink-100 hover:text-ink-800"
-                        aria-label={showPassword ? 'Hide password' : 'Show password'}
+                        aria-label={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
                       >
                         {showPassword ? <EyeOff size={15} aria-hidden /> : <Eye size={15} aria-hidden />}
                       </button>
                     </div>
                   </Field>
                   <Button type="submit" variant="primary" size="md" loading={submitting} className="h-11 w-full text-sm">
-                    {submitting ? 'Signing in…' : 'Sign in'}
+                    {submitting ? 'Connexion…' : 'Se connecter'}
                   </Button>
                 </form>
 
-                <p className="mt-7 text-[12.5px] leading-relaxed text-ink-500">
-                  Accounts and password resets are handled by your general manager in Settings → Users.
+                <p className="mt-7 text-[14px] leading-relaxed text-ink-500">
+                  Mot de passe oublié ? Demandez à la direction.
                 </p>
               </>
             )}
           </div>
         </div>
 
-        <footer className="px-5 pb-6 text-center text-[11.5px] text-ink-500">
+        <footer className="px-5 pb-6 text-center text-[14px] text-ink-500">
           © {new Date().getFullYear()} Lunja Village · Staff access
         </footer>
       </main>

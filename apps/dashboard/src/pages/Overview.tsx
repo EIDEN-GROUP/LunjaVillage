@@ -58,17 +58,17 @@ function CompactReservationTable({
   showCheckOut?: boolean;
 }) {
   const navigate = useNavigate();
-  if (rows.length === 0) return <p className="px-4 py-8 text-center text-[13px] text-ink-500">{empty}</p>;
+  if (rows.length === 0) return <p className="px-4 py-8 text-center text-[15px] text-ink-500">{empty}</p>;
   return (
     <div className="scroll-thin overflow-x-auto">
       <table className="w-full min-w-[520px] border-collapse">
         <thead>
           <tr>
-            <th className="th">Guest</th>
-            <th className="th">Unit type</th>
-            <th className="th">{showCheckOut ? 'Check-out' : 'Nights'}</th>
-            <th className="th">Status</th>
-            <th className="th text-right">Balance</th>
+            <th className="th">Client</th>
+            <th className="th">Type de logement</th>
+            <th className="th">{showCheckOut ? 'Départ' : 'Nuits'}</th>
+            <th className="th">Statut</th>
+            <th className="th text-right">Reste à payer</th>
           </tr>
         </thead>
         <tbody>
@@ -76,15 +76,15 @@ function CompactReservationTable({
             <tr key={r.id} className="cursor-pointer transition-colors hover:bg-primary-50/40" onClick={() => navigate(`/reservations/${r.id}`)}>
               <td className="td">
                 <div className="font-bold text-ink-900">{r.guest.firstName} {r.guest.lastName}</div>
-                <div className="font-mono text-[11px] text-ink-500">{r.reference}</div>
+                <div className="font-mono text-[13px] text-ink-500">{r.reference}</div>
               </td>
               <td className="td">
                 <div className="text-ink-800">{localized(r.unitType.name)}</div>
-                <div className="text-[11px] text-ink-500">{r.unit ? `Unit ${r.unit.code}` : 'Unassigned'}{r.rooms > 1 ? ` · ${r.rooms} rooms` : ''}</div>
+                <div className="text-[13px] text-ink-500">{r.unit ? `Unit ${r.unit.code}` : 'Non attribué'}{r.rooms > 1 ? ` · ${r.rooms} rooms` : ''}</div>
               </td>
               <td className="td tabular-nums">
-                {showCheckOut ? formatDate(r.checkOut) : `${r.nights} ${r.nights === 1 ? 'night' : 'nights'}`}
-                <div className="text-[11px] text-ink-500">{showCheckOut ? `${r.adults}A ${r.children}C` : `${r.adults} adults`}</div>
+                {showCheckOut ? formatDate(r.checkOut) : `${r.nights} ${r.nights === 1 ? 'nuit' : 'nuits'}`}
+                <div className="text-[13px] text-ink-500">{showCheckOut ? `${r.adults}A ${r.children}C` : `${r.adults} adults`}</div>
               </td>
               <td className="td"><ReservationStatusBadge status={r.status} /></td>
               <td className="td text-right">
@@ -103,47 +103,47 @@ function GettingStarted() {
   const { can } = useAuth();
   const steps = [
     {
-      title: 'Inventory is configured',
-      body: 'Active units are ready to sell. Adjust units, blocks and closures in Inventory.',
+      title: 'Les logements sont configurés',
+      body: 'Les logements sont prêts à la vente. Modifiez-les dans Logements.',
       to: '/inventory',
-      cta: 'Open inventory',
+      cta: 'Voir les logements',
       done: true,
       show: can('inventory:read'),
     },
     {
-      title: 'Review rates and policies',
-      body: 'Check base rates, meal plans and the seasonal calendar, plus check-in times, VAT, tourist tax and cancellation policy.',
+      title: 'Vérifier les tarifs et conditions',
+      body: 'Vérifiez les tarifs, les saisons, les horaires d\'arrivée, la TVA, la taxe de séjour et les conditions d\'annulation.',
       to: '/rates',
-      cta: 'Open rates',
+      cta: 'Voir les tarifs',
       show: can('rates:read'),
     },
     {
-      title: 'Add your team',
-      body: 'Create staff accounts and give each person the role they need: front desk, housekeeping, maintenance, finance or reservations.',
+      title: 'Ajouter l\'équipe',
+      body: 'Créez les comptes de l\'équipe et donnez à chacun son rôle : réception, ménage, maintenance, finances ou réservations.',
       to: '/settings?tab=users',
-      cta: 'Manage users',
+      cta: 'Gérer l\'équipe',
       show: can('users:manage'),
     },
     {
-      title: 'Connect distribution',
-      body: 'Review the Booking.com room-name mapping, set up iCal exports, or import a Booking.com reservations report.',
+      title: 'Connecter les plateformes',
+      body: 'Reliez les logements à Booking.com, configurez les exports iCal ou importez un rapport Booking.com.',
       to: '/distribution',
-      cta: 'Open distribution',
+      cta: 'Voir les plateformes',
       show: can('channels:read'),
     },
     {
-      title: 'Take the first booking',
-      body: 'Create a reservation at the desk, or share the booking website so guests can book directly.',
+      title: 'Prendre une première réservation',
+      body: 'Créez une réservation à la réception, ou partagez le site pour que les clients réservent eux-mêmes.',
       to: '/reservations?new=1',
-      cta: 'New reservation',
+      cta: 'Nouvelle réservation',
       show: can('reservations:write'),
     },
   ].filter((s) => s.show);
   if (steps.length === 0) return null;
   return (
     <SectionCard
-      title="Getting started"
-      subtitle="Your property is set up with empty operations. These steps prepare the desk before the first booking arrives."
+      title="Pour commencer"
+      subtitle="Tout est prêt. Ces étapes préparent la réception avant la première réservation."
     >
       <ol className="grid gap-2.5 lg:grid-cols-2">
         {steps.map((step, i) => (
@@ -151,8 +151,8 @@ function GettingStarted() {
             <span
               className={
                 step.done
-                  ? 'flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-success-100 text-[11px] font-bold text-success-700'
-                  : 'flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-ink-900 text-[11px] font-bold text-white'
+                  ? 'flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-success-100 text-[13px] font-bold text-success-700'
+                  : 'flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-ink-900 text-[13px] font-bold text-white'
               }
               aria-hidden
             >
@@ -160,8 +160,8 @@ function GettingStarted() {
             </span>
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-[13px] font-bold text-ink-900">{step.title}</span>
-                {step.done ? <Badge tone="success">Ready</Badge> : null}
+                <span className="text-[15px] font-bold text-ink-900">{step.title}</span>
+                {step.done ? <Badge tone="success">Prêt</Badge> : null}
               </div>
               <p className="mt-0.5 text-xs leading-relaxed text-ink-500">{step.body}</p>
               <Link to={step.to} className="mt-1.5 inline-flex items-center gap-1 text-xs font-bold text-primary-700 hover:underline">
@@ -205,18 +205,18 @@ export default function OverviewPage() {
   return (
     <div>
       <PageHeader
-        title="Overview"
-        subtitle={data ? `${formatDateLong(data.date)} · ${data.propertyName}` : 'Today at a glance, plus performance for the selected period.'}
+        title="Aujourd'hui"
+        subtitle={data ? `${formatDateLong(data.date)} · ${data.propertyName}` : 'La journée d\'un coup d\'œil, et les résultats de la période.'}
         actions={
           <>
             {can('reservations:write') ? (
-              <Link to="/reservations?new=1"><Button variant="primary" icon={CalendarPlus}>New reservation</Button></Link>
+              <Link to="/reservations?new=1"><Button variant="primary" icon={CalendarPlus}>Nouvelle réservation</Button></Link>
             ) : null}
             {can('frontdesk:read') ? (
-              <Link to="/frontdesk"><Button icon={ConciergeBell}>Front desk</Button></Link>
+              <Link to="/frontdesk"><Button icon={ConciergeBell}>Arrivées et départs</Button></Link>
             ) : null}
             {can('reports:read') ? (
-              <Link to="/reports"><Button icon={TrendingUp}>Reports</Button></Link>
+              <Link to="/reports"><Button icon={TrendingUp}>Rapports</Button></Link>
             ) : null}
           </>
         }
@@ -224,12 +224,12 @@ export default function OverviewPage() {
 
       <div className="mb-5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-ink-200/70 bg-white px-3 py-2.5">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-semibold text-ink-500">Performance period</span>
+          <span className="text-xs font-semibold text-ink-500">Période</span>
           <SegmentedControl
             options={[
-              { id: '7', label: '7 days' },
-              { id: '30', label: '30 days' },
-              { id: '90', label: '90 days' },
+              { id: '7', label: '7 jours' },
+              { id: '30', label: '30 jours' },
+              { id: '90', label: '90 jours' },
             ]}
             value={activePreset ? String(activePreset) : ''}
             onChange={(id) => setDays(Number(id))}
@@ -242,9 +242,9 @@ export default function OverviewPage() {
             value={period.from}
             max={period.to}
             onChange={(e) => e.target.value && setPeriod({ from: e.target.value, to: period.to < e.target.value ? e.target.value : period.to })}
-            aria-label="Period start"
+            aria-label="Début"
           />
-          <span>to</span>
+          <span>au</span>
           <input
             type="date"
             className="input h-8 w-[140px] text-xs"
@@ -252,7 +252,7 @@ export default function OverviewPage() {
             min={period.from}
             max={today}
             onChange={(e) => e.target.value && setPeriod({ from: period.from, to: e.target.value })}
-            aria-label="Period end"
+            aria-label="Fin"
           />
         </div>
       </div>
@@ -265,22 +265,22 @@ export default function OverviewPage() {
           {/* Row 1 — KPIs */}
           <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
             <KpiCard
-              label="Occupancy today"
+              label="Occupation aujourd'hui"
               value={data ? `${data.kpis.occupancyPercent}%` : ''}
-              sub={data ? `${data.kpis.unitsSold} of ${data.kpis.unitsAvailable} units sold` : undefined}
+              sub={data ? `${data.kpis.unitsSold} sur ${data.kpis.unitsAvailable} logements occupés` : undefined}
               icon={Percent}
               tone="primary"
               loading={!data && loading}
-              hint="Rooms sold tonight ÷ active units"
+              hint="Logements occupés ce soir ÷ logements disponibles"
             />
-            <KpiCard label="ADR" value={data ? formatMoney(data.kpis.adrMinor, user.property.currency) : ''} sub="Average daily rate (period)" icon={BedDouble} loading={!data && loading} hint="Room revenue ÷ room nights sold for arrivals in the period" />
-            <KpiCard label="RevPAR" value={data ? formatMoney(data.kpis.revparMinor, user.property.currency) : ''} sub="Revenue per available room" icon={TrendingUp} loading={!data && loading} hint="Room revenue ÷ (active units × days in period)" />
-            <KpiCard label="Room revenue" value={data ? formatMoneyCompact(data.kpis.roomRevenueMinor, user.property.currency) : ''} sub="Arrivals in period, net of discount" icon={CircleDollarSign} loading={!data && loading} hint={data ? formatMoney(data.kpis.roomRevenueMinor, user.property.currency) : undefined} />
-            <KpiCard label="Collected" value={data ? formatMoneyCompact(data.kpis.collectedMinor, user.property.currency) : ''} sub="Net payments received in period" icon={Wallet} tone="success" loading={!data && loading} hint={data ? formatMoney(data.kpis.collectedMinor, user.property.currency) : undefined} />
+            <KpiCard label="Prix moyen par nuit" value={data ? formatMoney(data.kpis.adrMinor, user.property.currency) : ''} sub="Sur la période" icon={BedDouble} loading={!data && loading} hint="Chiffre d'affaires ÷ nuits vendues sur la période" />
+            <KpiCard label="Revenu par logement" value={data ? formatMoney(data.kpis.revparMinor, user.property.currency) : ''} sub="Par logement disponible" icon={TrendingUp} loading={!data && loading} hint="Chiffre d'affaires ÷ (logements × jours)" />
+            <KpiCard label="Chiffre d'affaires" value={data ? formatMoneyCompact(data.kpis.roomRevenueMinor, user.property.currency) : ''} sub="Arrivées de la période, remises déduites" icon={CircleDollarSign} loading={!data && loading} hint={data ? formatMoney(data.kpis.roomRevenueMinor, user.property.currency) : undefined} />
+            <KpiCard label="Encaissé" value={data ? formatMoneyCompact(data.kpis.collectedMinor, user.property.currency) : ''} sub="Paiements reçus sur la période" icon={Wallet} tone="success" loading={!data && loading} hint={data ? formatMoney(data.kpis.collectedMinor, user.property.currency) : undefined} />
             <KpiCard
-              label="Outstanding"
+              label="À encaisser"
               value={data ? formatMoneyCompact(data.kpis.outstandingMinor, user.property.currency) : ''}
-              sub={data ? `${data.kpis.unpaidCount} reservations with a balance` : undefined}
+              sub={data ? `${data.kpis.unpaidCount} réservations avec un reste à payer` : undefined}
               hint={data ? formatMoney(data.kpis.outstandingMinor, user.property.currency) : undefined}
               icon={CircleAlert}
               tone={data && data.kpis.outstandingMinor > 0 ? 'danger' : 'default'}
@@ -290,45 +290,45 @@ export default function OverviewPage() {
 
           {/* Row 2 — today counters */}
           <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
-            <SummaryTile label="Arrivals today" value={data ? data.kpis.arrivalsToday : '—'} icon={LogIn} tone="primary" />
-            <SummaryTile label="Departures today" value={data ? data.kpis.departuresToday : '—'} icon={LogOut} />
-            <SummaryTile label="In-house guests" value={data ? data.kpis.inHouseToday : '—'} icon={Users} tone="success" />
-            <SummaryTile label="Housekeeping pending" value={data ? data.kpis.housekeepingPending : '—'} icon={Sparkles} tone={data && data.kpis.housekeepingPending > 0 ? 'warn' : 'default'} />
-            <SummaryTile label="Open maintenance" value={data ? data.kpis.maintenanceOpen : '—'} icon={Wrench} tone={data && data.kpis.maintenanceOpen > 0 ? 'warn' : 'default'} />
-            <SummaryTile label="Unpaid reservations" value={data ? data.kpis.unpaidCount : '—'} icon={CircleAlert} tone={data && data.kpis.unpaidCount > 0 ? 'danger' : 'default'} />
+            <SummaryTile label="Arrivées aujourd'hui" value={data ? data.kpis.arrivalsToday : '—'} icon={LogIn} tone="primary" />
+            <SummaryTile label="Départs aujourd'hui" value={data ? data.kpis.departuresToday : '—'} icon={LogOut} />
+            <SummaryTile label="Clients sur place" value={data ? data.kpis.inHouseToday : '—'} icon={Users} tone="success" />
+            <SummaryTile label="Ménage à faire" value={data ? data.kpis.housekeepingPending : '—'} icon={Sparkles} tone={data && data.kpis.housekeepingPending > 0 ? 'warn' : 'default'} />
+            <SummaryTile label="Interventions ouvertes" value={data ? data.kpis.maintenanceOpen : '—'} icon={Wrench} tone={data && data.kpis.maintenanceOpen > 0 ? 'warn' : 'default'} />
+            <SummaryTile label="Réservations non payées" value={data ? data.kpis.unpaidCount : '—'} icon={CircleAlert} tone={data && data.kpis.unpaidCount > 0 ? 'danger' : 'default'} />
           </div>
 
           {/* Charts */}
           <div className="grid gap-4 xl:grid-cols-3">
             <SectionCard
               className="xl:col-span-2"
-              title="Revenue & occupancy"
-              subtitle={data ? `${formatDate(period.from)} – ${formatDate(period.to, { year: true })} · room revenue by arrival date` : undefined}
+              title="Chiffre d'affaires et occupation"
+              subtitle={data ? `${formatDate(period.from)} – ${formatDate(period.to, { year: true })} · chiffre d'affaires par date d'arrivée` : undefined}
             >
               {data ? (
                 <AreaChart
                   data={data.revenueSeries.map((p) => ({ label: p.date, value: p.revenueMinor, secondary: p.occupancyPercent }))}
                   formatValue={(v) => formatMoneyCompact(v, user.property.currency)}
-                  seriesLabel="Room revenue"
+                  seriesLabel="Chiffre d'affaires"
                   secondary
-                  secondaryLabel="Occupancy"
+                  secondaryLabel="Occupation"
                   height={220}
                 />
               ) : (
                 <Skeleton className="h-[220px] w-full" />
               )}
             </SectionCard>
-            <SectionCard title="Channel mix" subtitle="Bookings & room revenue by source">
+            <SectionCard title="Répartition par canal" subtitle="Réservations et chiffre d'affaires par canal">
               {data ? (
                 data.channelMix.length === 0 ? (
-                  <p className="py-10 text-center text-[13px] text-ink-500">No bookings with arrivals in this period.</p>
+                  <p className="py-10 text-center text-[15px] text-ink-500">Aucune arrivée sur cette période.</p>
                 ) : (
                   <HBarList
                     items={data.channelMix.map((c) => ({
                       label: c.channelName,
                       value: c.revenueMinor,
                       display: formatMoney(c.revenueMinor, user.property.currency),
-                      sub: `${c.bookings} ${c.bookings === 1 ? 'booking' : 'bookings'}`,
+                      sub: `${c.bookings} ${c.bookings === 1 ? 'réservation' : 'réservations'}`,
                     }))}
                   />
                 )
@@ -342,12 +342,12 @@ export default function OverviewPage() {
 
           {/* Alerts + housekeeping */}
           <div className="grid gap-4 xl:grid-cols-3">
-            <SectionCard className="xl:col-span-2" title="Alerts & attention" subtitle="Computed live from current operations">
+            <SectionCard className="xl:col-span-2" title="Alertes" subtitle="Calculé en direct">
               {!data ? (
                 <div className="space-y-2">{Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-12 w-full" />)}</div>
               ) : data.alerts.length === 0 ? (
-                <div className="flex items-center gap-2.5 rounded-lg bg-success-100/60 px-3 py-3 text-[13px] font-semibold text-success-700">
-                  <Sparkles size={15} aria-hidden /> Nothing needs attention right now.
+                <div className="flex items-center gap-2.5 rounded-lg bg-success-100/60 px-3 py-3 text-[15px] font-semibold text-success-700">
+                  <Sparkles size={15} aria-hidden /> Rien à signaler pour le moment.
                 </div>
               ) : (
                 <ul className="space-y-2">
@@ -358,7 +358,7 @@ export default function OverviewPage() {
                       <>
                         <Icon size={16} className={`mt-0.5 shrink-0 ${s.iconColor}`} aria-hidden />
                         <span className="min-w-0 flex-1">
-                          <span className="block text-[13px] font-bold text-ink-900">{a.title}</span>
+                          <span className="block text-[15px] font-bold text-ink-900">{a.title}</span>
                           <span className="block text-xs text-ink-500">{a.body}</span>
                         </span>
                         {a.link ? <ArrowRight size={14} className="mt-0.5 shrink-0 text-ink-400" aria-hidden /> : null}
@@ -377,7 +377,7 @@ export default function OverviewPage() {
                 </ul>
               )}
             </SectionCard>
-            <SectionCard title="Housekeeping now" subtitle="Units by housekeeping status" action={<Link to="/housekeeping" className="text-xs font-bold text-primary-700 hover:underline">Board</Link>}>
+            <SectionCard title="Ménage maintenant" subtitle="Logements par état de ménage" action={<Link to="/housekeeping" className="text-xs font-bold text-primary-700 hover:underline">Tableau</Link>}>
               {data ? (
                 <div className="space-y-3">
                   <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-ink-100">
@@ -395,13 +395,13 @@ export default function OverviewPage() {
                   </div>
                   <ul className="space-y-2">
                     {[
-                      { label: 'Dirty', value: data.housekeeping.dirty, status: 'dirty' as const },
-                      { label: 'In progress', value: data.housekeeping.inProgress, status: 'in_progress' as const },
-                      { label: 'Clean', value: data.housekeeping.clean, status: 'clean' as const },
-                      { label: 'Inspected', value: data.housekeeping.inspected, status: 'inspected' as const },
-                      { label: 'Out of service', value: data.housekeeping.outOfService, status: 'out_of_service' as const },
+                      { label: 'À nettoyer', value: data.housekeeping.dirty, status: 'dirty' as const },
+                      { label: 'En cours', value: data.housekeeping.inProgress, status: 'in_progress' as const },
+                      { label: 'Propre', value: data.housekeeping.clean, status: 'clean' as const },
+                      { label: 'Contrôlé', value: data.housekeeping.inspected, status: 'inspected' as const },
+                      { label: 'Hors service', value: data.housekeeping.outOfService, status: 'out_of_service' as const },
                     ].map((row) => (
-                      <li key={row.label} className="flex items-center justify-between gap-2 text-[13px]">
+                      <li key={row.label} className="flex items-center justify-between gap-2 text-[15px]">
                         <HousekeepingStatusBadge status={row.status} />
                         <span className="font-extrabold text-ink-900 tabular-nums">{row.value}</span>
                       </li>
@@ -417,46 +417,46 @@ export default function OverviewPage() {
           {/* Arrivals & departures */}
           <div className="grid gap-4 xl:grid-cols-2">
             <SectionCard
-              title={`Today’s arrivals${data ? ` (${data.arrivalsList.length})` : ''}`}
+              title={`Arrivées du jour${data ? ` (${data.arrivalsList.length})` : ''}`}
               subtitle={formatDate(today, { year: true })}
               noPadding
-              action={<Link to="/frontdesk" className="text-xs font-bold text-primary-700 hover:underline">Front desk →</Link>}
+              action={<Link to="/frontdesk" className="text-xs font-bold text-primary-700 hover:underline">Arrivées et départs</Link>}
             >
-              {data ? <CompactReservationTable rows={data.arrivalsList} empty="No arrivals scheduled for today." tz={tz} /> : <TableSkeleton rows={4} cols={4} />}
+              {data ? <CompactReservationTable rows={data.arrivalsList} empty="Aucune arrivée prévue aujourd'hui." tz={tz} /> : <TableSkeleton rows={4} cols={4} />}
             </SectionCard>
             <SectionCard
-              title={`Today’s departures${data ? ` (${data.departuresList.length})` : ''}`}
+              title={`Départs du jour${data ? ` (${data.departuresList.length})` : ''}`}
               subtitle={formatDate(today, { year: true })}
               noPadding
-              action={<Link to="/frontdesk" className="text-xs font-bold text-primary-700 hover:underline">Front desk →</Link>}
+              action={<Link to="/frontdesk" className="text-xs font-bold text-primary-700 hover:underline">Arrivées et départs</Link>}
             >
-              {data ? <CompactReservationTable rows={data.departuresList} empty="No departures scheduled for today." tz={tz} showCheckOut /> : <TableSkeleton rows={4} cols={4} />}
+              {data ? <CompactReservationTable rows={data.departuresList} empty="Aucun départ prévu aujourd'hui." tz={tz} showCheckOut /> : <TableSkeleton rows={4} cols={4} />}
             </SectionCard>
           </div>
 
           {/* Outstanding balances */}
           <SectionCard
-            title="Outstanding balances"
-            subtitle="Reservations still carrying a balance, earliest arrival first"
+            title="Soldes à encaisser"
+            subtitle="Réservations avec un reste à payer, arrivée la plus proche d'abord"
             noPadding
-            action={can('finance:read') ? <Link to="/finance" className="text-xs font-bold text-primary-700 hover:underline">Open finance →</Link> : undefined}
+            action={can('finance:read') ? <Link to="/finance" className="text-xs font-bold text-primary-700 hover:underline">Voir les finances</Link> : undefined}
           >
             {!data ? (
               <TableSkeleton rows={4} cols={5} />
             ) : data.outstandingList.length === 0 ? (
-              <p className="px-4 py-8 text-center text-[13px] text-ink-500">No outstanding balances.</p>
+              <p className="px-4 py-8 text-center text-[15px] text-ink-500">Aucun solde à encaisser.</p>
             ) : (
               <div className="scroll-thin overflow-x-auto">
                 <table className="w-full min-w-[640px] border-collapse">
                   <thead>
                     <tr>
-                      <th className="th">Reference</th>
-                      <th className="th">Guest</th>
-                      <th className="th">Stay</th>
-                      <th className="th">Status</th>
-                      <th className="th">Payment</th>
+                      <th className="th">Référence</th>
+                      <th className="th">Client</th>
+                      <th className="th">Séjour</th>
+                      <th className="th">Statut</th>
+                      <th className="th">Paiement</th>
                       <th className="th text-right">Total</th>
-                      <th className="th text-right">Balance</th>
+                      <th className="th text-right">Reste à payer</th>
                     </tr>
                   </thead>
                   <tbody>

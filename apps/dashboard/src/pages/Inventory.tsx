@@ -1,19 +1,8 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Ban, Boxes, Building2, CalendarOff, DoorOpen, Layers, Pencil, Plus, Search, Trash2, X } from 'lucide-react';
-import {
-  BLOCK_KINDS,
-  HOUSEKEEPING_STATUSES,
-  HOUSEKEEPING_STATUS_LABELS,
-  UNIT_STATUSES,
-  type BlockKind,
-  type BlockRow,
-  type HousekeepingStatus,
-  type TypeAvailability,
-  type UnitAdmin,
-  type UnitStatus,
-  type UnitTypeAdmin,
-} from '@lunja/contracts';
+import { BLOCK_KINDS, HOUSEKEEPING_STATUSES, UNIT_STATUSES, type BlockKind, type BlockRow, type HousekeepingStatus, type TypeAvailability, type UnitAdmin, type UnitStatus, type UnitTypeAdmin } from '@lunja/contracts';
+import { HOUSEKEEPING_STATUS_LABELS } from '../lib/labels-fr';
 import { useAuth, useSessionUser } from '../auth/AuthContext';
 import { api, apiList, errorMessage, validationErrors } from '../lib/api';
 import { cn } from '../lib/cn';
@@ -190,7 +179,7 @@ export default function InventoryPage() {
         confirmLabel="Delete block"
         description={deleteBlock ? `${localized(deleteBlock.unitTypeName)}${deleteBlock.unitCode ? ` · Unit ${deleteBlock.unitCode}` : ' · whole unit type'} · ${formatDate(deleteBlock.startDate)} → ${formatDate(deleteBlock.endDate)}` : undefined}
       >
-        <p className="text-[13px] text-ink-700">Deleting releases the blocked nights immediately. Units taken out of order by a maintenance ticket keep their unit status until edited manually.</p>
+        <p className="text-[15px] text-ink-700">Deleting releases the blocked nights immediately. Units taken out of order by a maintenance ticket keep their unit status until edited manually.</p>
       </ConfirmDialog>
     </div>
   );
@@ -241,12 +230,12 @@ function UnitTypesTab({
               <tr key={t.id} className="hover:bg-primary-50/30">
                 <td className="td">
                   <div className="font-bold text-ink-900">{localized(t.name)}</div>
-                  <div className="text-[11px] text-ink-500"><span className="font-mono">{t.code}</span> · {t.slug} · {t.sizeSqm ? `${t.sizeSqm} m² · ` : ''}{t.bedrooms} bd</div>
-                  <div className="mt-0.5 line-clamp-1 max-w-[320px] text-[11px] text-ink-400">{localized(t.shortDesc)}</div>
+                  <div className="text-[13px] text-ink-500"><span className="font-mono">{t.code}</span> · {t.slug} · {t.sizeSqm ? `${t.sizeSqm} m² · ` : ''}{t.bedrooms} bd</div>
+                  <div className="mt-0.5 line-clamp-1 max-w-[320px] text-[13px] text-ink-400">{localized(t.shortDesc)}</div>
                 </td>
                 <td className="td whitespace-nowrap">
                   <div className="text-ink-800">{t.capacityAdults} adults · {t.capacityChildren} children</div>
-                  <div className="text-[11px] text-ink-500">max {t.maxOccupancy} guests · {t.allocationMode}</div>
+                  <div className="text-[13px] text-ink-500">max {t.maxOccupancy} guests · {t.allocationMode}</div>
                 </td>
                 <td className="td text-right font-bold text-ink-900 tabular-nums">{formatMoney(t.baseRateMinor, currency)}</td>
                 <td className="td text-right tabular-nums">{formatMoney(t.extraAdultMinor, currency)}</td>
@@ -256,7 +245,7 @@ function UnitTypesTab({
                     {t.unitsOutOfOrder > 0 ? <Badge tone="danger" dot>{t.unitsOutOfOrder} out of order</Badge> : null}
                     {t.unitsBlockedNow > 0 ? <Badge tone="warn" dot>{t.unitsBlockedNow} blocked now</Badge> : null}
                   </div>
-                  <div className="mt-0.5 text-[11px] text-ink-500">{t.unitsTotal} total units</div>
+                  <div className="mt-0.5 text-[13px] text-ink-500">{t.unitsTotal} total units</div>
                 </td>
                 <td className="td">{t.active ? <Badge tone="success" dot>Active</Badge> : <Badge tone="neutral" dot>Inactive</Badge>}</td>
                 <td className="td text-right">
@@ -491,16 +480,16 @@ function UnitsTab({
                 {rows.map((u) => (
                   <tr key={u.id} className="hover:bg-primary-50/30">
                     <td className="td">
-                      <div className="text-[14px] font-extrabold text-ink-900">{u.code}</div>
-                      {u.viewName ? <div className="text-[11px] text-ink-500">{u.viewName}</div> : null}
+                      <div className="text-[16px] font-extrabold text-ink-900">{u.code}</div>
+                      {u.viewName ? <div className="text-[13px] text-ink-500">{u.viewName}</div> : null}
                     </td>
                     <td className="td">
                       <div className="text-ink-800">{localized(u.unitTypeName)}</div>
-                      <div className="font-mono text-[11px] text-ink-500">{u.unitTypeCode}</div>
+                      <div className="font-mono text-[13px] text-ink-500">{u.unitTypeCode}</div>
                     </td>
                     <td className="td">
                       <div className="text-ink-700">{u.zoneName ?? <span className="text-ink-400">—</span>}</div>
-                      {u.buildingName ? <div className="text-[11px] text-ink-500">{u.buildingName}</div> : null}
+                      {u.buildingName ? <div className="text-[13px] text-ink-500">{u.buildingName}</div> : null}
                     </td>
                     <td className="td">{u.floor ?? <span className="text-ink-400">—</span>}</td>
                     <td className="td"><UnitStatusBadge status={u.status} /></td>
@@ -509,23 +498,23 @@ function UnitsTab({
                       {u.currentStay ? (
                         <>
                           <Link to={`/reservations/${u.currentStay.reservationId}`} className="font-mono text-xs font-bold text-primary-700 hover:underline">{u.currentStay.reference}</Link>
-                          <div className="text-[11px] text-ink-600">{u.currentStay.guestName}</div>
-                          <div className="text-[11px] text-ink-500 tabular-nums">{formatDate(u.currentStay.checkIn)} → {formatDate(u.currentStay.checkOut)}</div>
+                          <div className="text-[13px] text-ink-600">{u.currentStay.guestName}</div>
+                          <div className="text-[13px] text-ink-500 tabular-nums">{formatDate(u.currentStay.checkIn)} → {formatDate(u.currentStay.checkOut)}</div>
                         </>
                       ) : u.upcomingBlock ? (
                         <>
                           <Badge tone="warn" dot>{BLOCK_KIND_LABELS[u.upcomingBlock.kind] ?? u.upcomingBlock.kind}</Badge>
-                          <div className="mt-0.5 text-[11px] text-ink-500 tabular-nums">{formatDate(u.upcomingBlock.startDate)} → {formatDate(u.upcomingBlock.endDate)}</div>
+                          <div className="mt-0.5 text-[13px] text-ink-500 tabular-nums">{formatDate(u.upcomingBlock.startDate)} → {formatDate(u.upcomingBlock.endDate)}</div>
                         </>
                       ) : (
-                        <span className="text-[11px] text-ink-400">Vacant</span>
+                        <span className="text-[13px] text-ink-400">Vacant</span>
                       )}
                     </td>
                     <td className="td text-right">
                       {canWrite ? (
                         <Button size="xs" icon={Pencil} onClick={() => setEditUnit(u)}>Edit</Button>
                       ) : (
-                        <span className="text-[11px] text-ink-400">Read only</span>
+                        <span className="text-[13px] text-ink-400">Read only</span>
                       )}
                     </td>
                   </tr>
@@ -538,7 +527,7 @@ function UnitsTab({
       </SectionCard>
 
       {editUnit ? <EditUnitDrawer unit={editUnit} onClose={() => setEditUnit(null)} onSaved={() => { setEditUnit(null); list.reload(); }} /> : null}
-      <p className="mt-3 text-[11px] text-ink-400">Reference date: {formatDate(today, { year: true })}.</p>
+      <p className="mt-3 text-[13px] text-ink-400">Reference date: {formatDate(today, { year: true })}.</p>
     </>
   );
 }
@@ -686,14 +675,14 @@ function BlocksTab({
                   const tone = n.available <= 0 ? 'border-danger-600/30 bg-danger-100/70 text-danger-700' : ratio <= 0.34 ? 'border-warn-600/30 bg-warn-100/70 text-warn-700' : 'border-success-500/25 bg-success-100/50 text-success-700';
                   return (
                     <div key={n.date} className={cn('min-w-[74px] flex-1 rounded-lg border px-2 py-1.5 text-center', tone)} title={`${n.date}: ${n.available} available of ${previewRow.totalUnits} · booked ${n.booked} · held ${n.held} · blocked ${n.blocked}`}>
-                      <div className="text-[10px] font-bold uppercase opacity-80">{formatDate(n.date).replace(/^\w+ /, '')}</div>
+                      <div className="text-[13px] font-bold uppercase opacity-80">{formatDate(n.date).replace(/^\w+ /, '')}</div>
                       <div className="text-lg leading-tight font-extrabold tabular-nums">{n.available}</div>
-                      <div className="text-[9px] font-semibold opacity-80">of {previewRow.totalUnits}</div>
+                      <div className="text-[13px] font-semibold opacity-80">of {previewRow.totalUnits}</div>
                     </div>
                   );
                 })}
               </div>
-              <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-ink-500">
+              <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-ink-500">
                 <span><strong className="text-ink-800">{localized(previewRow.name)}</strong> · {previewRow.totalUnits} active units</span>
                 <span>Min available across window: <strong className="text-ink-800 tabular-nums">{previewRow.minAvailable}</strong></span>
                 <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-success-500" /> ample</span>
@@ -742,26 +731,26 @@ function BlocksTab({
                     <tr key={b.id} className={cn('hover:bg-primary-50/30', past && 'opacity-60')}>
                       <td className="td">
                         <div className="font-bold text-ink-900">{localized(b.unitTypeName)}</div>
-                        <div className="text-[11px] text-ink-500">{b.unitCode ? `Unit ${b.unitCode}` : 'Whole unit type'}</div>
+                        <div className="text-[13px] text-ink-500">{b.unitCode ? `Unit ${b.unitCode}` : 'Whole unit type'}</div>
                       </td>
                       <td className="td whitespace-nowrap tabular-nums">
                         <div className="font-semibold text-ink-800">{formatDate(b.startDate)} → {formatDate(b.endDate, { year: true })}</div>
-                        <div className="text-[11px] text-ink-500">{b.endDate <= today ? 'Ended' : b.startDate <= today ? 'Active now' : 'Upcoming'}</div>
+                        <div className="text-[13px] text-ink-500">{b.endDate <= today ? 'Ended' : b.startDate <= today ? 'Active now' : 'Upcoming'}</div>
                       </td>
                       <td className="td"><Badge tone={b.kind === 'out_of_order' ? 'danger' : b.kind === 'maintenance' ? 'warn' : 'violet'} dot>{BLOCK_KIND_LABELS[b.kind] ?? b.kind}</Badge></td>
                       <td className="td max-w-[260px]">
                         <div className="text-ink-700">{b.reason ?? '—'}</div>
-                        <div className="text-[11px] text-ink-400">source: {b.source}</div>
+                        <div className="text-[13px] text-ink-400">source: {b.source}</div>
                       </td>
                       <td className="td whitespace-nowrap">
                         <div className="text-ink-700">{b.createdBy ?? 'System'}</div>
-                        <div className="text-[11px] text-ink-500">{formatDateTime(b.createdAt)}</div>
+                        <div className="text-[13px] text-ink-500">{formatDateTime(b.createdAt)}</div>
                       </td>
                       <td className="td text-right">
                         {canWrite ? (
                           <IconButton label={`Delete block on ${localized(b.unitTypeName)}`} icon={Trash2} variant="dangerSoft" size="sm" onClick={() => onDelete(b)} />
                         ) : (
-                          <span className="text-[11px] text-ink-400">Read only</span>
+                          <span className="text-[13px] text-ink-400">Read only</span>
                         )}
                       </td>
                     </tr>

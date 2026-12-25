@@ -92,12 +92,12 @@ export default function GuestDetailPage() {
                 </div>
               </div>
             </div>
-            <div className="mt-4 space-y-2 text-[13px]">
+            <div className="mt-4 space-y-2 text-[15px]">
               <div className="flex items-center gap-2 text-ink-700"><Mail size={14} className="text-ink-400" aria-hidden />{displayContact(g.email, g.emailMasked) || '—'}</div>
               <div className="flex items-center gap-2 text-ink-700"><Phone size={14} className="text-ink-400" aria-hidden />{displayContact(g.phone, g.phoneMasked) || '—'}</div>
               <div className="flex items-center gap-2 text-ink-700"><ShieldCheck size={14} className="text-ink-400" aria-hidden />Document: {g.documentType ? `${g.documentType.toUpperCase()} · ${g.documentNumberMasked ?? '••••'}` : 'Not recorded'}</div>
             </div>
-            <p className="mt-3 text-[11px] text-ink-500">
+            <p className="mt-3 text-[13px] text-ink-500">
               {g.email === null && g.emailMasked ? 'Contact details are masked for your role.' : 'Raw identity document numbers are never stored — only the last digits.'}
             </p>
           </Card>
@@ -115,25 +115,25 @@ export default function GuestDetailPage() {
           </SectionCard>
 
           <SectionCard title="Internal notes">
-            {g.notes ? <p className="text-[13px] whitespace-pre-line text-ink-700">{g.notes}</p> : <p className="text-[13px] text-ink-400">No notes yet. Notes are visible to staff only.</p>}
+            {g.notes ? <p className="text-[15px] whitespace-pre-line text-ink-700">{g.notes}</p> : <p className="text-[15px] text-ink-400">No notes yet. Notes are visible to staff only.</p>}
           </SectionCard>
         </div>
 
         <div className="space-y-4 lg:col-span-2">
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             <Card className="p-4">
-              <div className="text-[11px] font-bold tracking-wide text-ink-400 uppercase">Completed stays</div>
+              <div className="text-[13px] font-bold tracking-wide text-ink-400 uppercase">Completed stays</div>
               <div className="mt-1 text-2xl font-extrabold tabular-nums text-ink-900">{g.stays ?? 0}</div>
             </Card>
             <Card className="p-4">
-              <div className="text-[11px] font-bold tracking-wide text-ink-400 uppercase">Lifetime value</div>
+              <div className="text-[13px] font-bold tracking-wide text-ink-400 uppercase">Lifetime value</div>
               <div className="mt-1 text-2xl font-extrabold tabular-nums text-ink-900">{formatMoney(g.totalSpentMinor ?? 0)}</div>
-              <div className="text-[11px] text-ink-500">checked-out stays</div>
+              <div className="text-[13px] text-ink-500">checked-out stays</div>
             </Card>
             <Card className="p-4">
-              <div className="text-[11px] font-bold tracking-wide text-ink-400 uppercase">Marketing consent</div>
+              <div className="text-[13px] font-bold tracking-wide text-ink-400 uppercase">Marketing consent</div>
               <div className="mt-1 text-2xl font-extrabold text-ink-900">{g.marketingConsent ? 'Yes' : 'No'}</div>
-              <div className="text-[11px] text-ink-500">separate from booking notices</div>
+              <div className="text-[13px] text-ink-500">separate from booking notices</div>
             </Card>
           </div>
 
@@ -157,10 +157,10 @@ export default function GuestDetailPage() {
                   <tbody>
                     {g.reservations.map((r: GuestHistoryRow) => (
                       <tr key={r.id} className="cursor-pointer transition-colors hover:bg-primary-50/40" onClick={() => navigate(`/reservations/${r.id}`)}>
-                        <td className="td font-mono text-[12px] font-semibold text-primary-700">{r.reference}</td>
+                        <td className="td font-mono text-[14px] font-semibold text-primary-700">{r.reference}</td>
                         <td className="td tabular-nums">
                           {formatDate(r.checkIn)} → {formatDate(r.checkOut)}
-                          <div className="text-[11px] text-ink-500">{r.nights} {r.nights === 1 ? 'night' : 'nights'}</div>
+                          <div className="text-[13px] text-ink-500">{r.nights} {r.nights === 1 ? 'night' : 'nights'}</div>
                         </td>
                         <td className="td">{localized(r.unitTypeName)}</td>
                         <td className="td text-xs text-ink-600">{r.channelCode}</td>

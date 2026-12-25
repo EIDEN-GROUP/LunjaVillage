@@ -72,14 +72,14 @@ export function AssistantChat() {
           <Sparkles size={15} />
         </span>
         <div className="min-w-0 flex-1">
-          <div className="truncate text-[13px] leading-tight font-extrabold tracking-tight text-ink-900">{g.t.chatTitle}</div>
-          <div className="truncate text-[10.5px] text-ink-500">{g.t.chatSubtitle}</div>
+          <div className="truncate text-[15px] leading-tight font-extrabold tracking-tight text-ink-900">{g.t.chatTitle}</div>
+          <div className="truncate text-[13px] text-ink-500">{g.t.chatSubtitle}</div>
         </div>
         <select
           aria-label={g.t.language}
           value={g.lang}
           onChange={(e) => g.setLang(e.target.value as GuideLang)}
-          className="h-7 rounded-lg border border-ink-200 bg-white px-1 text-[11px] font-semibold text-ink-600 outline-none focus:border-primary-400"
+          className="h-7 rounded-lg border border-ink-200 bg-white px-1 text-[13px] font-semibold text-ink-600 outline-none focus:border-primary-400"
         >
           {GUIDE_LANGS.map((l) => (
             <option key={l.code} value={l.code}>
@@ -102,7 +102,7 @@ export function AssistantChat() {
           if (m.role === 'user') {
             return (
               <div key={m.id} className="flex justify-end">
-                <div className="max-w-[85%] rounded-2xl rounded-br-md bg-primary-600 px-3 py-2 text-[12.5px] leading-relaxed whitespace-pre-line text-white">{m.text}</div>
+                <div className="max-w-[85%] rounded-2xl rounded-br-md bg-primary-600 px-3 py-2 text-[14px] leading-relaxed whitespace-pre-line text-white">{m.text}</div>
               </div>
             );
           }
@@ -110,8 +110,8 @@ export function AssistantChat() {
           if (entry) {
             return (
               <div key={m.id} className="flex justify-start">
-                <div className="max-w-[92%] rounded-2xl rounded-bl-md border border-ink-200/80 bg-white px-3 py-2.5 text-[12.5px] leading-relaxed text-ink-700 shadow-[0_1px_2px_rgba(20,26,41,0.04)]">
-                  <div className="mb-1 text-[12.5px] font-extrabold tracking-tight text-ink-900">{entry.title[g.lang]}</div>
+                <div className="max-w-[92%] rounded-2xl rounded-bl-md border border-ink-200/80 bg-white px-3 py-2.5 text-[14px] leading-relaxed text-ink-700 shadow-[0_1px_2px_rgba(20,26,41,0.04)]">
+                  <div className="mb-1 text-[14px] font-extrabold tracking-tight text-ink-900">{entry.title[g.lang]}</div>
                   <div className="whitespace-pre-line">{entry.answer[g.lang]}</div>
                   {entry.route ? (
                     <div className="mt-2.5">
@@ -126,7 +126,7 @@ export function AssistantChat() {
           }
           return (
             <div key={m.id} className="flex justify-start">
-              <div className="max-w-[92%] rounded-2xl rounded-bl-md border border-ink-200/80 bg-white px-3 py-2.5 text-[12.5px] leading-relaxed whitespace-pre-line text-ink-700 shadow-[0_1px_2px_rgba(20,26,41,0.04)]">
+              <div className="max-w-[92%] rounded-2xl rounded-bl-md border border-ink-200/80 bg-white px-3 py-2.5 text-[14px] leading-relaxed whitespace-pre-line text-ink-700 shadow-[0_1px_2px_rgba(20,26,41,0.04)]">
                 {localized(m)}
               </div>
             </div>
@@ -135,7 +135,7 @@ export function AssistantChat() {
 
         {messages.length <= 1 ? (
           <div className="pt-1">
-            <div className="mb-1.5 text-[10.5px] font-bold tracking-wide text-ink-400 uppercase">{g.t.suggestionsTitle}</div>
+            <div className="mb-1.5 text-[13px] font-bold tracking-wide text-ink-400 uppercase">{g.t.suggestionsTitle}</div>
             <div className="flex flex-wrap gap-1.5">
               {CHIP_IDS.map((id) => {
                 const e = entryById(id);
@@ -145,7 +145,7 @@ export function AssistantChat() {
                     key={id}
                     type="button"
                     onClick={() => send(e.title[g.lang], e.id)}
-                    className="rounded-full border border-ink-200 bg-white px-2.5 py-1 text-start text-[11.5px] font-semibold text-ink-700 transition-colors hover:border-primary-300 hover:bg-primary-50 hover:text-primary-700"
+                    className="rounded-full border border-ink-200 bg-white px-2.5 py-1 text-start text-[14px] font-semibold text-ink-700 transition-colors hover:border-primary-300 hover:bg-primary-50 hover:text-primary-700"
                   >
                     {e.title[g.lang]}
                   </button>
@@ -165,13 +165,13 @@ export function AssistantChat() {
             aria-label={g.t.chatPlaceholder}
             maxLength={300}
             autoFocus
-            className="h-9 min-w-0 flex-1 rounded-xl border border-ink-200 bg-white px-3 text-[13px] text-ink-800 outline-none placeholder:text-ink-400 focus:border-primary-400"
+            className="h-9 min-w-0 flex-1 rounded-xl border border-ink-200 bg-white px-3 text-[15px] text-ink-800 outline-none placeholder:text-ink-400 focus:border-primary-400"
           />
           <Button type="submit" size="sm" variant="primary" icon={Send} disabled={!input.trim()}>
             {g.t.send}
           </Button>
         </form>
-        <p className="mt-2 flex items-start gap-1.5 text-[10.5px] leading-snug text-ink-400">
+        <p className="mt-2 flex items-start gap-1.5 text-[13px] leading-snug text-ink-400">
           <ShieldCheck size={12} className="mt-0.5 shrink-0" aria-hidden />
           <span>{g.t.offlineNote}</span>
         </p>

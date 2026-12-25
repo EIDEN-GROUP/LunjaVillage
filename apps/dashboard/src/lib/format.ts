@@ -10,7 +10,7 @@ export function formatMoney(minor: number | null | undefined, currency = DEFAULT
   const mode = opts.decimals ?? 'auto';
   const hasCents = Math.round((minor ?? 0)) % 100 !== 0;
   const maximumFractionDigits = mode === 'always' ? 2 : mode === 'never' ? 0 : hasCents ? 2 : 0;
-  return new Intl.NumberFormat('en-GB', {
+  return new Intl.NumberFormat('fr-FR', {
     style: 'currency',
     currency,
     minimumFractionDigits: mode === 'always' || (mode === 'auto' && hasCents) ? 2 : 0,
@@ -85,7 +85,7 @@ export function formatDate(date: string | null | undefined, opts: { year?: boole
   if (!date) return '—';
   const d = parseDateOnly(date.slice(0, 10));
   if (Number.isNaN(d.getTime())) return date;
-  return new Intl.DateTimeFormat('en-GB', {
+  return new Intl.DateTimeFormat('fr-FR', {
     timeZone: 'UTC',
     weekday: opts.weekday === false ? undefined : 'short',
     day: 'numeric',
@@ -98,14 +98,14 @@ export function formatDateShort(date: string | null | undefined): string {
   if (!date) return '—';
   const d = parseDateOnly(date.slice(0, 10));
   if (Number.isNaN(d.getTime())) return date;
-  return new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', day: '2-digit', month: 'short' }).format(d);
+  return new Intl.DateTimeFormat('fr-FR', { timeZone: 'UTC', day: '2-digit', month: 'short' }).format(d);
 }
 
 export function formatDateLong(date: string | null | undefined): string {
   if (!date) return '—';
   const d = parseDateOnly(date.slice(0, 10));
   if (Number.isNaN(d.getTime())) return date;
-  return new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(d);
+  return new Intl.DateTimeFormat('fr-FR', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(d);
 }
 
 export function formatDateRange(from: string, to: string): string {
@@ -113,8 +113,8 @@ export function formatDateRange(from: string, to: string): string {
   const a = parseDateOnly(from);
   const b = parseDateOnly(to);
   const sameYear = a.getUTCFullYear() === b.getUTCFullYear();
-  const left = new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short', year: sameYear ? undefined : 'numeric' }).format(a);
-  const right = new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric' }).format(b);
+  const left = new Intl.DateTimeFormat('fr-FR', { timeZone: 'UTC', day: 'numeric', month: 'short', year: sameYear ? undefined : 'numeric' }).format(a);
+  const right = new Intl.DateTimeFormat('fr-FR', { timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric' }).format(b);
   return `${left} – ${right}`;
 }
 
@@ -123,7 +123,7 @@ export function formatDateTime(iso: string | null | undefined, tz: string = DEFA
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '—';
   try {
-    return new Intl.DateTimeFormat('en-GB', {
+    return new Intl.DateTimeFormat('fr-FR', {
       timeZone: tz,
       day: 'numeric',
       month: 'short',
@@ -142,7 +142,7 @@ export function formatTime(iso: string | null | undefined, tz: string = DEFAULT_
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '—';
   try {
-    return new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit', hour12: false }).format(d);
+    return new Intl.DateTimeFormat('fr-FR', { timeZone: tz, hour: '2-digit', minute: '2-digit', hour12: false }).format(d);
   } catch {
     return d.toISOString().slice(11, 16);
   }
@@ -155,13 +155,13 @@ export function relativeTime(iso: string | null | undefined): string {
   const diff = Date.now() - d;
   const future = diff < 0;
   const sec = Math.round(Math.abs(diff) / 1000);
-  if (sec < 45) return future ? 'in a moment' : 'just now';
+  if (sec < 45) return future ? 'dans un instant' : "à l'instant";
   const min = Math.round(sec / 60);
-  if (min < 60) return future ? `in ${min} min` : `${min} min ago`;
+  if (min < 60) return future ? `dans ${min} min` : `il y a ${min} min`;
   const hrs = Math.round(min / 60);
-  if (hrs < 24) return future ? `in ${hrs} h` : `${hrs} h ago`;
+  if (hrs < 24) return future ? `dans ${hrs} h` : `il y a ${hrs} h`;
   const days = Math.round(hrs / 24);
-  if (days < 30) return future ? `in ${days} d` : `${days} d ago`;
+  if (days < 30) return future ? `dans ${days} j` : `il y a ${days} j`;
   return formatDate(new Date(iso).toISOString().slice(0, 10), { year: true });
 }
 
@@ -169,7 +169,7 @@ export function relativeTime(iso: string | null | undefined): string {
 
 export function localized(text: LocalizedText | null | undefined): string {
   if (!text) return '';
-  return text.en || text.fr || text.ar || '';
+  return (text.fr || text.en || text.ar || '').replace(' — ', ', ');
 }
 
 export function localizedFr(text: LocalizedText | null | undefined): string {
@@ -193,8 +193,21 @@ export function titleCase(value: string | null | undefined): string {
     .replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
+const ROLE_FR: Record<string, string> = {
+  general_manager: 'Direction',
+  reservations_manager: 'Réservations',
+  front_desk: 'Réception',
+  housekeeping_supervisor: 'Gouvernante',
+  housekeeper: 'Ménage',
+  maintenance_manager: 'Maintenance',
+  finance: 'Finances',
+  integration_admin: 'Technique',
+  auditor: 'Audit',
+  owner: 'Propriétaire',
+};
+
 export function roleLabel(code: string): string {
-  return titleCase(code);
+  return ROLE_FR[code] ?? titleCase(code);
 }
 
 export function pluralize(count: number, singular: string, plural?: string): string {
@@ -209,123 +222,123 @@ export function displayContact(raw: string | null | undefined, masked: string | 
 /* ───────────────────────── Label maps for domain enums ───────────────────────── */
 
 export const TASK_STATUS_LABELS: Record<string, string> = {
-  pending: 'Pending',
-  in_progress: 'In progress',
-  done: 'Done',
-  inspected: 'Inspected',
-  cancelled: 'Cancelled',
+  pending: 'En attente',
+  in_progress: 'En cours',
+  done: 'Terminé',
+  inspected: 'Contrôlé',
+  cancelled: 'Annulé',
 };
 
 export const PRIORITY_LABELS: Record<string, string> = {
-  low: 'Low',
-  normal: 'Normal',
-  high: 'High',
-  urgent: 'Urgent',
+  low: 'Basse',
+  normal: 'Normale',
+  high: 'Haute',
+  urgent: 'Urgente',
 };
 
 export const TICKET_STATUS_LABELS: Record<string, string> = {
-  open: 'Open',
-  in_progress: 'In progress',
-  resolved: 'Resolved',
-  closed: 'Closed',
+  open: 'Ouvert',
+  in_progress: 'En cours',
+  resolved: 'Résolu',
+  closed: 'Fermé',
 };
 
 export const TICKET_CATEGORY_LABELS: Record<string, string> = {
-  plumbing: 'Plumbing',
-  electrical: 'Electrical',
-  hvac: 'HVAC',
-  furniture: 'Furniture',
-  pool: 'Pool',
-  it: 'IT',
-  safety: 'Safety',
-  other: 'Other',
+  plumbing: 'Plomberie',
+  electrical: 'Électricité',
+  hvac: 'Climatisation',
+  furniture: 'Mobilier',
+  pool: 'Piscine',
+  it: 'Informatique',
+  safety: 'Sécurité',
+  other: 'Autre',
 };
 
 export const BLOCK_KIND_LABELS: Record<string, string> = {
   maintenance: 'Maintenance',
-  owner_use: 'Owner use',
-  out_of_order: 'Out of order',
-  renovation: 'Renovation',
-  other: 'Other',
+  owner_use: 'Usage propriétaire',
+  out_of_order: 'Hors service',
+  renovation: 'Rénovation',
+  other: 'Autre',
 };
 
 export const DECLARATION_STATUS_LABELS: Record<string, string> = {
-  pending: 'Pending',
-  exported: 'Exported',
-  reconciled: 'Reconciled',
-  not_required: 'Not required',
+  pending: 'En attente',
+  exported: 'Exportée',
+  reconciled: 'Rapprochée',
+  not_required: 'Non requise',
 };
 
 export const FOLIO_LINE_KIND_LABELS: Record<string, string> = {
-  room: 'Room',
-  vat: 'VAT',
-  tourist_tax: 'Tourist tax',
-  extra: 'Extra',
-  adjustment: 'Adjustment',
-  pos: 'POS',
+  room: 'Hébergement',
+  vat: 'TVA',
+  tourist_tax: 'Taxe de séjour',
+  extra: 'Supplément',
+  adjustment: 'Ajustement',
+  pos: 'Caisse',
 };
 
 export const CHANNEL_HEALTH_LABELS: Record<string, string> = {
-  healthy: 'Healthy',
-  mock: 'Mock',
-  pending: 'Pending approval',
-  disabled: 'Disabled',
-  error: 'Error',
-  stale: 'Stale',
+  healthy: 'OK',
+  mock: 'Test',
+  pending: 'En attente de validation',
+  disabled: 'Désactivé',
+  error: 'Erreur',
+  stale: 'Pas à jour',
 };
 
 export const CHANNEL_KIND_LABELS: Record<string, string> = {
   direct: 'Direct',
-  manual: 'Manual',
+  manual: 'Manuel',
   ota: 'OTA',
-  connector: 'Connector',
+  connector: 'Connecteur',
 };
 
 export const CONTACT_TOPIC_LABELS: Record<string, string> = {
-  general: 'General',
-  wedding: 'Wedding',
+  general: 'Général',
+  wedding: 'Mariage',
   yoga: 'Yoga',
-  events: 'Events',
-  nomads: 'Digital nomads',
-  group: 'Group',
-  press: 'Press',
+  events: 'Événements',
+  nomads: 'Télétravail',
+  group: 'Groupe',
+  press: 'Presse',
 };
 
 export const CONTACT_STATUS_LABELS: Record<string, string> = {
-  new: 'New',
-  in_progress: 'In progress',
-  resolved: 'Resolved',
+  new: 'Nouveau',
+  in_progress: 'En cours',
+  resolved: 'Résolu',
   spam: 'Spam',
 };
 
 export const SYNC_STATUS_LABELS: Record<string, string> = {
-  queued: 'Queued',
-  running: 'Running',
-  succeeded: 'Succeeded',
-  failed: 'Failed',
-  skipped: 'Skipped',
+  queued: 'En file',
+  running: 'En cours',
+  succeeded: 'Réussi',
+  failed: 'Échoué',
+  skipped: 'Ignoré',
 };
 
 export const SYNC_OPERATION_LABELS: Record<string, string> = {
-  mock_sync: 'Manual sync (mock)',
-  scheduled_sync: 'Scheduled sync',
-  retry: 'Retry',
-  availability_push: 'Availability push',
-  rate_push: 'Rate push',
-  booking_pull: 'Booking pull',
-  inbound: 'Inbound',
-  outbound: 'Outbound',
+  mock_sync: 'Synchro manuelle (test)',
+  scheduled_sync: 'Synchro planifiée',
+  retry: 'Nouvel essai',
+  availability_push: 'Envoi des disponibilités',
+  rate_push: 'Envoi des tarifs',
+  booking_pull: 'Récupération des réservations',
+  inbound: 'Entrant',
+  outbound: 'Sortant',
 };
 
 export const USER_STATUS_LABELS: Record<string, string> = {
-  active: 'Active',
-  disabled: 'Disabled',
+  active: 'Actif',
+  disabled: 'Désactivé',
 };
 
 export const LOCALE_LABELS: Record<string, string> = {
-  fr: 'French',
-  en: 'English',
-  ar: 'Arabic',
+  fr: 'Français',
+  en: 'Anglais',
+  ar: 'Arabe',
 };
 
 export function localeName(code: string | null | undefined): string {
@@ -348,9 +361,9 @@ export function safeDateInput(value: string | null | undefined): string {
 export function formatMonthDay(date: string): { day: string; weekday: string; month: string } {
   const d = parseDateOnly(date);
   return {
-    day: new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', day: 'numeric' }).format(d),
-    weekday: new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', weekday: 'short' }).format(d),
-    month: new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', month: 'short' }).format(d),
+    day: new Intl.DateTimeFormat('fr-FR', { timeZone: 'UTC', day: 'numeric' }).format(d),
+    weekday: new Intl.DateTimeFormat('fr-FR', { timeZone: 'UTC', weekday: 'short' }).format(d),
+    month: new Intl.DateTimeFormat('fr-FR', { timeZone: 'UTC', month: 'short' }).format(d),
   };
 }
 

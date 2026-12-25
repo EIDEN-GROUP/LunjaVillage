@@ -1,17 +1,8 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ChevronDown, ChevronUp } from 'lucide-react';
-import {
-  LOCALES,
-  PAYMENT_METHODS,
-  PAYMENT_METHOD_LABELS,
-  type ChannelRow,
-  type PaymentMethod,
-  type RatePlanAdmin,
-  type ReservationDetail,
-  type UnitAdmin,
-  type UnitTypeAdmin,
-} from '@lunja/contracts';
+import { LOCALES, PAYMENT_METHODS, type ChannelRow, type PaymentMethod, type RatePlanAdmin, type ReservationDetail, type UnitAdmin, type UnitTypeAdmin } from '@lunja/contracts';
+import { PAYMENT_METHOD_LABELS } from '../lib/labels-fr';
 import { api, ApiError, errorMessage, validationErrors } from '../lib/api';
 import { addDays, formatMoney, localized, minorToMadInput, parseMadToMinor, todayInTz } from '../lib/format';
 import { useAsync } from '../lib/hooks';
@@ -160,37 +151,37 @@ export function NewReservationDrawer({
     e.preventDefault();
     setError(null);
     const errs: Record<string, string> = {};
-    if (!firstName.trim()) errs['guest.firstName'] = 'First name is required.';
-    if (!lastName.trim()) errs['guest.lastName'] = 'Last name is required.';
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) errs['guest.email'] = 'Enter a valid email address.';
-    if (country.trim() && !/^[A-Za-z]{2}$/.test(country.trim())) errs['guest.country'] = 'Use a 2-letter ISO country code (e.g. MA, FR).';
-    if (!unitTypeId) errs.unitTypeId = 'Choose a unit type.';
-    if (!ratePlanId) errs.ratePlanId = 'Choose a rate plan.';
-    if (!checkIn) errs.checkIn = 'Pick an arrival date.';
-    if (!checkOut || checkOut <= checkIn) errs.checkOut = 'Departure must be after arrival.';
+    if (!firstName.trim()) errs['guest.firstName'] = 'Le prénom est obligatoire.';
+    if (!lastName.trim()) errs['guest.lastName'] = 'Le nom est obligatoire.';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) errs['guest.email'] = 'Entrez un e-mail valide.';
+    if (country.trim() && !/^[A-Za-z]{2}$/.test(country.trim())) errs['guest.country'] = 'Code pays en 2 lettres (ex. MA, FR).';
+    if (!unitTypeId) errs.unitTypeId = 'Choisissez un type de logement.';
+    if (!ratePlanId) errs.ratePlanId = 'Choisissez un tarif.';
+    if (!checkIn) errs.checkIn = 'Choisissez la date d\'arrivée.';
+    if (!checkOut || checkOut <= checkIn) errs.checkOut = 'Le départ doit être après l\'arrivée.';
     const a = Number(adults);
-    if (!Number.isInteger(a) || a < 1 || a > 12) errs.adults = 'Between 1 and 12 adults.';
+    if (!Number.isInteger(a) || a < 1 || a > 12) errs.adults = 'Entre 1 et 12 adultes.';
     const c = Number(children);
-    if (!Number.isInteger(c) || c < 0 || c > 8) errs.children = 'Between 0 and 8 children.';
+    if (!Number.isInteger(c) || c < 0 || c > 8) errs.children = 'Entre 0 et 8 enfants.';
     const r = Number(rooms);
-    if (!Number.isInteger(r) || r < 1 || r > 5) errs.rooms = 'Between 1 and 5 rooms.';
+    if (!Number.isInteger(r) || r < 1 || r > 5) errs.rooms = 'Entre 1 et 5 logements.';
 
     let overrideTotalMinor: number | undefined;
     if (overrideTotal.trim() !== '') {
       const parsed = parseMadToMinor(overrideTotal);
-      if (parsed === null || parsed < 0) errs.overrideTotalMinor = 'Enter a valid override total in MAD.';
+      if (parsed === null || parsed < 0) errs.overrideTotalMinor = 'Entrez un total valide en MAD.';
       else overrideTotalMinor = parsed;
-      if (!overrideReason.trim()) errs.overrideReason = 'A reason is required for a rate override.';
+      if (!overrideReason.trim()) errs.overrideReason = 'Indiquez la raison du changement de prix.';
     }
     let amountPaidMinor: number | undefined;
     if (recordPayment && payAmount.trim() !== '') {
       const parsed = parseMadToMinor(payAmount);
-      if (parsed === null || parsed <= 0) errs.amountPaidMinor = 'Enter a payment amount greater than zero.';
+      if (parsed === null || parsed <= 0) errs.amountPaidMinor = 'Entrez un montant supérieur à zéro.';
       else amountPaidMinor = parsed;
     }
     if (Object.keys(errs).length > 0) {
       setFieldErrors(errs);
-      setError('Please fix the highlighted fields.');
+      setError('Corrigez les champs en rouge.');
       return;
     }
     setFieldErrors({});
@@ -247,19 +238,19 @@ export function NewReservationDrawer({
       onClose={onClose}
       busy={saving}
       size="lg"
-      title="New reservation"
-      description="Manual booking from the dashboard. Pricing, availability and folio are computed by the server."
+      title="Nouvelle réservation"
+      description="Réservation faite par l'équipe. Le prix et la disponibilité sont calculés automatiquement."
       footer={
         <>
-          <Button variant="secondary" onClick={onClose} disabled={saving}>Cancel</Button>
-          <Button variant="primary" type="submit" form="new-reservation-form" loading={saving}>Create reservation</Button>
+          <Button variant="secondary" onClick={onClose} disabled={saving}>Annuler</Button>
+          <Button variant="primary" type="submit" form="new-reservation-form" loading={saving}>Créer la réservation</Button>
         </>
       }
     >
       {meta.error ? (
         <InfoNote tone="danger" className="mb-4">
           Could not load unit types, rate plans or channels: {detail(meta.error)}.{' '}
-          <button type="button" className="font-bold underline" onClick={meta.reload}>Retry</button>
+          <button type="button" className="font-bold underline" onClick={meta.reload}>Réessayer</button>
         </InfoNote>
       ) : null}
       <form id="new-reservation-form" onSubmit={submit} className="space-y-6" noValidate>
@@ -269,24 +260,24 @@ export function NewReservationDrawer({
 
         {/* Guest */}
         <section>
-          <h3 className="mb-3 text-[11px] font-bold tracking-[0.12em] text-ink-500 uppercase">Guest</h3>
+          <h3 className="mb-3 text-[13px] font-bold tracking-[0.12em] text-ink-500 uppercase">Client</h3>
           <div className="grid gap-3 sm:grid-cols-2">
-            <Field label="First name" error={fe('guest.firstName')} required>
+            <Field label="Prénom" error={fe('guest.firstName')} required>
               <Input value={firstName} onChange={(e) => setFirstName(e.target.value)} maxLength={80} autoComplete="off" invalid={!!fe('guest.firstName')} data-autofocus />
             </Field>
-            <Field label="Last name" error={fe('guest.lastName')} required>
+            <Field label="Nom" error={fe('guest.lastName')} required>
               <Input value={lastName} onChange={(e) => setLastName(e.target.value)} maxLength={80} autoComplete="off" invalid={!!fe('guest.lastName')} />
             </Field>
-            <Field label="Email" error={fe('guest.email')} required>
+            <Field label="E-mail" error={fe('guest.email')} required>
               <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="guest@example.com" invalid={!!fe('guest.email')} />
             </Field>
-            <Field label="Phone" error={fe('guest.phone')}>
+            <Field label="Téléphone" error={fe('guest.phone')}>
               <Input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+212 6…" invalid={!!fe('guest.phone')} />
             </Field>
-            <Field label="Country" hint="2-letter code, e.g. MA, FR, DE" error={fe('guest.country')}>
+            <Field label="Pays" hint="2-letter code, e.g. MA, FR, DE" error={fe('guest.country')}>
               <Input value={country} onChange={(e) => setCountry(e.target.value.toUpperCase().slice(0, 2))} placeholder="MA" invalid={!!fe('guest.country')} />
             </Field>
-            <Field label="Preferred language" error={fe('guest.preferredLanguage')}>
+            <Field label="Langue" error={fe('guest.preferredLanguage')}>
               <Select value={language} onChange={(e) => setLanguage(e.target.value)}>
                 {LOCALES.map((l) => (
                   <option key={l} value={l}>{l === 'fr' ? 'French' : l === 'en' ? 'English' : 'Arabic'}</option>
@@ -295,18 +286,18 @@ export function NewReservationDrawer({
             </Field>
           </div>
           <div className="mt-3 space-y-3">
-            <Checkbox label="Guest opted in to marketing communications" checked={marketingConsent} onChange={setMarketingConsent} />
-            <Field label="Guest notes (optional)" hint="Visible on the guest profile; never inferred automatically.">
-              <Textarea value={guestNotes} onChange={(e) => setGuestNotes(e.target.value)} rows={2} maxLength={1000} placeholder="Preferences, allergies, repeat guest context…" />
+            <Checkbox label="Le client accepte de recevoir nos nouvelles" checked={marketingConsent} onChange={setMarketingConsent} />
+            <Field label="Notes sur le client (facultatif)" hint="Visible sur la fiche client.">
+              <Textarea value={guestNotes} onChange={(e) => setGuestNotes(e.target.value)} rows={2} maxLength={1000} placeholder="Préférences, allergies, client fidèle…" />
             </Field>
           </div>
         </section>
 
         {/* Stay */}
         <section className="border-t border-ink-200/70 pt-5">
-          <h3 className="mb-3 text-[11px] font-bold tracking-[0.12em] text-ink-500 uppercase">Stay</h3>
+          <h3 className="mb-3 text-[13px] font-bold tracking-[0.12em] text-ink-500 uppercase">Séjour</h3>
           <div className="grid gap-3 sm:grid-cols-2">
-            <Field label="Unit type" error={fe('unitTypeId')} required>
+            <Field label="Type de logement" error={fe('unitTypeId')} required>
               <Select
                 value={unitTypeId}
                 onChange={(e) => {
@@ -318,21 +309,21 @@ export function NewReservationDrawer({
                 disabled={meta.loading}
                 invalid={!!fe('unitTypeId')}
               >
-                <option value="">{meta.loading ? 'Loading…' : 'Select unit type…'}</option>
+                <option value="">{meta.loading ? 'Chargement…' : 'Choisir un type de logement…'}</option>
                 {unitTypes.map((t) => (
                   <option key={t.id} value={t.id}>{localized(t.name)} · {t.unitsActive} active units · from {formatMoney(t.baseRateMinor, currency)}</option>
                 ))}
               </Select>
             </Field>
-            <Field label="Rate plan" error={fe('ratePlanId')} required>
+            <Field label="Tarif" error={fe('ratePlanId')} required>
               <Select value={ratePlanId} onChange={(e) => setRatePlanId(e.target.value)} disabled={meta.loading} invalid={!!fe('ratePlanId')}>
-                <option value="">{meta.loading ? 'Loading…' : 'Select rate plan…'}</option>
+                <option value="">{meta.loading ? 'Chargement…' : 'Choisir un tarif…'}</option>
                 {ratePlans.map((p) => (
-                  <option key={p.id} value={p.id}>{localized(p.name)} · {p.refundable ? 'Refundable' : 'Non-refundable'}</option>
+                  <option key={p.id} value={p.id}>{localized(p.name)} · {p.refundable ? 'Refundable' : 'Non remboursable'}</option>
                 ))}
               </Select>
             </Field>
-            <Field label="Arrival" error={fe('checkIn')} required>
+            <Field label="Arrivée" error={fe('checkIn')} required>
               <Input type="date" value={checkIn} onChange={(e) => {
                 setCheckIn(e.target.value);
                 if (e.target.value && checkOut <= e.target.value) {
@@ -342,18 +333,18 @@ export function NewReservationDrawer({
                 }
               }} invalid={!!fe('checkIn')} />
             </Field>
-            <Field label="Departure" error={fe('checkOut')} hint={nights > 0 ? `${nights} ${nights === 1 ? 'night' : 'nights'}` : undefined} required>
+            <Field label="Départ" error={fe('checkOut')} hint={nights > 0 ? `${nights} ${nights === 1 ? 'night' : 'nights'}` : undefined} required>
               <Input type="date" value={checkOut} min={checkIn} onChange={(e) => setCheckOut(e.target.value)} invalid={!!fe('checkOut')} />
             </Field>
           </div>
           <div className="mt-3 grid grid-cols-3 gap-3">
-            <Field label="Adults" error={fe('adults')} required>
+            <Field label="Adultes" error={fe('adults')} required>
               <Input type="number" min={1} max={selectedType?.capacityAdults ?? 12} value={adults} onChange={(e) => setAdults(e.target.value)} invalid={!!fe('adults')} />
             </Field>
-            <Field label="Children" error={fe('children')}>
+            <Field label="Enfants" error={fe('children')}>
               <Input type="number" min={0} max={8} value={children} onChange={(e) => setChildren(e.target.value)} invalid={!!fe('children')} />
             </Field>
-            <Field label="Rooms" error={fe('rooms')}>
+            <Field label="Logements" error={fe('rooms')}>
               <Input type="number" min={1} max={5} value={rooms} onChange={(e) => setRooms(e.target.value)} invalid={!!fe('rooms')} />
             </Field>
           </div>
@@ -363,15 +354,15 @@ export function NewReservationDrawer({
             </p>
           ) : null}
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
-            <Field label="Booking status" hint="Pending holds inventory until the payment window expires.">
+            <Field label="Statut" hint="« En attente » bloque le logement jusqu'à la fin du délai de paiement.">
               <Select value={status} onChange={(e) => setStatus(e.target.value as 'confirmed' | 'pending')}>
-                <option value="confirmed">Confirmed</option>
-                <option value="pending">Pending</option>
+                <option value="confirmed">Confirmée</option>
+                <option value="pending">En attente</option>
               </Select>
             </Field>
-            <Field label="Channel" error={fe('channelCode')}>
+            <Field label="Canal" error={fe('channelCode')}>
               <Select value={channelCode} onChange={(e) => setChannelCode(e.target.value)} disabled={meta.loading}>
-                {channels.length === 0 ? <option value="front_desk">Front desk</option> : null}
+                {channels.length === 0 ? <option value="front_desk">Arrivées et départs</option> : null}
                 {channels.map((c) => (
                   <option key={c.id} value={c.code}>{c.name}{c.commissionPercent > 0 ? ` · ${c.commissionPercent}% commission` : ''}</option>
                 ))}
@@ -379,29 +370,29 @@ export function NewReservationDrawer({
             </Field>
           </div>
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
-            <Field label="Promo code (optional)" error={fe('promoCode')}>
+            <Field label="Code promo (facultatif)" error={fe('promoCode')}>
               <Input value={promoCode} onChange={(e) => setPromoCode(e.target.value.toUpperCase())} placeholder="e.g. YOGA10" invalid={!!fe('promoCode')} />
             </Field>
-            <Field label="Special requests (optional)" error={fe('specialRequests')}>
-              <Input value={specialRequests} onChange={(e) => setSpecialRequests(e.target.value)} placeholder="Late check-out, sea view…" maxLength={1000} invalid={!!fe('specialRequests')} />
+            <Field label="Demandes du client (facultatif)" error={fe('specialRequests')}>
+              <Input value={specialRequests} onChange={(e) => setSpecialRequests(e.target.value)} placeholder="Départ tardif, vue mer…" maxLength={1000} invalid={!!fe('specialRequests')} />
             </Field>
           </div>
-          <Field label="Internal notes (optional)" className="mt-3" hint="Only visible to staff." error={fe('internalNotes')}>
+          <Field label="Notes internes (facultatif)" className="mt-3" hint="Visible seulement par l'équipe." error={fe('internalNotes')}>
             <Textarea value={internalNotes} onChange={(e) => setInternalNotes(e.target.value)} rows={2} maxLength={2000} invalid={!!fe('internalNotes')} />
           </Field>
         </section>
 
         {/* Options */}
         <section className="space-y-3 border-t border-ink-200/70 pt-5">
-          <h3 className="text-[11px] font-bold tracking-[0.12em] text-ink-500 uppercase">Optional actions</h3>
+          <h3 className="text-[13px] font-bold tracking-[0.12em] text-ink-500 uppercase">Options</h3>
 
           <div className="rounded-lg border border-ink-200/80 p-3">
-            <Checkbox label="Assign a specific unit now" hint="Leave off to keep the booking unassigned until check-in." checked={assignNow} onChange={(v) => { setAssignNow(v); if (!v) setUnitId(''); }} />
+            <Checkbox label="Attribuer un logement maintenant" hint="Sinon, le logement sera attribué à l'arrivée." checked={assignNow} onChange={(v) => { setAssignNow(v); if (!v) setUnitId(''); }} />
             {assignNow ? (
               <div className="mt-3">
-                <Field label="Unit" error={fe('unitId')} hint={units.error ? detail(units.error) : units.loading ? 'Loading units…' : activeUnits.length === 0 ? 'No active units of this type.' : 'Only active units are listed; availability for the stay is validated on save.'}>
+                <Field label="Logement" error={fe('unitId')} hint={units.error ? detail(units.error) : units.loading ? 'Chargement des logements…' : activeUnits.length === 0 ? 'Aucun logement disponible de ce type.' : 'Seuls les logements en service sont listés. La disponibilité est vérifiée à l\'enregistrement.'}>
                   <Select value={unitId} onChange={(e) => setUnitId(e.target.value)} disabled={units.loading || activeUnits.length === 0}>
-                    <option value="">Select unit…</option>
+                    <option value="">Choisir un logement…</option>
                     {activeUnits.map((u) => (
                       <option key={u.id} value={u.id}>
                         Unit {u.code}{u.zoneName ? ` · ${u.zoneName}` : ''}{u.currentStay ? ` · currently ${u.currentStay.reference}` : ''}
@@ -414,21 +405,21 @@ export function NewReservationDrawer({
           </div>
 
           <div className="rounded-lg border border-ink-200/80 p-3">
-            <Checkbox label="Record a payment now" hint="Posts a completed payment to the folio when the booking is created." checked={recordPayment} onChange={(v) => { setRecordPayment(v); if (!v) { setPayAmount(''); setPayRef(''); } }} />
+            <Checkbox label="Encaisser maintenant" hint="Le paiement est ajouté au compte du client à la création." checked={recordPayment} onChange={(v) => { setRecordPayment(v); if (!v) { setPayAmount(''); setPayRef(''); } }} />
             {recordPayment ? (
               <div className="mt-3 grid gap-3 sm:grid-cols-3">
                 <Field label={`Amount (${currency})`} error={fe('amountPaidMinor')} required>
                   <Input value={payAmount} onChange={(e) => setPayAmount(e.target.value)} inputMode="decimal" placeholder="0.00" invalid={!!fe('amountPaidMinor')} />
                 </Field>
-                <Field label="Method" error={fe('paymentMethod')} required>
+                <Field label="Mode" error={fe('paymentMethod')} required>
                   <Select value={payMethod} onChange={(e) => setPayMethod(e.target.value as PaymentMethod)}>
                     {PAYMENT_METHODS.map((m) => (
                       <option key={m} value={m}>{PAYMENT_METHOD_LABELS[m]}</option>
                     ))}
                   </Select>
                 </Field>
-                <Field label="Reference (optional)" error={fe('paymentReference')}>
-                  <Input value={payRef} onChange={(e) => setPayRef(e.target.value)} placeholder="Receipt / txn" maxLength={120} />
+                <Field label="Référence (facultatif)" error={fe('paymentReference')}>
+                  <Input value={payRef} onChange={(e) => setPayRef(e.target.value)} placeholder="Reçu / transaction" maxLength={120} />
                 </Field>
               </div>
             ) : null}
@@ -438,7 +429,7 @@ export function NewReservationDrawer({
             <button
               type="button"
               onClick={() => setAdvancedOpen((o) => !o)}
-              className="flex w-full items-center justify-between px-3 py-2.5 text-left text-[13px] font-bold text-ink-800"
+              className="flex w-full items-center justify-between px-3 py-2.5 text-left text-[15px] font-bold text-ink-800"
               aria-expanded={advancedOpen}
             >
               Advanced — rate override & external reference
@@ -447,14 +438,14 @@ export function NewReservationDrawer({
             {advancedOpen ? (
               <div className="space-y-3 border-t border-ink-200/70 px-3 py-3">
                 <div className="grid gap-3 sm:grid-cols-2">
-                  <Field label={`Rate override — total room amount (${currency})`} error={fe('overrideTotalMinor')} hint="Replaces the computed room total. VAT and tourist tax are recalculated on top.">
-                    <Input value={overrideTotal} onChange={(e) => setOverrideTotal(e.target.value)} inputMode="decimal" placeholder={selectedPlan && selectedType ? `Computed: ${minorToMadInput(Math.round((selectedType.baseRateMinor * (1 + selectedPlan.modifierPercent / 100) + selectedPlan.adjustmentMinor) * nights))}` : 'Leave blank for computed rate'} invalid={!!fe('overrideTotalMinor')} />
+                  <Field label={`Rate override — total room amount (${currency})`} error={fe('overrideTotalMinor')} hint="Remplace le prix calculé. La TVA et la taxe de séjour sont recalculées.">
+                    <Input value={overrideTotal} onChange={(e) => setOverrideTotal(e.target.value)} inputMode="decimal" placeholder={selectedPlan && selectedType ? `Computed: ${minorToMadInput(Math.round((selectedType.baseRateMinor * (1 + selectedPlan.modifierPercent / 100) + selectedPlan.adjustmentMinor) * nights))}` : 'Laisser vide pour le prix calculé'} invalid={!!fe('overrideTotalMinor')} />
                   </Field>
-                  <Field label="Override reason" error={fe('overrideReason')} required={overrideTotal.trim() !== ''}>
+                  <Field label="Raison du changement de prix" error={fe('overrideReason')} required={overrideTotal.trim() !== ''}>
                     <Input value={overrideReason} onChange={(e) => setOverrideReason(e.target.value)} placeholder="e.g. Loyalty rate approved by GM" maxLength={300} invalid={!!fe('overrideReason')} />
                   </Field>
                 </div>
-                <Field label="External reference (optional)" error={fe('externalRef')} hint="Reference from an OTA or partner; must be unique for the channel.">
+                <Field label="Référence externe (facultatif)" error={fe('externalRef')} hint="Référence d'une plateforme ou d'un partenaire.">
                   <Input value={externalRef} onChange={(e) => setExternalRef(e.target.value)} maxLength={120} placeholder="e.g. BK-88213" invalid={!!fe('externalRef')} />
                 </Field>
               </div>

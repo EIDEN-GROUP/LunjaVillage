@@ -77,7 +77,7 @@ export default function FrontDeskPage() {
       const detail = await api<ReservationDetail>(`/reservations/${r.id}`);
       setCheckInTarget(detail);
     } catch (err) {
-      toast.error('Could not open check-in', errorMessage(err));
+      toast.error('Impossible d\'enregistrer l\'arrivée', errorMessage(err));
     } finally {
       setBusyCheckInId(null);
     }
@@ -87,10 +87,10 @@ export default function FrontDeskPage() {
     setExporting(true);
     try {
       const filename = await saveExport('/frontdesk/declarations/export', { date }, `guest-declarations-${date}.csv`);
-      toast.success('Declarations exported', `${filename} · pending rows marked as exported.`);
+      toast.success('Fiches exportées', `${filename} · fiches marquées comme exportées.`);
       declarations.reload();
     } catch (err) {
-      toast.error('Export failed', errorMessage(err));
+      toast.error('L\'export a échoué', errorMessage(err));
     } finally {
       setExporting(false);
     }
@@ -101,23 +101,23 @@ export default function FrontDeskPage() {
   return (
     <div>
       <PageHeader
-        title="Front desk"
-        subtitle="Arrivals, in-house guests, departures and the guest declaration register for the selected day."
+        title="Arrivées et départs"
+        subtitle="Arrivées, clients sur place, départs et fiches de police du jour choisi."
         actions={
           <div className="flex items-center gap-1.5">
-            <Button size="sm" icon={ChevronLeft} onClick={() => shiftDate(-1)} aria-label="Previous day">Prev</Button>
-            <input type="date" className="input h-8 w-[142px] text-xs" value={date} onChange={(e) => e.target.value && setDate(e.target.value)} aria-label="Front desk date" />
-            <Button size="sm" onClick={() => shiftDate(1)} aria-label="Next day">Next <ChevronRight size={14} aria-hidden /></Button>
-            <Button size="sm" variant={date === today ? 'primary' : 'secondary'} onClick={() => setDate(today)}>Today</Button>
+            <Button size="sm" icon={ChevronLeft} onClick={() => shiftDate(-1)} aria-label="Jour précédent">Précédent</Button>
+            <input type="date" className="input h-8 w-[142px] text-xs" value={date} onChange={(e) => e.target.value && setDate(e.target.value)} aria-label="Date" />
+            <Button size="sm" onClick={() => shiftDate(1)} aria-label="Jour suivant">Suivant <ChevronRight size={14} aria-hidden /></Button>
+            <Button size="sm" variant={date === today ? 'primary' : 'secondary'} onClick={() => setDate(today)}>Aujourd'hui</Button>
           </div>
         }
       />
 
       <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <SummaryTile label={`Arrivals · ${formatDate(date)}`} value={loading ? '—' : arrivals.length} icon={LogIn} tone="primary" />
-        <SummaryTile label="In-house guests" value={loading ? '—' : inHouse.length} icon={ConciergeBell} tone="success" />
-        <SummaryTile label="Departures" value={loading ? '—' : departures.length} icon={LogOut} />
-        <SummaryTile label="Balance due (active stays)" value={loading ? '—' : formatMoney(balanceDue, user.property.currency)} icon={Wallet} tone={balanceDue > 0 ? 'danger' : 'default'} />
+        <SummaryTile label={`Arrivées · ${formatDate(date)}`} value={loading ? '—' : arrivals.length} icon={LogIn} tone="primary" />
+        <SummaryTile label="Clients sur place" value={loading ? '—' : inHouse.length} icon={ConciergeBell} tone="success" />
+        <SummaryTile label="Départs" value={loading ? '—' : departures.length} icon={LogOut} />
+        <SummaryTile label="Reste à payer (séjours en cours)" value={loading ? '—' : formatMoney(balanceDue, user.property.currency)} icon={Wallet} tone={balanceDue > 0 ? 'danger' : 'default'} />
       </div>
 
       <Tabs<TabId>
@@ -125,23 +125,23 @@ export default function FrontDeskPage() {
         value={tab}
         onChange={setTab}
         tabs={[
-          { id: 'arrivals', label: 'Arrivals', count: lists.data ? arrivals.length : undefined, icon: LogIn },
-          { id: 'in-house', label: 'In-house', count: lists.data ? inHouse.length : undefined, icon: ConciergeBell },
-          { id: 'departures', label: 'Departures', count: lists.data ? departures.length : undefined, icon: LogOut },
-          { id: 'declarations', label: 'Guest declarations', count: declarations.data ? declarations.data.length : undefined, icon: FileSpreadsheet },
+          { id: 'arrivals', label: 'Arrivées', count: lists.data ? arrivals.length : undefined, icon: LogIn },
+          { id: 'in-house', label: 'Sur place', count: lists.data ? inHouse.length : undefined, icon: ConciergeBell },
+          { id: 'departures', label: 'Départs', count: lists.data ? departures.length : undefined, icon: LogOut },
+          { id: 'declarations', label: 'Fiches de police', count: declarations.data ? declarations.data.length : undefined, icon: FileSpreadsheet },
         ]}
       />
 
       {tab !== 'declarations' ? (
         <SectionCard
           noPadding
-          title={tab === 'arrivals' ? 'Arrivals' : tab === 'in-house' ? 'In-house guests' : 'Departures'}
+          title={tab === 'arrivals' ? 'Arrivées' : tab === 'in-house' ? 'Clients sur place' : 'Départs'}
           subtitle={
             tab === 'arrivals'
-              ? `Arriving on ${formatDate(date, { year: true })} — pending, confirmed or already checked in`
+              ? `Arrivées du ${formatDate(date, { year: true })} : en attente, confirmées ou déjà arrivées`
               : tab === 'in-house'
-                ? `Staying on ${formatDate(date, { year: true })}`
-                : `Checking out on ${formatDate(date, { year: true })}`
+                ? `Sur place le ${formatDate(date, { year: true })}`
+                : `Départs du ${formatDate(date, { year: true })}`
           }
         >
           {loading ? (
@@ -159,11 +159,11 @@ export default function FrontDeskPage() {
       ) : (
         <SectionCard
           noPadding
-          title="Guest declarations"
-          subtitle={`Guests registered in-house on ${formatDate(date, { year: true })} — export for the police register`}
+          title="Fiches de police"
+          subtitle={`Clients présents le ${formatDate(date, { year: true })}, à exporter pour la police`}
           action={
             <Button size="sm" variant="primary" icon={Download} loading={exporting} onClick={() => void exportDeclarations()} disabled={!declarations.data || declarations.data.length === 0}>
-              Export CSV
+              Exporter (CSV)
             </Button>
           }
         >
@@ -172,21 +172,21 @@ export default function FrontDeskPage() {
           ) : declarations.error && !declarations.data ? (
             <ErrorState error={declarations.error} onRetry={declarations.reload} />
           ) : (declarations.data ?? []).length === 0 ? (
-            <EmptyState icon={FileSpreadsheet} title="No declarations for this date" description="Confirmed, in-house and checked-out guests staying on this date appear here." />
+            <EmptyState icon={FileSpreadsheet} title="Aucune fiche pour cette date" description="Les clients présents à cette date apparaissent ici." />
           ) : (
             <>
               <div className="scroll-thin overflow-x-auto">
                 <table className="w-full min-w-[880px] border-collapse">
                   <thead>
                     <tr>
-                      <th className="th">Reference</th>
-                      <th className="th">Guest</th>
-                      <th className="th">Nationality</th>
-                      <th className="th">Document</th>
-                      <th className="th">Stay</th>
-                      <th className="th">Guests</th>
-                      <th className="th">Unit type</th>
-                      <th className="th">Status</th>
+                      <th className="th">Référence</th>
+                      <th className="th">Client</th>
+                      <th className="th">Nationalité</th>
+                      <th className="th">Pièce d'identité</th>
+                      <th className="th">Séjour</th>
+                      <th className="th">Clients</th>
+                      <th className="th">Type de logement</th>
+                      <th className="th">Statut</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -196,8 +196,8 @@ export default function FrontDeskPage() {
                         <td className="td font-semibold text-ink-900">{d.guestName}</td>
                         <td className="td">{d.nationality ?? <span className="text-ink-400">—</span>}</td>
                         <td className="td">
-                          <div className="text-ink-800">{d.documentType ?? <span className="text-ink-400">Not recorded</span>}</div>
-                          <div className="font-mono text-[11px] text-ink-500">{d.documentNumberMasked ?? '—'}</div>
+                          <div className="text-ink-800">{d.documentType ?? <span className="text-ink-400">Non renseigné</span>}</div>
+                          <div className="font-mono text-[13px] text-ink-500">{d.documentNumberMasked ?? '—'}</div>
                         </td>
                         <td className="td whitespace-nowrap tabular-nums">{formatDate(d.checkIn)} → {formatDate(d.checkOut)}</td>
                         <td className="td tabular-nums">{d.adults}A {d.children}C</td>
@@ -208,8 +208,8 @@ export default function FrontDeskPage() {
                   </tbody>
                 </table>
               </div>
-              <p className="border-t border-ink-200/60 px-4 py-2.5 text-[11px] text-ink-500">
-                Exporting produces a CSV file for this date and marks pending declarations as exported. Document numbers are stored masked only.
+              <p className="border-t border-ink-200/60 px-4 py-2.5 text-[13px] text-ink-500">
+                L'export crée un fichier CSV pour cette date et marque les fiches comme exportées. Les numéros de pièce restent masqués.
               </p>
             </>
           )}
@@ -245,8 +245,8 @@ function GuestCell({ r }: { r: ReservationSummary }) {
       <Link to={`/reservations/${r.id}`} className="font-bold text-ink-900 hover:text-primary-700 hover:underline">
         {r.guest.firstName} {r.guest.lastName}
       </Link>
-      <div className="font-mono text-[11px] text-ink-500">{r.reference}</div>
-      <div className="text-[11px] text-ink-500">{displayContact(r.guest.email, r.guest.emailMasked)}</div>
+      <div className="font-mono text-[13px] text-ink-500">{r.reference}</div>
+      <div className="text-[13px] text-ink-500">{displayContact(r.guest.email, r.guest.emailMasked)}</div>
     </td>
   );
 }
@@ -255,7 +255,7 @@ function StayCell({ r }: { r: ReservationSummary }) {
   return (
     <td className="td whitespace-nowrap">
       <div className="font-semibold text-ink-800 tabular-nums">{formatDate(r.checkIn)} → {formatDate(r.checkOut)}</div>
-      <div className="text-[11px] text-ink-500">{r.nights} {r.nights === 1 ? 'night' : 'nights'} · {r.adults}A {r.children}C{r.rooms > 1 ? ` · ${r.rooms} rooms` : ''}</div>
+      <div className="text-[13px] text-ink-500">{r.nights} {r.nights === 1 ? 'night' : 'nights'} · {r.adults}A {r.children}C{r.rooms > 1 ? ` · ${r.rooms} rooms` : ''}</div>
     </td>
   );
 }
@@ -264,32 +264,32 @@ function BalanceCell({ r }: { r: ReservationSummary }) {
   return (
     <td className="td text-right">
       <div className={cn('font-bold tabular-nums', r.balanceMinor > 0 ? 'text-danger-700' : 'text-ink-500')}>{formatMoney(r.balanceMinor, r.currency)}</div>
-      <div className="text-[11px] text-ink-500 tabular-nums">of {formatMoney(r.totalMinor, r.currency)}</div>
+      <div className="text-[13px] text-ink-500 tabular-nums">of {formatMoney(r.totalMinor, r.currency)}</div>
     </td>
   );
 }
 
 function ViewButton({ id }: { id: string }) {
   return (
-    <Link to={`/reservations/${id}`} className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-ink-200 bg-white text-ink-600 hover:bg-ink-100 hover:text-ink-900" aria-label="View reservation" title="View reservation">
+    <Link to={`/reservations/${id}`} className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-ink-200 bg-white text-ink-600 hover:bg-ink-100 hover:text-ink-900" aria-label="Voir la réservation" title="Voir la réservation">
       <Eye size={14} aria-hidden />
     </Link>
   );
 }
 
 function ArrivalsTable({ rows, canWrite, busyId, onCheckIn }: { rows: ReservationSummary[]; canWrite: boolean; busyId: string | null; onCheckIn: (r: ReservationSummary) => void }) {
-  if (rows.length === 0) return <EmptyState icon={LogIn} title="No arrivals for this date" description="Bookings with arrival on this day will appear here." />;
+  if (rows.length === 0) return <EmptyState icon={LogIn} title="Aucune arrivée à cette date" description="Les arrivées du jour apparaîtront ici." />;
   return (
     <div className="scroll-thin overflow-x-auto">
       <table className="w-full min-w-[940px] border-collapse">
         <thead>
           <tr>
-            <th className="th">Guest</th>
-            <th className="th">Unit type / room</th>
-            <th className="th">Stay</th>
-            <th className="th">Balance</th>
-            <th className="th">Status</th>
-            <th className="th">Payment</th>
+            <th className="th">Client</th>
+            <th className="th">Logement</th>
+            <th className="th">Séjour</th>
+            <th className="th">Reste à payer</th>
+            <th className="th">Statut</th>
+            <th className="th">Paiement</th>
             <th className="th text-right">Actions</th>
           </tr>
         </thead>
@@ -299,7 +299,7 @@ function ArrivalsTable({ rows, canWrite, busyId, onCheckIn }: { rows: Reservatio
               <GuestCell r={r} />
               <td className="td">
                 <div className="text-ink-800">{localized(r.unitType.name)}</div>
-                <div className="mt-0.5 text-[11px] text-ink-500">{r.unit ? <Badge tone="primary">Unit {r.unit.code}</Badge> : 'Unassigned'}</div>
+                <div className="mt-0.5 text-[13px] text-ink-500">{r.unit ? <Badge tone="primary">Unit {r.unit.code}</Badge> : 'Non attribué'}</div>
               </td>
               <StayCell r={r} />
               <BalanceCell r={r} />
@@ -308,11 +308,11 @@ function ArrivalsTable({ rows, canWrite, busyId, onCheckIn }: { rows: Reservatio
               <td className="td text-right">
                 <div className="inline-flex items-center gap-1.5">
                   {canWrite && r.status === 'confirmed' ? (
-                    <Button size="xs" variant="primary" icon={LogIn} loading={busyId === r.id} onClick={() => onCheckIn(r)}>Check in</Button>
+                    <Button size="xs" variant="primary" icon={LogIn} loading={busyId === r.id} onClick={() => onCheckIn(r)}>Enregistrer l'arrivée</Button>
                   ) : r.status === 'pending' ? (
-                    <span className="text-[11px] font-semibold text-warn-700" title="Confirm the booking before check-in">Awaiting confirmation</span>
+                    <span className="text-[13px] font-semibold text-warn-700" title="Confirmez la réservation avant l'arrivée">À confirmer</span>
                   ) : r.status === 'checked_in' ? (
-                    <Badge tone="success">Checked in</Badge>
+                    <Badge tone="success">Arrivé</Badge>
                   ) : null}
                   <ViewButton id={r.id} />
                 </div>
@@ -338,17 +338,17 @@ function InHouseTable({
   onCheckOut: (r: ReservationSummary) => void;
   onPayment: (r: ReservationSummary) => void;
 }) {
-  if (rows.length === 0) return <EmptyState icon={ConciergeBell} title="No guests in-house on this date" description="Checked-in stays covering this day will appear here." />;
+  if (rows.length === 0) return <EmptyState icon={ConciergeBell} title="Aucun client sur place à cette date" description="Les séjours en cours apparaîtront ici." />;
   return (
     <div className="scroll-thin overflow-x-auto">
       <table className="w-full min-w-[980px] border-collapse">
         <thead>
           <tr>
-            <th className="th">Guest</th>
-            <th className="th">Unit type / room</th>
-            <th className="th">Check-out</th>
-            <th className="th">Balance</th>
-            <th className="th">Payment</th>
+            <th className="th">Client</th>
+            <th className="th">Logement</th>
+            <th className="th">Départ</th>
+            <th className="th">Reste à payer</th>
+            <th className="th">Paiement</th>
             <th className="th text-right">Actions</th>
           </tr>
         </thead>
@@ -358,18 +358,18 @@ function InHouseTable({
               <GuestCell r={r} />
               <td className="td">
                 <div className="text-ink-800">{localized(r.unitType.name)}</div>
-                <div className="mt-0.5 text-[11px] text-ink-500">{r.unit ? <Badge tone="primary">Unit {r.unit.code}</Badge> : 'Unassigned'}</div>
+                <div className="mt-0.5 text-[13px] text-ink-500">{r.unit ? <Badge tone="primary">Unit {r.unit.code}</Badge> : 'Non attribué'}</div>
               </td>
               <td className="td whitespace-nowrap">
                 <div className="font-semibold text-ink-800 tabular-nums">{formatDate(r.checkOut)}</div>
-                <div className="text-[11px] text-ink-500">arrived {formatDate(r.checkIn)} · {r.nights} {r.nights === 1 ? 'night' : 'nights'}</div>
+                <div className="text-[13px] text-ink-500">arrived {formatDate(r.checkIn)} · {r.nights} {r.nights === 1 ? 'night' : 'nights'}</div>
               </td>
               <BalanceCell r={r} />
               <td className="td"><PaymentStatusBadge status={r.paymentStatus} /></td>
               <td className="td text-right">
                 <div className="inline-flex items-center justify-end gap-1.5">
-                  {canFinance ? <Button size="xs" icon={Wallet} onClick={() => onPayment(r)}>Payment</Button> : null}
-                  {canFrontdesk ? <Button size="xs" variant="primary" icon={LogOut} onClick={() => onCheckOut(r)}>Check out</Button> : null}
+                  {canFinance ? <Button size="xs" icon={Wallet} onClick={() => onPayment(r)}>Paiement</Button> : null}
+                  {canFrontdesk ? <Button size="xs" variant="primary" icon={LogOut} onClick={() => onCheckOut(r)}>Enregistrer le départ</Button> : null}
                   <ViewButton id={r.id} />
                 </div>
               </td>
@@ -394,17 +394,17 @@ function DeparturesTable({
   onCheckOut: (r: ReservationSummary) => void;
   onPayment: (r: ReservationSummary) => void;
 }) {
-  if (rows.length === 0) return <EmptyState icon={LogOut} title="No departures for this date" description="Guests due to check out on this day will appear here." />;
+  if (rows.length === 0) return <EmptyState icon={LogOut} title="Aucun départ à cette date" description="Les départs du jour apparaîtront ici." />;
   return (
     <div className="scroll-thin overflow-x-auto">
       <table className="w-full min-w-[980px] border-collapse">
         <thead>
           <tr>
-            <th className="th">Guest</th>
-            <th className="th">Unit type / room</th>
-            <th className="th">Stay</th>
-            <th className="th">Balance</th>
-            <th className="th">Status</th>
+            <th className="th">Client</th>
+            <th className="th">Logement</th>
+            <th className="th">Séjour</th>
+            <th className="th">Reste à payer</th>
+            <th className="th">Statut</th>
             <th className="th text-right">Actions</th>
           </tr>
         </thead>
@@ -414,18 +414,18 @@ function DeparturesTable({
               <GuestCell r={r} />
               <td className="td">
                 <div className="text-ink-800">{localized(r.unitType.name)}</div>
-                <div className="mt-0.5 text-[11px] text-ink-500">{r.unit ? <Badge tone="primary">Unit {r.unit.code}</Badge> : 'Unassigned'}</div>
+                <div className="mt-0.5 text-[13px] text-ink-500">{r.unit ? <Badge tone="primary">Unit {r.unit.code}</Badge> : 'Non attribué'}</div>
               </td>
               <StayCell r={r} />
               <BalanceCell r={r} />
               <td className="td"><ReservationStatusBadge status={r.status} /></td>
               <td className="td text-right">
                 <div className="inline-flex items-center justify-end gap-1.5">
-                  {canFinance && r.status !== 'checked_out' ? <Button size="xs" icon={Wallet} onClick={() => onPayment(r)}>Payment</Button> : null}
+                  {canFinance && r.status !== 'checked_out' ? <Button size="xs" icon={Wallet} onClick={() => onPayment(r)}>Paiement</Button> : null}
                   {canFrontdesk && r.status === 'checked_in' ? (
-                    <Button size="xs" variant="primary" icon={LogOut} onClick={() => onCheckOut(r)}>Check out</Button>
+                    <Button size="xs" variant="primary" icon={LogOut} onClick={() => onCheckOut(r)}>Enregistrer le départ</Button>
                   ) : r.status === 'confirmed' ? (
-                    <span className="text-[11px] font-semibold text-warn-700" title="Guest has not checked in yet">Not checked in</span>
+                    <span className="text-[13px] font-semibold text-warn-700" title="Le client n'est pas encore arrivé">Pas encore arrivé</span>
                   ) : null}
                   <ViewButton id={r.id} />
                 </div>

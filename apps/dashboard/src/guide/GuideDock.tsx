@@ -13,7 +13,7 @@ export function GuideDock() {
           type="button"
           onClick={g.startTour}
           data-guide="tutorial-button"
-          className="inline-flex h-10 items-center gap-1.5 rounded-full border border-ink-200 bg-white px-3.5 text-[12.5px] font-bold text-ink-700 shadow-lg transition-colors hover:border-primary-300 hover:bg-primary-50 hover:text-primary-700"
+          className="inline-flex h-10 items-center gap-1.5 rounded-full border border-ink-200 bg-white px-3.5 text-[14px] font-bold text-ink-700 shadow-lg transition-colors hover:border-primary-300 hover:bg-primary-50 hover:text-primary-700"
         >
           <GraduationCap size={15} aria-hidden />
           <span>{g.t.tutorial}</span>
@@ -23,7 +23,7 @@ export function GuideDock() {
           onClick={() => g.setChatOpen(!g.chatOpen)}
           aria-expanded={g.chatOpen}
           data-guide="ask-button"
-          className="inline-flex h-10 items-center gap-1.5 rounded-full bg-primary-600 px-3.5 text-[12.5px] font-bold text-white shadow-lg transition-colors hover:bg-primary-700"
+          className="inline-flex h-10 items-center gap-1.5 rounded-full bg-primary-600 px-3.5 text-[14px] font-bold text-white shadow-lg transition-colors hover:bg-primary-700"
         >
           <Sparkles size={15} aria-hidden />
           <span>{g.t.askAi}</span>

@@ -1,16 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { CalendarPlus, CalendarX2, Eye, FilterX, Search, Wallet } from 'lucide-react';
-import {
-  PAYMENT_STATUSES,
-  PAYMENT_STATUS_LABELS,
-  RESERVATION_STATUSES,
-  RESERVATION_STATUS_LABELS,
-  type ChannelRow,
-  type PaymentStatus,
-  type ReservationStatus,
-  type ReservationSummary,
-} from '@lunja/contracts';
+import { PAYMENT_STATUSES, RESERVATION_STATUSES, type ChannelRow, type PaymentStatus, type ReservationStatus, type ReservationSummary } from '@lunja/contracts';
+import { PAYMENT_STATUS_LABELS, RESERVATION_STATUS_LABELS } from '../lib/labels-fr';
 import { useAuth, useSessionUser } from '../auth/AuthContext';
 import { api, apiList } from '../lib/api';
 import { cn } from '../lib/cn';
@@ -113,11 +105,11 @@ export default function ReservationsPage() {
   return (
     <div>
       <PageHeader
-        title="Reservations"
-        subtitle="Every booking across direct, front desk and channel sources."
+        title="Réservations"
+        subtitle="Toutes les réservations : site, réception et plateformes."
         actions={
           can('reservations:write') ? (
-            <Button variant="primary" icon={CalendarPlus} onClick={() => setDrawerOpen(true)}>New reservation</Button>
+            <Button variant="primary" icon={CalendarPlus} onClick={() => setDrawerOpen(true)}>Nouvelle réservation</Button>
           ) : undefined
         }
       />
@@ -129,30 +121,30 @@ export default function ReservationsPage() {
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search reference, guest, email or phone…"
+              placeholder="Référence, nom, e-mail ou téléphone…"
               className="pl-9"
-              aria-label="Search reservations"
+              aria-label="Rechercher une réservation"
             />
           </div>
-          <Select value={channelCode} onChange={(e) => setChannelCode(e.target.value)} className="w-auto min-w-[150px]" aria-label="Channel">
-            <option value="">All channels</option>
+          <Select value={channelCode} onChange={(e) => setChannelCode(e.target.value)} className="w-auto min-w-[150px]" aria-label="Canal">
+            <option value="">Tous les canaux</option>
             {channelOptions.map((c) => (
               <option key={c.id} value={c.code}>{c.name}</option>
             ))}
           </Select>
-          <Select value={paymentStatus} onChange={(e) => setPaymentStatus(e.target.value as PaymentStatus | '')} className="w-auto min-w-[150px]" aria-label="Payment status">
-            <option value="">Any payment status</option>
+          <Select value={paymentStatus} onChange={(e) => setPaymentStatus(e.target.value as PaymentStatus | '')} className="w-auto min-w-[150px]" aria-label="Paiement">
+            <option value="">Tous les paiements</option>
             {PAYMENT_STATUSES.map((s) => (
               <option key={s} value={s}>{PAYMENT_STATUS_LABELS[s]}</option>
             ))}
           </Select>
-          <Select value={sort} onChange={(e) => setSort(e.target.value as 'created_desc' | 'checkin_asc')} className="w-auto" aria-label="Sort order">
-            <option value="created_desc">Newest first</option>
-            <option value="checkin_asc">Arrival soonest</option>
+          <Select value={sort} onChange={(e) => setSort(e.target.value as 'created_desc' | 'checkin_asc')} className="w-auto" aria-label="Tri">
+            <option value="created_desc">Plus récentes d'abord</option>
+            <option value="checkin_asc">Arrivée la plus proche</option>
           </Select>
         </div>
         <div className="mt-2.5 flex flex-wrap items-center gap-2">
-          <span className="text-[11px] font-bold tracking-wide text-ink-500 uppercase">Status</span>
+          <span className="text-[13px] font-bold tracking-wide text-ink-500 uppercase">Statut</span>
           {RESERVATION_STATUSES.map((s) => {
             const active = statuses.includes(s);
             return (
@@ -162,7 +154,7 @@ export default function ReservationsPage() {
                 onClick={() => toggleStatus(s)}
                 aria-pressed={active}
                 className={cn(
-                  'rounded-full border px-2.5 py-1 text-[11px] font-bold transition-colors',
+                  'rounded-full border px-2.5 py-1 text-[13px] font-bold transition-colors',
                   active ? 'border-primary-600 bg-primary-600 text-white' : 'border-ink-200 bg-white text-ink-600 hover:border-ink-300 hover:text-ink-900',
                 )}
               >
@@ -171,23 +163,23 @@ export default function ReservationsPage() {
             );
           })}
           <span className="mx-1 hidden h-4 w-px bg-ink-200 sm:block" />
-          <Select value={dateType} onChange={(e) => setDateType(e.target.value as 'stay' | 'created')} className="h-8 w-auto text-xs" aria-label="Date filter type">
-            <option value="stay">Stay dates</option>
-            <option value="created">Created date</option>
+          <Select value={dateType} onChange={(e) => setDateType(e.target.value as 'stay' | 'created')} className="h-8 w-auto text-xs" aria-label="Type de date">
+            <option value="stay">Dates du séjour</option>
+            <option value="created">Date de création</option>
           </Select>
-          <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="h-8 w-[136px] text-xs" aria-label="From date" />
+          <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="h-8 w-[136px] text-xs" aria-label="Du" />
           <span className="text-xs text-ink-400">→</span>
-          <Input type="date" value={to} onChange={(e) => setTo(e.target.value)} className="h-8 w-[136px] text-xs" aria-label="To date" />
+          <Input type="date" value={to} onChange={(e) => setTo(e.target.value)} className="h-8 w-[136px] text-xs" aria-label="Au" />
           {hasFilters ? (
-            <Button size="sm" variant="ghost" icon={FilterX} onClick={clearFilters} className="ml-auto">Clear filters</Button>
+            <Button size="sm" variant="ghost" icon={FilterX} onClick={clearFilters} className="ml-auto">Effacer les filtres</Button>
           ) : null}
         </div>
       </Card>
 
       <SectionCard
         noPadding
-        title={meta ? `${meta.total} ${meta.total === 1 ? 'reservation' : 'reservations'}` : 'Reservations'}
-        subtitle={from || to ? `${dateType === 'stay' ? 'Stays overlapping' : 'Created between'} ${from || '…'} → ${to || '…'}` : undefined}
+        title={meta ? `${meta.total} ${meta.total === 1 ? 'réservation' : 'réservations'}` : 'Réservations'}
+        subtitle={from || to ? `${dateType === 'stay' ? 'Séjours entre' : 'Créées entre'} ${from || '…'} → ${to || '…'}` : undefined}
       >
         {list.initialLoading ? (
           <TableSkeleton rows={8} cols={8} />
@@ -196,24 +188,24 @@ export default function ReservationsPage() {
         ) : rows.length === 0 ? (
           <EmptyState
             icon={CalendarX2}
-            title={hasFilters ? 'No reservations match these filters' : 'No reservations yet'}
-            description={hasFilters ? 'Try widening the date range or clearing a filter.' : 'Create the first manual booking to get started.'}
-            action={hasFilters ? <Button size="sm" onClick={clearFilters}>Clear filters</Button> : can('reservations:write') ? <Button size="sm" variant="primary" icon={CalendarPlus} onClick={() => setDrawerOpen(true)}>New reservation</Button> : undefined}
+            title={hasFilters ? 'Aucune réservation ne correspond' : 'Aucune réservation pour l\'instant'}
+            description={hasFilters ? 'Élargissez les dates ou effacez un filtre.' : 'Créez une première réservation.'}
+            action={hasFilters ? <Button size="sm" onClick={clearFilters}>Effacer les filtres</Button> : can('reservations:write') ? <Button size="sm" variant="primary" icon={CalendarPlus} onClick={() => setDrawerOpen(true)}>Nouvelle réservation</Button> : undefined}
           />
         ) : (
           <div className={cn('scroll-thin overflow-x-auto transition-opacity', list.loading && 'opacity-60')}>
             <table className="w-full min-w-[1040px] border-collapse">
               <thead className="sticky top-0 z-10">
                 <tr>
-                  <th className="th">Reference</th>
-                  <th className="th">Guest</th>
-                  <th className="th">Unit type / unit</th>
-                  <th className="th">Channel</th>
-                  <th className="th">Stay</th>
-                  <th className="th">Status</th>
-                  <th className="th">Payment</th>
+                  <th className="th">Référence</th>
+                  <th className="th">Client</th>
+                  <th className="th">Logement</th>
+                  <th className="th">Canal</th>
+                  <th className="th">Séjour</th>
+                  <th className="th">Statut</th>
+                  <th className="th">Paiement</th>
                   <th className="th text-right">Total</th>
-                  <th className="th text-right">Balance</th>
+                  <th className="th text-right">Reste à payer</th>
                   <th className="th text-right">Actions</th>
                 </tr>
               </thead>
@@ -235,19 +227,19 @@ export default function ReservationsPage() {
                       <div className="flex items-center gap-1.5 font-bold text-ink-900">
                         {r.guest.firstName} {r.guest.lastName}
                       </div>
-                      <div className="text-[11px] text-ink-500">{displayContact(r.guest.email, r.guest.emailMasked)}</div>
+                      <div className="text-[13px] text-ink-500">{displayContact(r.guest.email, r.guest.emailMasked)}</div>
                     </td>
                     <td className="td">
                       <div className="text-ink-800">{localized(r.unitType.name)}</div>
-                      <div className="text-[11px] text-ink-500">{r.unit ? `Unit ${r.unit.code}` : 'Unassigned'}{r.rooms > 1 ? ` · ${r.rooms} rooms` : ''}</div>
+                      <div className="text-[13px] text-ink-500">{r.unit ? `Logement ${r.unit.code}` : 'Non attribué'}{r.rooms > 1 ? ` · ${r.rooms} logements` : ''}</div>
                     </td>
                     <td className="td">
                       <div className="text-ink-800">{r.channelName}</div>
-                      {r.externalRef ? <div className="font-mono text-[11px] text-ink-500">{r.externalRef}</div> : null}
+                      {r.externalRef ? <div className="font-mono text-[13px] text-ink-500">{r.externalRef}</div> : null}
                     </td>
                     <td className="td whitespace-nowrap">
                       <div className="font-semibold text-ink-800 tabular-nums">{formatDate(r.checkIn)} → {formatDate(r.checkOut)}</div>
-                      <div className="text-[11px] text-ink-500">{r.nights} {r.nights === 1 ? 'night' : 'nights'} · {r.adults}A {r.children}C</div>
+                      <div className="text-[13px] text-ink-500">{r.nights} {r.nights === 1 ? 'nuit' : 'nuits'} · {r.adults} ad. {r.children > 0 ? `· ${r.children} enf.` : ''}</div>
                     </td>
                     <td className="td"><ReservationStatusBadge status={r.status} /></td>
                     <td className="td"><PaymentStatusBadge status={r.paymentStatus} /></td>
@@ -256,9 +248,9 @@ export default function ReservationsPage() {
                     <td className="td text-right" onClick={(e) => e.stopPropagation()}>
                       <div className="inline-flex items-center gap-1">
                         {can('finance:write') && r.balanceMinor > 0 && r.status !== 'cancelled' && r.status !== 'no_show' ? (
-                          <IconButton label="Record payment" icon={Wallet} variant="secondary" size="sm" onClick={() => setPayTarget(r)} />
+                          <IconButton label="Encaisser" icon={Wallet} variant="secondary" size="sm" onClick={() => setPayTarget(r)} />
                         ) : null}
-                        <IconButton label="View reservation" icon={Eye} variant="secondary" size="sm" onClick={() => navigate(`/reservations/${r.id}`)} />
+                        <IconButton label="Voir la réservation" icon={Eye} variant="secondary" size="sm" onClick={() => navigate(`/reservations/${r.id}`)} />
                       </div>
                     </td>
                   </tr>
@@ -279,7 +271,7 @@ export default function ReservationsPage() {
         onClose={() => setPayTarget(null)}
         onDone={() => list.reload()}
       />
-      <p className="mt-3 text-[11px] text-ink-400">Today is {formatDate(today, { year: true })} in {user.property.timezone}.</p>
+      <p className="mt-3 text-[13px] text-ink-400">Nous sommes le {formatDate(today, { year: true })}.</p>
     </div>
   );
 }

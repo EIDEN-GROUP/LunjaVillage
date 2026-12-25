@@ -14,20 +14,9 @@ import {
   TriangleAlert,
   X,
 } from 'lucide-react';
-import {
-  HOUSEKEEPING_STATUSES,
-  HOUSEKEEPING_STATUS_LABELS,
-  PRIORITIES,
-  TASK_TYPES,
-  TASK_TYPE_LABELS,
-  type HousekeepingBoard,
-  type HousekeepingStatus,
-  type HousekeepingTask,
-  type HousekeepingUnitCard,
-  type Priority,
-  type TaskStatus,
-  type TaskType,
-} from '@lunja/contracts';
+import { HOUSEKEEPING_STATUSES, PRIORITIES, TASK_TYPES, type HousekeepingBoard, type HousekeepingStatus, type HousekeepingTask, type HousekeepingUnitCard, type Priority, type TaskStatus, type TaskType } from '@lunja/contracts';
+import { TASK_TYPE_LABELS } from '../lib/labels-fr';
+import { HOUSEKEEPING_STATUS_LABELS } from '../lib/labels-fr';
 import { useAuth, useSessionUser } from '../auth/AuthContext';
 import { api, errorMessage, validationErrors } from '../lib/api';
 import { cn } from '../lib/cn';
@@ -163,7 +152,7 @@ export default function HousekeepingPage() {
               )}
             >
               <span>
-                <span className="block text-[11px] font-bold tracking-wide text-ink-500 uppercase">{HOUSEKEEPING_STATUS_LABELS[s]}</span>
+                <span className="block text-[13px] font-bold tracking-wide text-ink-500 uppercase">{HOUSEKEEPING_STATUS_LABELS[s]}</span>
                 <span className={cn('block text-2xl leading-tight font-extrabold tabular-nums', style.text)}>{board.initialLoading ? '—' : counts[s]}</span>
               </span>
               <HousekeepingStatusBadge status={s} />
@@ -184,7 +173,7 @@ export default function HousekeepingPage() {
           <section>
             <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <h2 className="text-[13px] font-bold tracking-tight text-ink-900">Unit board</h2>
+                <h2 className="text-[15px] font-bold tracking-tight text-ink-900">Unit board</h2>
                 <span className="text-xs text-ink-500">{units.length} of {data.units.length} units{date !== today ? ` · ${formatDate(date)}` : ''}</span>
               </div>
               <div className="flex items-center gap-2">
@@ -192,7 +181,7 @@ export default function HousekeepingPage() {
                   <Button size="xs" variant="ghost" icon={X} onClick={() => setHkFilter('all')}>Clear filter: {HOUSEKEEPING_STATUS_LABELS[hkFilter]}</Button>
                 ) : null}
                 {counts.do_not_disturb + counts.out_of_service > 0 ? (
-                  <span className="text-[11px] text-ink-500">Do not disturb {counts.do_not_disturb} · Out of service {counts.out_of_service}</span>
+                  <span className="text-[13px] text-ink-500">Do not disturb {counts.do_not_disturb} · Out of service {counts.out_of_service}</span>
                 ) : null}
               </div>
             </div>
@@ -259,7 +248,7 @@ export default function HousekeepingPage() {
           </SectionCard>
 
           {!canWrite ? (
-            <p className="text-[11px] text-ink-500">Your role has read-only access to housekeeping. Status changes and task actions are hidden.</p>
+            <p className="text-[13px] text-ink-500">Your role has read-only access to housekeeping. Status changes and task actions are hidden.</p>
           ) : null}
         </div>
       ) : null}
@@ -299,7 +288,7 @@ function UnitCard({ unit, canWrite, busy, onStatus }: { unit: HousekeepingUnitCa
         {unit.arrivalToday ? <Badge tone="success" dot title={`Arriving today: ${unit.arrivalToday}`}>Arrival · {unit.arrivalToday}</Badge> : null}
         {unit.departureToday ? <Badge tone="clay" dot title={`Departing today: ${unit.departureToday}`}>Departure · {unit.departureToday}</Badge> : null}
         {unit.stayoverToday ? <Badge tone="info" dot>Stayover</Badge> : null}
-        {!unit.arrivalToday && !unit.departureToday && !unit.stayoverToday ? <span className="text-[11px] text-ink-400">No movement today</span> : null}
+        {!unit.arrivalToday && !unit.departureToday && !unit.stayoverToday ? <span className="text-[13px] text-ink-400">No movement today</span> : null}
       </div>
 
       <div className="rounded-lg bg-canvas/80 px-2.5 py-2 text-xs">
@@ -309,18 +298,18 @@ function UnitCard({ unit, canWrite, busy, onStatus }: { unit: HousekeepingUnitCa
               <span className="font-bold text-ink-800">{TASK_TYPE_LABELS[t.taskType]}</span>
               <PriorityBadge status={t.priority} />
             </div>
-            <div className="mt-1 flex items-center justify-between gap-2 text-[11px] text-ink-500">
+            <div className="mt-1 flex items-center justify-between gap-2 text-[13px] text-ink-500">
               <span>{TASK_STATUS_LABELS[t.status]}</span>
               <span className="truncate">{t.assignedToName ? `Assigned to ${t.assignedToName}` : 'Unassigned'}</span>
             </div>
           </>
         ) : (
-          <div className="flex items-center gap-1.5 text-[11px] text-ink-500"><BrushCleaning size={12} aria-hidden /> No open task for this date</div>
+          <div className="flex items-center gap-1.5 text-[13px] text-ink-500"><BrushCleaning size={12} aria-hidden /> No open task for this date</div>
         )}
       </div>
 
       {canWrite ? (
-        <label className="flex items-center gap-2 text-[11px] font-semibold text-ink-500">
+        <label className="flex items-center gap-2 text-[13px] font-semibold text-ink-500">
           <span className="shrink-0">Set status</span>
           <Select
             value={unit.housekeepingStatus}
@@ -363,14 +352,14 @@ function TaskRow({
     <tr className="align-top hover:bg-primary-50/30">
       <td className="td">
         <div className="font-extrabold text-ink-900">{task.unitCode}</div>
-        <div className="text-[11px] text-ink-500">{localized(task.unitTypeName)}</div>
+        <div className="text-[13px] text-ink-500">{localized(task.unitTypeName)}</div>
       </td>
       <td className="td">
         <div className="font-semibold text-ink-800">{TASK_TYPE_LABELS[task.taskType]}</div>
         {task.reservationReference ? (
-          <Link to={`/reservations/${task.reservationId}`} className="font-mono text-[11px] text-primary-700 hover:underline">{task.reservationReference}</Link>
+          <Link to={`/reservations/${task.reservationId}`} className="font-mono text-[13px] text-primary-700 hover:underline">{task.reservationReference}</Link>
         ) : null}
-        {task.notes ? <div className="mt-0.5 max-w-[240px] text-[11px] text-ink-500">{task.notes}</div> : null}
+        {task.notes ? <div className="mt-0.5 max-w-[240px] text-[13px] text-ink-500">{task.notes}</div> : null}
       </td>
       <td className="td"><PriorityBadge status={task.priority} /></td>
       <td className="td"><TaskStatusBadge status={task.status} /></td>
@@ -396,9 +385,9 @@ function TaskRow({
       <td className="td whitespace-nowrap tabular-nums">{formatDate(task.dueDate)}</td>
       <td className="td text-right">
         {!canWrite ? (
-          <span className="text-[11px] text-ink-400">Read only</span>
+          <span className="text-[13px] text-ink-400">Read only</span>
         ) : !hasActions ? (
-          <span className="text-[11px] text-ink-400">{task.status === 'inspected' ? 'Inspected' : task.status === 'cancelled' ? 'Cancelled' : '—'}</span>
+          <span className="text-[13px] text-ink-400">{task.status === 'inspected' ? 'Inspected' : task.status === 'cancelled' ? 'Cancelled' : '—'}</span>
         ) : (
           <div className="inline-flex flex-wrap items-center justify-end gap-1.5">
             {canStart ? <Button size="xs" variant="primary" icon={Play} disabled={busy} onClick={() => onUpdate({ status: 'in_progress' }, 'Task started')}>Start</Button> : null}
@@ -532,7 +521,7 @@ function AddTaskModal({
         <Field label="Notes (optional)" error={fieldErrors.notes}>
           <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} maxLength={1000} placeholder="e.g. Guest requested extra pillows, check minibar" />
         </Field>
-        {staff.length === 0 ? <p className="text-[11px] text-ink-500">No housekeeping staff are assigned to this property yet — the task can stay unassigned.</p> : null}
+        {staff.length === 0 ? <p className="text-[13px] text-ink-500">No housekeeping staff are assigned to this property yet — the task can stay unassigned.</p> : null}
       </form>
     </Modal>
   );

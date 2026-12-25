@@ -27,11 +27,8 @@ export function detectGuideLang(): GuideLang {
   } catch {
     /* ignore */
   }
-  const nav = (navigator.languages?.[0] ?? navigator.language ?? 'en').toLowerCase();
-  if (nav.startsWith('fr')) return 'fr';
-  if (nav.startsWith('ar')) return 'ar';
-  if (nav.startsWith('es')) return 'es';
-  return 'en';
+  // The dashboard is in French, so the guide speaks French unless the user picks another language.
+  return 'fr';
 }
 
 export function guideDir(lang: GuideLang): 'ltr' | 'rtl' {
@@ -94,7 +91,7 @@ export const GUIDE_UI: Record<GuideLang, GuideUi> = {
   },
   fr: {
     tutorial: 'Tutoriel',
-    askAi: 'Demander à Helper',
+    askAi: 'Une question ?',
     close: 'Fermer',
     skip: 'Passer le tutoriel',
     next: 'Suivant',
