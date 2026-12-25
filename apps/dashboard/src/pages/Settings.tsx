@@ -243,7 +243,7 @@ function PropertyTab() {
 
 
       <div className="sticky bottom-4 z-10 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-ink-200 bg-white/95 px-4 py-3 shadow-lg backdrop-blur">
-        <p className="text-[14px] text-ink-500">Chaque changement est vérifié et enregistré dans l'historique (action <code>settings.update</code>).</p>
+        <p className="text-[14px] text-ink-500">Pensez à enregistrer vos changements.</p>
         <div className="flex gap-2">
           <Button type="button" variant="secondary" icon={RefreshCw} onClick={() => reload()} disabled={saving}>Annuler les changements</Button>
           <Button type="submit" variant="primary" icon={Save} loading={saving}>Enregistrer</Button>
