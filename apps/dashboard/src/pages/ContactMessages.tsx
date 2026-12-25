@@ -26,18 +26,18 @@ const PAGE_SIZE = 15;
 const TOPIC_LABELS: Record<string, string> = {
   general: 'General',
   wedding: 'Wedding',
-  yoga: 'Yoga retreat',
-  events: 'Meeting / event',
-  nomads: 'Digital nomads',
+  yoga: 'Retraite yoga',
+  events: 'Réunion / événement',
+  nomads: 'Télétravail',
   group: 'Group',
   press: 'Press',
 };
 const STATUS_TABS = ['', 'new', 'in_progress', 'resolved', 'spam'] as const;
 const STATUS_META: Record<ContactMessageRow['status'], { label: string; tone: 'primary' | 'warn' | 'success' | 'neutral' }> = {
-  new: { label: 'New', tone: 'primary' },
-  in_progress: { label: 'In progress', tone: 'warn' },
-  resolved: { label: 'Resolved', tone: 'success' },
-  spam: { label: 'Spam', tone: 'neutral' },
+  new: { label: 'Nouveau', tone: 'primary' },
+  in_progress: { label: 'En cours', tone: 'warn' },
+  resolved: { label: 'Traité', tone: 'success' },
+  spam: { label: 'Indésirable', tone: 'neutral' },
 };
 
 export default function ContactMessagesPage() {
@@ -59,34 +59,34 @@ export default function ContactMessagesPage() {
   return (
     <div>
       <PageHeader
-        title="Website enquiries"
-        subtitle="Messages sent from the website contact form — weddings, retreats, events, groups and general questions."
+        title="Messages du site"
+        subtitle="Les messages envoyés depuis le formulaire du site : mariages, séjours de groupe, événements, questions."
       />
 
       <Tabs
         className="mb-4"
         value={status}
         onChange={(v) => { setStatus(v); setPage(1); }}
-        tabs={STATUS_TABS.map((s) => ({ id: s, label: s === '' ? 'All messages' : STATUS_META[s as ContactMessageRow['status']].label }))}
+        tabs={STATUS_TABS.map((s) => ({ id: s, label: s === '' ? 'Tous' : STATUS_META[s as ContactMessageRow['status']].label }))}
       />
 
       {initialLoading ? (
-        <Card><LoadingBlock label="Loading enquiries…" /></Card>
+        <Card><LoadingBlock label="Chargement…" /></Card>
       ) : error && !payload ? (
         <Card><ErrorState error={error} onRetry={reload} /></Card>
       ) : rows.length === 0 ? (
-        <Card><EmptyState icon={Inbox} title="No enquiries here" description={status ? 'No messages with this status — try another filter.' : 'New messages from the website contact form will appear here.'} /></Card>
+        <Card><EmptyState icon={Inbox} title="Aucun message" description={status ? 'Aucun message avec ce statut.' : 'Les nouveaux messages du site apparaîtront ici.'} /></Card>
       ) : (
         <Card className={cn('overflow-hidden', loading && 'opacity-70')}>
           <div className="scroll-thin overflow-x-auto">
             <table className="w-full min-w-[820px] border-collapse">
               <thead>
                 <tr>
-                  <th className="th">Received</th>
-                  <th className="th">From</th>
-                  <th className="th">Topic</th>
+                  <th className="th">Reçu</th>
+                  <th className="th">De</th>
+                  <th className="th">Sujet</th>
                   <th className="th">Message</th>
-                  <th className="th">Status</th>
+                  <th className="th">Statut</th>
                   <th className="th text-right">Actions</th>
                 </tr>
               </thead>
@@ -98,13 +98,13 @@ export default function ContactMessagesPage() {
                       <div className="text-[13px] text-ink-400">{relativeTime(m.createdAt)}</div>
                     </td>
                     <td className="td">
-                      <div className="font-bold text-ink-900">{m.name}</div>
+                      <div className="font-medium text-ink-900">{m.name}</div>
                       <div className="flex items-center gap-1 text-[13px] text-ink-500"><Mail size={11} aria-hidden />{m.email}</div>
                     </td>
                     <td className="td"><Badge tone={m.topic === 'wedding' ? 'clay' : m.topic === 'group' ? 'info' : 'neutral'}>{TOPIC_LABELS[m.topic] ?? m.topic}</Badge></td>
                     <td className="td max-w-[360px]"><p className="line-clamp-2 text-[14px] text-ink-700">{m.message}</p></td>
                     <td className="td"><Badge tone={STATUS_META[m.status].tone}>{STATUS_META[m.status].label}</Badge></td>
-                    <td className="td text-right"><Button size="sm" icon={MessageSquare} onClick={(e) => { e.stopPropagation(); setSelected(m); }}>Open</Button></td>
+                    <td className="td text-right"><Button size="sm" icon={MessageSquare} onClick={(e) => { e.stopPropagation(); setSelected(m); }}>Ouvrir</Button></td>
                   </tr>
                 ))}
               </tbody>
@@ -153,10 +153,10 @@ function MessageDrawer({
     try {
       const updated = await api<ContactMessageRow>(`/contact-messages/${message.id}`, { method: 'PATCH', body: { status: target } });
       setStatus(updated.status);
-      toast.success('Enquiry updated', `Marked as ${STATUS_META[updated.status].label.toLowerCase()}`);
+      toast.success('Message mis à jour', `Marked as ${STATUS_META[updated.status].label.toLowerCase()}`);
       onUpdated(updated);
     } catch (err) {
-      toast.error('Could not update the enquiry', errorMessage(err));
+      toast.error('Impossible de mettre à jour', errorMessage(err));
     } finally {
       setSaving(false);
     }
@@ -174,7 +174,7 @@ function MessageDrawer({
         canUpdate ? (
           <>
             <Button variant="secondary" onClick={onClose} disabled={saving}>Close</Button>
-            <Button variant="primary" icon={CheckCheck} onClick={() => void save()} loading={saving}>Save status</Button>
+            <Button variant="primary" icon={CheckCheck} onClick={() => void save()} loading={saving}>Enregistrer</Button>
           </>
         ) : (
           <Button variant="secondary" onClick={onClose}>Close</Button>
@@ -182,9 +182,9 @@ function MessageDrawer({
       }
     >
       <div className="space-y-4">
-        <SectionCard title="Contact details">
+        <SectionCard title="Coordonnées">
           <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[15px] text-ink-700">
-            <a className="inline-flex items-center gap-1.5 font-semibold text-primary-700 hover:underline" href={`mailto:${message.email}`}><Mail size={14} aria-hidden />{message.email}</a>
+            <a className="inline-flex items-center gap-1.5 font-medium text-primary-700 hover:underline" href={`mailto:${message.email}`}><Mail size={14} aria-hidden />{message.email}</a>
             {message.phone ? <a className="inline-flex items-center gap-1.5 hover:underline" href={`tel:${message.phone}`}><Phone size={14} aria-hidden />{message.phone}</a> : null}
             {message.preferredDates ? <span className="text-ink-500">Preferred dates: <strong className="text-ink-800">{message.preferredDates}</strong></span> : null}
           </div>
@@ -194,22 +194,22 @@ function MessageDrawer({
           <p className="text-[16px] leading-relaxed whitespace-pre-line text-ink-800">{message.message}</p>
         </SectionCard>
 
-        <SectionCard title="Follow-up status" subtitle="Workflow state for the team — handled enquiries get a timestamp">
+        <SectionCard title="Suivi" subtitle="Où en est l'équipe avec ce message">
           {canUpdate ? (
             <div className="flex flex-wrap items-end gap-2">
-              <Field label="Status" className="w-[200px]">
+              <Field label="Statut" className="w-[200px]">
                 <Select value={status} onChange={(e) => setStatus(e.target.value as ContactMessageRow['status'])}>
-                  <option value="new">New</option>
-                  <option value="in_progress">In progress</option>
-                  <option value="resolved">Resolved</option>
-                  <option value="spam">Spam</option>
+                  <option value="new">Nouveau</option>
+                  <option value="in_progress">En cours</option>
+                  <option value="resolved">Traité</option>
+                  <option value="spam">Indésirable</option>
                 </Select>
               </Field>
-              <Button variant="primary" icon={CheckCheck} loading={saving} onClick={() => void save()}>Update</Button>
-              {message.status !== 'new' ? <Button icon={RotateCcw} disabled={saving} onClick={() => void save('new')}>Reopen</Button> : null}
+              <Button variant="primary" icon={CheckCheck} loading={saving} onClick={() => void save()}>Mettre à jour</Button>
+              {message.status !== 'new' ? <Button icon={RotateCcw} disabled={saving} onClick={() => void save('new')}>Rouvrir</Button> : null}
             </div>
           ) : (
-            <p className="text-[15px] text-ink-500">Your role can read enquiries but not change their status (requires reservation write access).</p>
+            <p className="text-[15px] text-ink-500">Votre rôle permet de lire les messages, pas de changer leur statut.</p>
           )}
           {message.handledAt ? <p className="mt-2 text-[13px] text-ink-400">Last handled {formatDateTime(message.handledAt, tz)}</p> : null}
         </SectionCard>

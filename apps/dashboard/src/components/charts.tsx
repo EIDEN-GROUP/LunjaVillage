@@ -139,15 +139,15 @@ export function AreaChart({
               className="pointer-events-none absolute top-0 z-10 -translate-x-1/2 rounded-lg border border-ink-200 bg-white px-2.5 py-1.5 text-[13px] whitespace-nowrap shadow-lg"
               style={{ left: `${Math.min(88, Math.max(12, (pts[hover]!.x / W) * 100))}%` }}
             >
-              <div className="font-bold text-ink-800">{formatDateShort(hovered.label)}</div>
+              <div className="font-medium text-ink-800">{formatDateShort(hovered.label)}</div>
               <div className="mt-0.5 flex items-center gap-1.5 text-ink-600">
                 <span className="h-1.5 w-1.5 rounded-full" style={{ background: color }} />
-                {seriesLabel}: <span className="font-bold text-ink-900 tabular-nums">{formatValue(hovered.value)}</span>
+                {seriesLabel}: <span className="font-medium text-ink-900 tabular-nums">{formatValue(hovered.value)}</span>
               </div>
               {secondary ? (
                 <div className="flex items-center gap-1.5 text-ink-600">
                   <span className="h-1.5 w-1.5 rounded-full bg-clay-500" />
-                  {secondaryLabel ?? 'Secondary'}: <span className="font-bold text-ink-900 tabular-nums">{(formatSecondary ?? ((v: number) => `${v}%`))(hovered.secondary ?? 0)}</span>
+                  {secondaryLabel ?? 'Secondary'}: <span className="font-medium text-ink-900 tabular-nums">{(formatSecondary ?? ((v: number) => `${v}%`))(hovered.secondary ?? 0)}</span>
                 </div>
               ) : null}
             </div>
@@ -263,9 +263,9 @@ export function TrendChart({
           className="pointer-events-none absolute top-0 z-10 -translate-x-1/2 rounded-lg border border-ink-200 bg-white px-2.5 py-1.5 text-[13px] whitespace-nowrap shadow-lg"
           style={{ left: `${Math.min(86, Math.max(14, (xCenter(hover) / W) * 100))}%` }}
         >
-          <div className="font-bold text-ink-800">{formatDateShort(hovered.label)}</div>
-          <div className="text-ink-600">{valueLabel}: <span className="font-bold text-ink-900 tabular-nums">{formatValue(hovered.value)}</span></div>
-          <div className="text-ink-600">{secondaryLabel}: <span className="font-bold text-ink-900 tabular-nums">{Math.round(hovered.secondary ?? 0)}%</span></div>
+          <div className="font-medium text-ink-800">{formatDateShort(hovered.label)}</div>
+          <div className="text-ink-600">{valueLabel}: <span className="font-medium text-ink-900 tabular-nums">{formatValue(hovered.value)}</span></div>
+          <div className="text-ink-600">{secondaryLabel}: <span className="font-medium text-ink-900 tabular-nums">{Math.round(hovered.secondary ?? 0)}%</span></div>
         </div>
       ) : null}
     </div>
@@ -325,8 +325,8 @@ export function DonutChart({
             : null}
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-          {centerValue ? <span className="text-lg leading-tight font-extrabold text-ink-900 tabular-nums">{centerValue}</span> : null}
-          {centerLabel ? <span className="text-[13px] font-semibold text-ink-500">{centerLabel}</span> : null}
+          {centerValue ? <span className="text-lg leading-tight font-medium text-ink-900 tabular-nums">{centerValue}</span> : null}
+          {centerLabel ? <span className="text-[13px] font-medium text-ink-500">{centerLabel}</span> : null}
         </div>
       </div>
       <ul className="min-w-0 flex-1 space-y-1.5">
@@ -334,7 +334,7 @@ export function DonutChart({
           <li key={s.label} className="flex items-center gap-2 text-xs">
             <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: s.color }} />
             <span className="min-w-0 flex-1 truncate text-ink-700">{s.label}</span>
-            <span className="shrink-0 font-bold text-ink-900 tabular-nums">{Math.round(s.frac * 100)}%</span>
+            <span className="shrink-0 font-medium text-ink-900 tabular-nums">{Math.round(s.frac * 100)}%</span>
           </li>
         ))}
       </ul>
@@ -356,11 +356,11 @@ export function HBarList({
       {items.map((item, idx) => (
         <li key={item.label}>
           <div className="mb-1 flex items-baseline justify-between gap-2 text-xs">
-            <span className="flex min-w-0 items-center gap-1.5 truncate font-semibold text-ink-800">
+            <span className="flex min-w-0 items-center gap-1.5 truncate font-medium text-ink-800">
               <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: item.color ?? CHART_COLORS[idx % CHART_COLORS.length] }} />
               <span className="truncate">{item.label}</span>
             </span>
-            <span className="shrink-0 font-bold text-ink-900 tabular-nums">{item.display}</span>
+            <span className="shrink-0 font-medium text-ink-900 tabular-nums">{item.display}</span>
           </div>
           <div className="h-1.5 w-full overflow-hidden rounded-full bg-ink-100">
             <div
@@ -390,7 +390,7 @@ export function Gauge({ percent, label, size = 132 }: { percent: number; label?:
           {clamped}%
         </text>
       </svg>
-      {label ? <span className="-mt-1 text-[13px] font-semibold text-ink-500">{label}</span> : null}
+      {label ? <span className="-mt-1 text-[13px] font-medium text-ink-500">{label}</span> : null}
     </div>
   );
 }

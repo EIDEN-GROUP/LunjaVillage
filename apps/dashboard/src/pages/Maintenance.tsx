@@ -189,7 +189,7 @@ export default function MaintenancePage() {
                   return (
                     <tr key={t.id} className="align-top hover:bg-primary-50/30">
                       <td className="td max-w-[320px]">
-                        <div className="font-bold text-ink-900">{t.title}</div>
+                        <div className="font-medium text-ink-900">{t.title}</div>
                         {t.description ? <div className="mt-0.5 line-clamp-2 text-[14px] text-ink-500">{t.description}</div> : null}
                         <div className="mt-1 text-[13px] text-ink-400">
                           #{t.id.slice(0, 8)} · reported {formatDateTime(t.createdAt, tz)}{t.reportedByName ? ` by ${t.reportedByName}` : ''}
@@ -197,12 +197,12 @@ export default function MaintenancePage() {
                         {t.resolutionNotes ? (
                           <div className="mt-1.5 rounded-md bg-success-100/50 px-2 py-1 text-[13px] text-success-700"><strong>Resolution:</strong> {t.resolutionNotes}</div>
                         ) : null}
-                        {t.blockId ? <div className="mt-1 inline-flex items-center gap-1 text-[13px] font-semibold text-danger-700"><Ban size={11} aria-hidden /> Unit blocked in inventory</div> : null}
+                        {t.blockId ? <div className="mt-1 inline-flex items-center gap-1 text-[13px] font-medium text-danger-700"><Ban size={11} aria-hidden /> Unit blocked in inventory</div> : null}
                       </td>
                       <td className="td">
                         {t.unitCode ? (
                           <>
-                            <div className="font-bold text-ink-900">Unit {t.unitCode}</div>
+                            <div className="font-medium text-ink-900">Unit {t.unitCode}</div>
                             <div className="text-[13px] text-ink-500">{localized(t.unitTypeName) || ''}</div>
                           </>
                         ) : (
@@ -215,14 +215,14 @@ export default function MaintenancePage() {
                       <td className="td"><TicketStatusBadge status={t.status} /></td>
                       <td className="td">
                         {t.assignedToName ? (
-                          <span className="text-ink-800">{t.assignedToName}{mine ? <span className="ml-1 text-[13px] font-bold text-primary-700">(you)</span> : null}</span>
+                          <span className="text-ink-800">{t.assignedToName}{mine ? <span className="ml-1 text-[13px] font-medium text-primary-700">(you)</span> : null}</span>
                         ) : (
                           <span className="text-ink-400">Unassigned</span>
                         )}
                       </td>
                       <td className="td whitespace-nowrap">
                         {t.dueDate ? (
-                          <span className={cn('tabular-nums', overdue ? 'font-bold text-danger-700' : 'text-ink-700')}>{formatDate(t.dueDate)}{overdue ? ' · overdue' : ''}</span>
+                          <span className={cn('tabular-nums', overdue ? 'font-medium text-danger-700' : 'text-ink-700')}>{formatDate(t.dueDate)}{overdue ? ' · overdue' : ''}</span>
                         ) : (
                           <span className="text-ink-400">—</span>
                         )}
@@ -359,7 +359,7 @@ function NewTicketModal({ open, onClose, onCreated }: { open: boolean; onClose: 
       }
     >
       <form id="new-ticket-form" onSubmit={submit} className="space-y-4" noValidate>
-        {error && Object.keys(fieldErrors).length === 0 ? <div role="alert" className="rounded-lg border border-danger-600/25 bg-danger-100/70 px-3 py-2 text-xs font-semibold text-danger-700">{error}</div> : null}
+        {error && Object.keys(fieldErrors).length === 0 ? <div role="alert" className="rounded-lg border border-danger-600/25 bg-danger-100/70 px-3 py-2 text-xs font-medium text-danger-700">{error}</div> : null}
         <Field label="Title" error={fieldErrors.title} required>
           <Input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={160} placeholder="e.g. Air conditioning not cooling in bungalow 4" invalid={!!fieldErrors.title} data-autofocus />
         </Field>
@@ -464,7 +464,7 @@ function ResolveModal({ ticket, today, currency, onClose, onDone }: { ticket: Ma
       }
     >
       <form id="resolve-ticket-form" onSubmit={submit} className="space-y-4" noValidate>
-        {error && Object.keys(fieldErrors).length === 0 ? <div role="alert" className="rounded-lg border border-danger-600/25 bg-danger-100/70 px-3 py-2 text-xs font-semibold text-danger-700">{error}</div> : null}
+        {error && Object.keys(fieldErrors).length === 0 ? <div role="alert" className="rounded-lg border border-danger-600/25 bg-danger-100/70 px-3 py-2 text-xs font-medium text-danger-700">{error}</div> : null}
         <Field label="Resolution notes" error={fieldErrors.resolutionNotes} required>
           <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={3} maxLength={2000} placeholder="What was repaired, parts replaced, follow-up needed…" invalid={!!fieldErrors.resolutionNotes} data-autofocus />
         </Field>
@@ -558,7 +558,7 @@ function EditTicketModal({ ticket, userId, currency, onClose, onDone }: { ticket
       }
     >
       <form id="edit-ticket-form" onSubmit={submit} className="space-y-4" noValidate>
-        {error && Object.keys(fieldErrors).length === 0 ? <div role="alert" className="rounded-lg border border-danger-600/25 bg-danger-100/70 px-3 py-2 text-xs font-semibold text-danger-700">{error}</div> : null}
+        {error && Object.keys(fieldErrors).length === 0 ? <div role="alert" className="rounded-lg border border-danger-600/25 bg-danger-100/70 px-3 py-2 text-xs font-medium text-danger-700">{error}</div> : null}
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label="Priority" error={fieldErrors.priority}>
             <Select value={priority} onChange={(e) => setPriority(e.target.value as Priority)}>

@@ -110,7 +110,7 @@ export default function ReservationDetailPage() {
   if (error && !detail) {
     return (
       <div>
-        <Link to="/reservations" className="mb-4 inline-flex items-center gap-1.5 text-xs font-bold text-ink-500 hover:text-ink-900">
+        <Link to="/reservations" className="mb-4 inline-flex items-center gap-1.5 text-xs font-medium text-ink-500 hover:text-ink-900">
           <ArrowLeft size={14} aria-hidden /> Toutes les réservations
         </Link>
         <Card><ErrorState error={error} onRetry={reload} /></Card>
@@ -174,7 +174,7 @@ export default function ReservationDetailPage() {
 
   return (
     <div>
-      <Link to="/reservations" className="mb-3 inline-flex items-center gap-1.5 text-xs font-bold text-ink-500 hover:text-ink-900">
+      <Link to="/reservations" className="mb-3 inline-flex items-center gap-1.5 text-xs font-medium text-ink-500 hover:text-ink-900">
         <ArrowLeft size={14} aria-hidden /> Toutes les réservations
       </Link>
 
@@ -188,7 +188,7 @@ export default function ReservationDetailPage() {
         }
         subtitle={
           <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span className="font-semibold text-ink-700">{guestName}</span>
+            <span className="font-medium text-ink-700">{guestName}</span>
             <span aria-hidden>·</span>
             <span>{localized(detail.unitType.name)}</span>
             <span aria-hidden>·</span>
@@ -278,17 +278,17 @@ export default function ReservationDetailPage() {
               title="Client"
               action={
                 can('guests:read') ? (
-                  <Link to={`/guests/${detail.guestId}`} className="text-xs font-bold text-primary-700 hover:underline">Fiche client</Link>
+                  <Link to={`/guests/${detail.guestId}`} className="text-xs font-medium text-primary-700 hover:underline">Fiche client</Link>
                 ) : undefined
               }
             >
               <div className="flex items-start gap-3">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary-50 text-sm font-extrabold text-primary-700 ring-1 ring-primary-100">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary-50 text-sm font-medium text-primary-700 ring-1 ring-primary-100">
                   {detail.guest.firstName[0]?.toUpperCase()}{detail.guest.lastName[0]?.toUpperCase()}
                 </div>
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="text-[15px] font-extrabold tracking-tight text-ink-900">{guestName}</span>
+                    <span className="text-[15px] font-medium tracking-tight text-ink-900">{guestName}</span>
                     {detail.guest.country ? <Badge tone="neutral" icon={MapPin}>{detail.guest.country}</Badge> : null}
                   </div>
                   <div className="mt-1.5 space-y-1 text-[15px] text-ink-700">
@@ -321,7 +321,7 @@ export default function ReservationDetailPage() {
                 <DLItem label="Créée">{formatDateTime(detail.createdAt, tz)}{detail.createdBy ? <div className="text-[13px] text-ink-500">by {detail.createdBy.fullName}</div> : <div className="text-[13px] text-ink-500">en ligne / système</div>}</DLItem>
               </DL>
               <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-ink-200/60 pt-3">
-                <span className="text-[13px] font-semibold text-ink-500">Fiches de police</span>
+                <span className="text-[13px] font-medium text-ink-500">Fiches de police</span>
                 <DeclarationStatusBadge status={detail.declarationStatus} />
               </div>
             </SectionCard>
@@ -331,7 +331,7 @@ export default function ReservationDetailPage() {
           <SectionCard title="Détail du prix" subtitle="Montants en MAD, TVA et taxe de séjour comprises">
             <div className="grid gap-6 md:grid-cols-2">
               <div>
-                <div className="mb-2 text-[13px] font-bold tracking-wide text-ink-500 uppercase">Prix par nuit</div>
+                <div className="mb-2 text-[13px] font-medium text-ink-500 ">Prix par nuit</div>
                 {detail.nightly.length === 0 ? (
                   <p className="text-xs text-ink-500">Pas de détail par nuit.</p>
                 ) : (
@@ -339,7 +339,7 @@ export default function ReservationDetailPage() {
                     {detail.nightly.map((n) => (
                       <li key={n.date} className="flex items-center justify-between py-1.5">
                         <span className="text-ink-600">{formatDate(n.date)}</span>
-                        <span className="font-semibold text-ink-900 tabular-nums">{formatMoney(n.priceMinor, currency)}</span>
+                        <span className="font-medium text-ink-900 tabular-nums">{formatMoney(n.priceMinor, currency)}</span>
                       </li>
                     ))}
                   </ul>
@@ -360,7 +360,7 @@ export default function ReservationDetailPage() {
                   <PriceRow label={`Channel commission (${detail.channelName})`} value={formatMoney(detail.commissionMinor, currency)} muted />
                 ) : null}
                 {detail.promoCode ? (
-                  <div className="pt-1 text-[13px] text-ink-500">Promo code applied: <span className="font-mono font-bold text-ink-700">{detail.promoCode}</span></div>
+                  <div className="pt-1 text-[13px] text-ink-500">Promo code applied: <span className="font-mono font-medium text-ink-700">{detail.promoCode}</span></div>
                 ) : null}
               </dl>
             </div>
@@ -400,7 +400,7 @@ export default function ReservationDetailPage() {
                           </td>
                           <td className="td text-right tabular-nums">{l.quantity}</td>
                           <td className="td text-right tabular-nums">{formatMoney(l.unitPriceMinor, currency, { decimals: 'always' })}</td>
-                          <td className={cn('td text-right font-semibold tabular-nums', l.amountMinor < 0 ? 'text-success-700' : 'text-ink-900')}>{formatMoney(l.amountMinor, currency, { decimals: 'always' })}</td>
+                          <td className={cn('td text-right font-medium tabular-nums', l.amountMinor < 0 ? 'text-success-700' : 'text-ink-900')}>{formatMoney(l.amountMinor, currency, { decimals: 'always' })}</td>
                         </tr>
                       ))}
                       {detail.folio.lines.length === 0 ? (
@@ -441,7 +441,7 @@ export default function ReservationDetailPage() {
                           {p.direction === 'refund' ? <Badge tone="info" icon={CreditCard}>Rembourser</Badge> : <Badge tone="success" icon={Wallet}>Payment</Badge>}
                         </td>
                         <td className="td">{PAYMENT_METHOD_LABELS[p.method] ?? p.method}</td>
-                        <td className={cn('td text-right font-bold tabular-nums', p.direction === 'refund' ? 'text-info-700' : 'text-success-700')}>
+                        <td className={cn('td text-right font-medium tabular-nums', p.direction === 'refund' ? 'text-info-700' : 'text-success-700')}>
                           {p.direction === 'refund' ? '−' : '+'}{formatMoney(p.amountMinor, p.currency ?? currency, { decimals: 'always' })}
                         </td>
                         <td className="td">
@@ -481,10 +481,10 @@ export default function ReservationDetailPage() {
                   <tbody>
                     {detail.invoices.map((inv) => (
                       <tr key={inv.id}>
-                        <td className="td font-mono text-xs font-bold text-ink-900">{inv.invoiceNumber}</td>
+                        <td className="td font-mono text-xs font-medium text-ink-900">{inv.invoiceNumber}</td>
                         <td className="td whitespace-nowrap">{formatDateTime(inv.issuedAt, tz)}{inv.issuedByName ? <div className="text-[13px] text-ink-500">by {inv.issuedByName}</div> : null}</td>
                         <td className="td"><InvoiceStatusBadge status={inv.status} /></td>
-                        <td className="td text-right font-semibold tabular-nums">{formatMoney(inv.totalMinor, inv.currency, { decimals: 'always' })}</td>
+                        <td className="td text-right font-medium tabular-nums">{formatMoney(inv.totalMinor, inv.currency, { decimals: 'always' })}</td>
                         <td className="td text-right tabular-nums">{formatMoney(inv.paidMinor, inv.currency, { decimals: 'always' })}</td>
                         <td className="td text-right">
                           <Button size="xs" icon={FileText} onClick={() => setInvoiceView(inv)}>View</Button>
@@ -501,19 +501,19 @@ export default function ReservationDetailPage() {
         {/* Side column */}
         <div className="min-w-0 space-y-4">
           <Card className="p-4">
-            <div className="text-[13px] font-bold tracking-[0.12em] text-ink-500 uppercase">Paiement</div>
+            <div className="text-[13px] font-medium text-ink-500 ">Paiement</div>
             <div className="mt-2 grid grid-cols-3 gap-2">
               <div>
                 <div className="text-[13px] text-ink-500">Total</div>
-                <div className="text-[15px] font-extrabold text-ink-900 tabular-nums">{formatMoney(detail.totalMinor, currency)}</div>
+                <div className="text-[15px] font-medium text-ink-900 tabular-nums">{formatMoney(detail.totalMinor, currency)}</div>
               </div>
               <div>
                 <div className="text-[13px] text-ink-500">Payé</div>
-                <div className="text-[15px] font-extrabold text-success-700 tabular-nums">{formatMoney(detail.paidMinor, currency)}</div>
+                <div className="text-[15px] font-medium text-success-700 tabular-nums">{formatMoney(detail.paidMinor, currency)}</div>
               </div>
               <div>
                 <div className="text-[13px] text-ink-500">Reste à payer</div>
-                <div className={cn('text-[15px] font-extrabold tabular-nums', detail.balanceMinor > 0 ? 'text-danger-700' : 'text-ink-900')}>{formatMoney(detail.balanceMinor, currency)}</div>
+                <div className={cn('text-[15px] font-medium tabular-nums', detail.balanceMinor > 0 ? 'text-danger-700' : 'text-ink-900')}>{formatMoney(detail.balanceMinor, currency)}</div>
               </div>
             </div>
             {active && detail.balanceMinor > 0 && can('finance:write') ? (
@@ -527,11 +527,11 @@ export default function ReservationDetailPage() {
           <SectionCard title="Notes">
             <div className="space-y-3">
               <div>
-                <div className="text-[13px] font-bold tracking-wide text-ink-500 uppercase">Demandes du client</div>
+                <div className="text-[13px] font-medium text-ink-500 ">Demandes du client</div>
                 <p className="mt-1 text-[15px] whitespace-pre-line text-ink-800">{detail.specialRequests?.trim() || <span className="text-ink-400">Aucune</span>}</p>
               </div>
               <div className="rounded-lg border border-warn-100 bg-warn-100/40 p-2.5">
-                <div className="text-[13px] font-bold tracking-wide text-warn-700 uppercase">Notes internes · équipe seulement</div>
+                <div className="text-[13px] font-medium text-warn-700 ">Notes internes · équipe seulement</div>
                 <p className="mt-1 text-[15px] whitespace-pre-line text-ink-800">{detail.internalNotes?.trim() || <span className="text-ink-400">Aucune</span>}</p>
               </div>
             </div>
@@ -545,7 +545,7 @@ export default function ReservationDetailPage() {
                 {detail.statusEvents.map((ev) => (
                   <li key={ev.id} className="relative">
                     <span className={cn('absolute top-1 -left-[21px] h-2.5 w-2.5 rounded-full ring-2 ring-white', TIMELINE_DOT[ev.toStatus] ?? 'bg-ink-400')} aria-hidden />
-                    <div className="flex flex-wrap items-center gap-1.5 text-[15px] font-bold text-ink-900">
+                    <div className="flex flex-wrap items-center gap-1.5 text-[15px] font-medium text-ink-900">
                       {ev.fromStatus ? (
                         <>
                           <span className="font-medium text-ink-500">{RESERVATION_STATUS_LABELS[ev.fromStatus as ReservationStatus] ?? ev.fromStatus}</span>
@@ -618,7 +618,7 @@ function MenuItem({ icon: Icon, children, onClick, tone }: { icon: typeof Plus; 
       role="menuitem"
       onClick={onClick}
       className={cn(
-        'flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[15px] font-semibold',
+        'flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[15px] font-medium',
         tone === 'danger' ? 'text-danger-700 hover:bg-danger-100/60' : 'text-ink-700 hover:bg-ink-100',
       )}
     >
@@ -630,11 +630,11 @@ function MenuItem({ icon: Icon, children, onClick, tone }: { icon: typeof Plus; 
 function PriceRow({ label, value, strong, muted, tone }: { label: string; value: string; strong?: boolean; muted?: boolean; tone?: 'success' | 'danger' | 'default' }) {
   return (
     <div className="flex items-baseline justify-between gap-4">
-      <dt className={cn('text-ink-600', strong && 'font-bold text-ink-900')}>{label}</dt>
+      <dt className={cn('text-ink-600', strong && 'font-medium text-ink-900')}>{label}</dt>
       <dd
         className={cn(
           'tabular-nums',
-          strong ? 'text-[15px] font-extrabold' : 'font-semibold',
+          strong ? 'text-[15px] font-medium' : 'font-medium',
           tone === 'success' ? 'text-success-700' : tone === 'danger' ? 'text-danger-700' : muted ? 'text-ink-500' : 'text-ink-900',
         )}
       >
@@ -656,7 +656,7 @@ function FolioSummary({ folio, currency }: { folio: Folio; currency: string }) {
       ].map((s) => (
         <div key={s.label}>
           <div className="text-[13px] text-ink-500">{s.label}</div>
-          <div className={cn('font-bold tabular-nums', s.label === 'Reste à payer' && folio.balanceMinor > 0 ? 'text-danger-700' : 'text-ink-900')}>{s.value}</div>
+          <div className={cn('font-medium tabular-nums', s.label === 'Reste à payer' && folio.balanceMinor > 0 ? 'text-danger-700' : 'text-ink-900')}>{s.value}</div>
         </div>
       ))}
     </div>
@@ -781,7 +781,7 @@ function EditReservationDrawer({ detail, open, onClose, onDone }: { detail: Rese
       }
     >
       <form id="edit-reservation-form" onSubmit={submit} className="space-y-5" noValidate>
-        {error ? <div role="alert" className="rounded-lg border border-danger-600/25 bg-danger-100/70 px-3 py-2 text-xs font-semibold text-danger-700">{error}</div> : null}
+        {error ? <div role="alert" className="rounded-lg border border-danger-600/25 bg-danger-100/70 px-3 py-2 text-xs font-medium text-danger-700">{error}</div> : null}
 
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label="Arrivée" error={fieldErrors.checkIn} hint={coreLocked ? 'Bloqué pour ce statut.' : undefined}>
@@ -901,7 +901,7 @@ function AddFolioLineModal({ reservationId, open, onClose, onDone }: { reservati
       }
     >
       <form id="folio-line-form" onSubmit={submit} className="space-y-4" noValidate>
-        {error ? <div role="alert" className="rounded-lg border border-danger-600/25 bg-danger-100/70 px-3 py-2 text-xs font-semibold text-danger-700">{error}</div> : null}
+        {error ? <div role="alert" className="rounded-lg border border-danger-600/25 bg-danger-100/70 px-3 py-2 text-xs font-medium text-danger-700">{error}</div> : null}
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label="Type" error={fieldErrors.kind}>
             <Select value={kind} onChange={(e) => setKind(e.target.value as FolioLineKind)}>

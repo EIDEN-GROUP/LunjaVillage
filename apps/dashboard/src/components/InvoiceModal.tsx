@@ -58,12 +58,12 @@ export function InvoiceModal({
       <div className="print-area rounded-xl border border-ink-200 bg-white p-6 text-ink-900">
         <div className="flex flex-wrap items-start justify-between gap-4 border-b border-ink-200 pb-4">
           <div>
-            <div className="text-[13px] font-bold tracking-[0.16em] text-primary-700 uppercase">Facture</div>
-            <h3 className="mt-1 text-xl font-extrabold tracking-tight">{propertyName}</h3>
+            <div className="text-[13px] font-medium text-primary-700 ">Facture</div>
+            <h3 className="mt-1 text-xl font-medium tracking-tight">{propertyName}</h3>
             <p className="mt-1 text-xs text-ink-500">Lunja Village · Imi Ouaddar, Maroc</p>
           </div>
           <div className="text-right text-xs">
-            <div className="font-mono text-sm font-extrabold text-ink-900">{invoice.invoiceNumber}</div>
+            <div className="font-mono text-sm font-medium text-ink-900">{invoice.invoiceNumber}</div>
             <div className="mt-1 text-ink-500">Issued {formatDate(invoice.issuedAt.slice(0, 10), { year: true })}</div>
             <div className="text-ink-500">{formatDateTime(invoice.issuedAt, timezone)}</div>
             <div className="mt-1.5"><InvoiceStatusBadge status={invoice.status} /></div>
@@ -72,15 +72,15 @@ export function InvoiceModal({
 
         <div className="grid gap-4 py-4 sm:grid-cols-2">
           <div>
-            <div className="text-[13px] font-bold tracking-wide text-ink-400 uppercase">Facturé à</div>
-            <div className="mt-1 text-sm font-bold">{invoice.customerName || invoice.guestName || '—'}</div>
+            <div className="text-[13px] font-medium text-ink-400 ">Facturé à</div>
+            <div className="mt-1 text-sm font-medium">{invoice.customerName || invoice.guestName || '—'}</div>
             {invoice.customerAddress ? <div className="text-xs whitespace-pre-line text-ink-600">{invoice.customerAddress}</div> : null}
             {invoice.customerEmail ? <div className="text-xs text-ink-600">{invoice.customerEmail}</div> : null}
             {invoice.customerCountry ? <div className="text-xs text-ink-600">{invoice.customerCountry}</div> : null}
           </div>
           <div className="sm:text-right">
-            <div className="text-[13px] font-bold tracking-wide text-ink-400 uppercase">Réservation</div>
-            <div className="mt-1 font-mono text-sm font-bold">{invoice.reservationReference ?? '—'}</div>
+            <div className="text-[13px] font-medium text-ink-400 ">Réservation</div>
+            <div className="mt-1 font-mono text-sm font-medium">{invoice.reservationReference ?? '—'}</div>
             {invoice.issuedByName ? <div className="text-xs text-ink-500">Issued by {invoice.issuedByName}</div> : null}
           </div>
         </div>
@@ -88,10 +88,10 @@ export function InvoiceModal({
         <table className="w-full border-collapse text-[15px]">
           <thead>
             <tr className="border-y border-ink-200 bg-canvas/60">
-              <th className="px-2 py-2 text-left text-[13px] font-bold tracking-wide text-ink-500 uppercase">Désignation</th>
-              <th className="px-2 py-2 text-right text-[13px] font-bold tracking-wide text-ink-500 uppercase">Qté</th>
-              <th className="px-2 py-2 text-right text-[13px] font-bold tracking-wide text-ink-500 uppercase">Prix unitaire</th>
-              <th className="px-2 py-2 text-right text-[13px] font-bold tracking-wide text-ink-500 uppercase">Montant</th>
+              <th className="px-2 py-2 text-left text-[13px] font-medium text-ink-500 ">Désignation</th>
+              <th className="px-2 py-2 text-right text-[13px] font-medium text-ink-500 ">Qté</th>
+              <th className="px-2 py-2 text-right text-[13px] font-medium text-ink-500 ">Prix unitaire</th>
+              <th className="px-2 py-2 text-right text-[13px] font-medium text-ink-500 ">Montant</th>
             </tr>
           </thead>
           <tbody>
@@ -100,7 +100,7 @@ export function InvoiceModal({
                 <td className="px-2 py-2">{l.description}</td>
                 <td className="px-2 py-2 text-right tabular-nums">{l.quantity}</td>
                 <td className="px-2 py-2 text-right tabular-nums">{formatMoney(l.unitPriceMinor, cur, { decimals: 'always' })}</td>
-                <td className="px-2 py-2 text-right font-semibold tabular-nums">{formatMoney(l.amountMinor, cur, { decimals: 'always' })}</td>
+                <td className="px-2 py-2 text-right font-medium tabular-nums">{formatMoney(l.amountMinor, cur, { decimals: 'always' })}</td>
               </tr>
             ))}
             {invoice.lines.length === 0 ? (
@@ -115,9 +115,9 @@ export function InvoiceModal({
             {invoice.discountMinor > 0 ? <div className="flex justify-between gap-6"><dt className="text-ink-500">Remise</dt><dd className="tabular-nums">− {formatMoney(invoice.discountMinor, cur, { decimals: 'always' })}</dd></div> : null}
             <div className="flex justify-between gap-6"><dt className="text-ink-500">VAT</dt><dd className="tabular-nums">{formatMoney(invoice.vatMinor, cur, { decimals: 'always' })}</dd></div>
             <div className="flex justify-between gap-6"><dt className="text-ink-500">Taxe de séjour</dt><dd className="tabular-nums">{formatMoney(invoice.touristTaxMinor, cur, { decimals: 'always' })}</dd></div>
-            <div className="flex justify-between gap-6 border-t border-ink-200 pt-1.5 text-[15px] font-extrabold"><dt>Total</dt><dd className="tabular-nums">{formatMoney(invoice.totalMinor, cur, { decimals: 'always' })}</dd></div>
+            <div className="flex justify-between gap-6 border-t border-ink-200 pt-1.5 text-[15px] font-medium"><dt>Total</dt><dd className="tabular-nums">{formatMoney(invoice.totalMinor, cur, { decimals: 'always' })}</dd></div>
             <div className="flex justify-between gap-6"><dt className="text-ink-500">Payé</dt><dd className="tabular-nums">{formatMoney(invoice.paidMinor, cur, { decimals: 'always' })}</dd></div>
-            <div className="flex justify-between gap-6 font-bold"><dt>Reste à payer</dt><dd className="tabular-nums">{formatMoney(Math.max(0, invoice.totalMinor - invoice.paidMinor), cur, { decimals: 'always' })}</dd></div>
+            <div className="flex justify-between gap-6 font-medium"><dt>Reste à payer</dt><dd className="tabular-nums">{formatMoney(Math.max(0, invoice.totalMinor - invoice.paidMinor), cur, { decimals: 'always' })}</dd></div>
           </dl>
         </div>
 

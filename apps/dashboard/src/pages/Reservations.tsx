@@ -107,11 +107,6 @@ export default function ReservationsPage() {
       <PageHeader
         title="Réservations"
         subtitle="Toutes les réservations : site, réception et plateformes."
-        actions={
-          can('reservations:write') ? (
-            <Button variant="primary" icon={CalendarPlus} onClick={() => setDrawerOpen(true)}>Nouvelle réservation</Button>
-          ) : undefined
-        }
       />
 
       <Card className="mb-4 p-3">
@@ -144,7 +139,7 @@ export default function ReservationsPage() {
           </Select>
         </div>
         <div className="mt-2.5 flex flex-wrap items-center gap-2">
-          <span className="text-[13px] font-bold tracking-wide text-ink-500 uppercase">Statut</span>
+          <span className="text-[13px] font-medium text-ink-500 ">Statut</span>
           {RESERVATION_STATUSES.map((s) => {
             const active = statuses.includes(s);
             return (
@@ -154,7 +149,7 @@ export default function ReservationsPage() {
                 onClick={() => toggleStatus(s)}
                 aria-pressed={active}
                 className={cn(
-                  'rounded-full border px-2.5 py-1 text-[13px] font-bold transition-colors',
+                  'rounded-full border px-2.5 py-1 text-[13px] font-medium transition-colors',
                   active ? 'border-primary-600 bg-primary-600 text-white' : 'border-ink-200 bg-white text-ink-600 hover:border-ink-300 hover:text-ink-900',
                 )}
               >
@@ -221,10 +216,10 @@ export default function ReservationsPage() {
                     }}
                   >
                     <td className="td">
-                      <span className="font-mono text-xs font-bold text-primary-700">{r.reference}</span>
+                      <span className="font-mono text-xs font-medium text-primary-700">{r.reference}</span>
                     </td>
                     <td className="td">
-                      <div className="flex items-center gap-1.5 font-bold text-ink-900">
+                      <div className="flex items-center gap-1.5 font-medium text-ink-900">
                         {r.guest.firstName} {r.guest.lastName}
                       </div>
                       <div className="text-[13px] text-ink-500">{displayContact(r.guest.email, r.guest.emailMasked)}</div>
@@ -238,13 +233,13 @@ export default function ReservationsPage() {
                       {r.externalRef ? <div className="font-mono text-[13px] text-ink-500">{r.externalRef}</div> : null}
                     </td>
                     <td className="td whitespace-nowrap">
-                      <div className="font-semibold text-ink-800 tabular-nums">{formatDate(r.checkIn)} → {formatDate(r.checkOut)}</div>
+                      <div className="font-medium text-ink-800 tabular-nums">{formatDate(r.checkIn)} → {formatDate(r.checkOut)}</div>
                       <div className="text-[13px] text-ink-500">{r.nights} {r.nights === 1 ? 'nuit' : 'nuits'} · {r.adults} ad. {r.children > 0 ? `· ${r.children} enf.` : ''}</div>
                     </td>
                     <td className="td"><ReservationStatusBadge status={r.status} /></td>
                     <td className="td"><PaymentStatusBadge status={r.paymentStatus} /></td>
-                    <td className="td text-right font-semibold text-ink-900 tabular-nums">{formatMoney(r.totalMinor, r.currency)}</td>
-                    <td className={cn('td text-right font-bold tabular-nums', r.balanceMinor > 0 ? 'text-danger-700' : 'text-ink-500')}>{formatMoney(r.balanceMinor, r.currency)}</td>
+                    <td className="td text-right font-medium text-ink-900 tabular-nums">{formatMoney(r.totalMinor, r.currency)}</td>
+                    <td className={cn('td text-right font-medium tabular-nums', r.balanceMinor > 0 ? 'text-danger-700' : 'text-ink-500')}>{formatMoney(r.balanceMinor, r.currency)}</td>
                     <td className="td text-right" onClick={(e) => e.stopPropagation()}>
                       <div className="inline-flex items-center gap-1">
                         {can('finance:write') && r.balanceMinor > 0 && r.status !== 'cancelled' && r.status !== 'no_show' ? (

@@ -131,7 +131,7 @@ export function RequireAuth() {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-canvas">
         <LunjaMark className="h-11 w-11" />
-        <div className="flex items-center gap-2 text-[15px] font-semibold text-ink-500">
+        <div className="flex items-center gap-2 text-[15px] font-medium text-ink-500">
           <Spinner /> Chargement…
         </div>
       </div>
@@ -153,7 +153,7 @@ function LoginPortalRedirect({ returnTo }: { returnTo: string }) {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-canvas">
       <LunjaMark className="h-11 w-11" />
-      <div className="text-[15px] font-semibold text-ink-500">Redirection vers la connexion…</div>
+      <div className="text-[15px] font-medium text-ink-500">Redirection vers la connexion…</div>
     </div>
   );
 }
@@ -187,7 +187,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
       <div className="px-5 pt-7 pb-5">
         <img src={logoNavy} alt="Lunja Village" className="h-10 w-auto" />
         <div className="mt-6 flex items-center gap-3 rounded-[18px] bg-canvas p-3">
-          <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#C9BBF7] text-[17px] font-semibold text-ink-900">L</span>
+          <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#C9BBF7] text-[17px] font-medium text-ink-900">L</span>
           <span className="min-w-0">
             <span className="block truncate text-[16px] font-medium text-ink-900">{user?.property.name ?? 'Lunja Village'}</span>
             <span className="block truncate text-[14px] text-ink-500">Imi Ouaddar, Agadir</span>
@@ -356,7 +356,7 @@ function NotificationsMenu() {
       >
         <Bell size={21} strokeWidth={1.7} aria-hidden />
         {unread > 0 ? (
-          <span className="absolute -top-0.5 -right-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-clay-500 px-1 text-[13px] leading-none font-bold text-white ring-2 ring-white tabular-nums">
+          <span className="absolute -top-0.5 -right-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-clay-500 px-1 text-[13px] leading-none font-medium text-white ring-2 ring-white tabular-nums">
             {unread > 99 ? '99+' : unread}
           </span>
         ) : null}
@@ -364,14 +364,14 @@ function NotificationsMenu() {
       {open ? (
         <div className="animate-pop absolute right-0 z-50 mt-2 w-[min(380px,calc(100vw-2rem))] overflow-hidden rounded-xl border border-ink-200 bg-white shadow-xl shadow-ink-950/10">
           <div className="flex items-center justify-between border-b border-ink-200/70 px-4 py-2.5">
-            <div className="text-[15px] font-bold text-ink-900">
-              Notifications {unread > 0 ? <span className="ml-1 rounded-full bg-clay-100 px-1.5 py-0.5 text-[13px] font-bold text-clay-600 tabular-nums">{unread} unread</span> : null}
+            <div className="text-[15px] font-medium text-ink-900">
+              Notifications {unread > 0 ? <span className="ml-1 rounded-full bg-clay-100 px-1.5 py-0.5 text-[13px] font-medium text-clay-600 tabular-nums">{unread} unread</span> : null}
             </div>
             <button
               type="button"
               onClick={markAll}
               disabled={unread === 0 || markingAll}
-              className="inline-flex items-center gap-1 text-[13px] font-bold text-primary-700 hover:underline disabled:cursor-not-allowed disabled:text-ink-400 disabled:no-underline"
+              className="inline-flex items-center gap-1 text-[13px] font-medium text-primary-700 hover:underline disabled:cursor-not-allowed disabled:text-ink-400 disabled:no-underline"
             >
               {markingAll ? <Spinner size={12} /> : <CheckCheck size={13} aria-hidden />}
               Mark all read
@@ -383,7 +383,7 @@ function NotificationsMenu() {
             ) : error && items.length === 0 ? (
               <div className="px-4 py-6 text-center text-xs text-ink-500">
                 Could not load notifications.{' '}
-                <button type="button" className="font-bold text-primary-700 hover:underline" onClick={reload}>Réessayer</button>
+                <button type="button" className="font-medium text-primary-700 hover:underline" onClick={reload}>Réessayer</button>
               </div>
             ) : items.length === 0 ? (
               <EmptyState icon={BellOff} title="You're all caught up" description="Les nouvelles réservations, paiements et alertes apparaîtront ici." className="py-8" />
@@ -398,7 +398,7 @@ function NotificationsMenu() {
                     >
                       <span className={cn('mt-1.5 h-2 w-2 shrink-0 rounded-full', SEVERITY_DOT[n.severity] ?? 'bg-ink-400', n.readAt && 'opacity-35')} aria-hidden />
                       <span className="min-w-0 flex-1">
-                        <span className={cn('block truncate text-[15px]', n.readAt ? 'font-medium text-ink-600' : 'font-bold text-ink-900')}>{n.title}</span>
+                        <span className={cn('block truncate text-[15px]', n.readAt ? 'font-medium text-ink-600' : 'font-medium text-ink-900')}>{n.title}</span>
                         {n.body ? <span className="mt-0.5 line-clamp-2 block text-xs text-ink-500">{n.body}</span> : null}
                         <span className="mt-1 block text-[13px] text-ink-400">{relativeTime(n.createdAt)}</span>
                       </span>
@@ -448,15 +448,15 @@ function UserMenu() {
       >
         <Avatar name={user.fullName} size="sm" />
         <span className="hidden min-w-0 text-left md:block">
-          <span className="block max-w-[140px] truncate text-xs leading-tight font-bold text-ink-900">{user.fullName}</span>
-          <span className="block max-w-[140px] truncate text-[13px] leading-tight font-semibold text-ink-500">{user.roles.map(roleLabel).join(', ')}</span>
+          <span className="block max-w-[140px] truncate text-xs leading-tight font-medium text-ink-900">{user.fullName}</span>
+          <span className="block max-w-[140px] truncate text-[13px] leading-tight font-medium text-ink-500">{user.roles.map(roleLabel).join(', ')}</span>
         </span>
         <ChevronDown size={14} className="text-ink-400" aria-hidden />
       </button>
       {open ? (
         <div role="menu" className="animate-pop absolute right-0 z-50 mt-2 w-64 overflow-hidden rounded-xl border border-ink-200 bg-white shadow-xl shadow-ink-950/10">
           <div className="border-b border-ink-200/70 px-4 py-3">
-            <div className="truncate text-[15px] font-bold text-ink-900">{user.fullName}</div>
+            <div className="truncate text-[15px] font-medium text-ink-900">{user.fullName}</div>
             <div className="truncate text-xs text-ink-500">{user.email}</div>
             <div className="mt-1.5 flex flex-wrap gap-1">
               {user.roles.map((r) => (
@@ -473,7 +473,7 @@ function UserMenu() {
                 setOpen(false);
                 navigate('/settings?tab=security');
               }}
-              className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[15px] font-semibold text-ink-700 hover:bg-ink-100"
+              className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[15px] font-medium text-ink-700 hover:bg-ink-100"
             >
               <ShieldCheck size={15} className="text-ink-400" aria-hidden /> Ma sécurité
             </button>
@@ -482,7 +482,7 @@ function UserMenu() {
               role="menuitem"
               disabled={busy}
               onClick={() => void handleLogout()}
-              className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[15px] font-semibold text-danger-700 hover:bg-danger-100/60 disabled:opacity-60"
+              className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[15px] font-medium text-danger-700 hover:bg-danger-100/60 disabled:opacity-60"
             >
               {busy ? <Spinner size={14} /> : <LogOut size={15} aria-hidden />} Sign out
             </button>
@@ -626,7 +626,7 @@ function SearchPalette({ open, onClose }: { open: boolean; onClose: () => void }
             aria-expanded={rows.length > 0}
             aria-controls="search-results"
           />
-          <kbd className="hidden rounded border border-ink-200 bg-ink-100 px-1.5 py-0.5 text-[13px] font-bold text-ink-500 sm:block">Esc</kbd>
+          <kbd className="hidden rounded border border-ink-200 bg-ink-100 px-1.5 py-0.5 text-[13px] font-medium text-ink-500 sm:block">Esc</kbd>
         </div>
         <div ref={listRef} id="search-results" className="scroll-thin min-h-0 flex-1 overflow-y-auto p-2" role="listbox">
           {!can('search:use') ? (
@@ -645,7 +645,7 @@ function SearchPalette({ open, onClose }: { open: boolean; onClose: () => void }
               lastGroup = row.group;
               return (
                 <div key={row.key}>
-                  {showGroup ? <div className="px-2.5 pt-2.5 pb-1 text-[13px] font-bold tracking-[0.14em] text-ink-400 uppercase">{row.group}</div> : null}
+                  {showGroup ? <div className="px-2.5 pt-2.5 pb-1 text-[13px] font-medium text-ink-400 ">{row.group}</div> : null}
                   <button
                     type="button"
                     role="option"
@@ -656,7 +656,7 @@ function SearchPalette({ open, onClose }: { open: boolean; onClose: () => void }
                     className={cn('flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left', idx === active ? 'bg-primary-50' : 'hover:bg-ink-100/60')}
                   >
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[15px] font-bold text-ink-900">{row.primary}</span>
+                      <span className="block truncate text-[15px] font-medium text-ink-900">{row.primary}</span>
                       <span className="block truncate text-xs text-ink-500">{row.secondary}</span>
                     </span>
                     {row.right}
@@ -723,7 +723,7 @@ function Topbar({ onOpenMenu, onOpenSearch }: { onOpenMenu: () => void; onOpenSe
           >
             <Search size={20} aria-hidden />
             <span className="flex-1 truncate">Client, réservation…</span>
-            <kbd className="rounded border border-ink-200 bg-ink-100 px-1.5 py-0.5 text-[13px] font-bold text-ink-500">⌘K</kbd>
+            <kbd className="rounded border border-ink-200 bg-ink-100 px-1.5 py-0.5 text-[13px] font-medium text-ink-500">⌘K</kbd>
           </button>
         ) : null}
         {can('search:use') ? (

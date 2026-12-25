@@ -43,7 +43,7 @@ export default function GuestsPage() {
   return (
     <div>
       <PageHeader
-        title="Guests"
+        title="Clients"
         subtitle="Fiches clients et historique des séjours. Les coordonnées sont masquées selon votre rôle."
       />
 
@@ -59,7 +59,7 @@ export default function GuestsPage() {
           />
         </div>
         <Checkbox checked={vip} onChange={(v) => { setVip(v); setPage(1); }} label="VIP uniquement" />
-        <Checkbox checked={marketing} onChange={(v) => { setMarketing(v); setPage(1); }} label="Marketing consent" />
+        <Checkbox checked={marketing} onChange={(v) => { setMarketing(v); setPage(1); }} label="Accepte la newsletter" />
       </Card>
 
       {initialLoading ? (
@@ -80,11 +80,11 @@ export default function GuestsPage() {
             <table className="w-full min-w-[880px] border-collapse">
               <thead>
                 <tr>
-                  <th className="th">Guest</th>
+                  <th className="th">Client</th>
                   <th className="th">Contact</th>
                   <th className="th">Pays</th>
                   <th className="th text-right">Séjours</th>
-                  <th className="th text-right">Lifetime value</th>
+                  <th className="th text-right">Dépensé</th>
                   <th className="th">Dernier séjour</th>
                   <th className="th">Repères</th>
                 </tr>
@@ -102,7 +102,7 @@ export default function GuestsPage() {
                       <div className="flex items-center gap-2.5">
                         <Avatar name={`${g.firstName} ${g.lastName}`} size="sm" />
                         <div>
-                          <div className="font-bold text-ink-900">{g.firstName} {g.lastName}</div>
+                          <div className="font-medium text-ink-900">{g.firstName} {g.lastName}</div>
                           <div className="text-[13px] text-ink-500">Guest since {formatDate(g.createdAt.slice(0, 10), { year: true, weekday: false })}</div>
                         </div>
                       </div>
@@ -118,11 +118,11 @@ export default function GuestsPage() {
                       </div>
                     </td>
                     <td className="td">
-                      <span className="font-semibold">{g.country ?? '—'}</span>
-                      <div className="text-[13px] text-ink-500 uppercase">{g.preferredLanguage}</div>
+                      <span className="font-medium">{g.country ?? '—'}</span>
+                      <div className="text-[13px] text-ink-500 ">{g.preferredLanguage}</div>
                     </td>
-                    <td className="td text-right font-bold tabular-nums">{g.stays ?? 0}</td>
-                    <td className="td text-right font-semibold tabular-nums">{formatMoney(g.totalSpentMinor ?? 0)}</td>
+                    <td className="td text-right font-medium tabular-nums">{g.stays ?? 0}</td>
+                    <td className="td text-right font-medium tabular-nums">{formatMoney(g.totalSpentMinor ?? 0)}</td>
                     <td className="td text-xs text-ink-600">{g.lastStayCheckIn ? formatDate(g.lastStayCheckIn, { weekday: false }) : '—'}</td>
                     <td className="td">
                       <div className="flex flex-wrap gap-1">

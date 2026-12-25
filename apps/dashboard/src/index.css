@@ -35,7 +35,7 @@
   --color-info-100: #dcecfb;
   --font-sans: 'Figtree Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-display: 'League Gothic', 'Arial Narrow', sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-mono: 'Figtree Variable', 'Inter', sans-serif;
   /* never small: xs is 14px, sm is 15px */
   --text-xs: 0.875rem;
   --text-xs--line-height: 1.35;
@@ -76,12 +76,12 @@
   .input {
     display: block;
     width: 100%;
-    height: 36px;
-    border-radius: 0.5rem;
+    height: 48px;
+    border-radius: 999px;
     border: 1px solid var(--color-ink-200);
     background: #fff;
-    padding: 0 0.7rem;
-    font-size: 15px;
+    padding: 0 1.1rem;
+    font-size: 16px;
     color: var(--color-ink-900);
     transition: border-color 120ms ease, box-shadow 120ms ease;
   }
@@ -105,6 +105,7 @@
     border-color: var(--color-danger-600);
   }
   textarea.input {
+    border-radius: 20px;
     height: auto;
     padding: 0.5rem 0.7rem;
     line-height: 1.5;
@@ -115,36 +116,33 @@
     padding-right: 2rem;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%235b6780' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
-    background-position: right 0.6rem center;
+    background-position: right 1rem center;
   }
   .label {
     display: block;
     margin-bottom: 0.3rem;
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--color-ink-600);
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--color-ink-700);
   }
   .card {
-    border-radius: 1.5rem;
-    border: 1px solid color-mix(in srgb, var(--color-ink-200) 70%, transparent);
+    border-radius: 28px;
+    border: 0;
     background: var(--color-surface);
-    box-shadow: 0 1px 2px rgba(20, 26, 41, 0.04);
   }
   .th {
     text-align: left;
-    font-size: 13px;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
+    font-size: 14px;
+    font-weight: 400;
     color: var(--color-ink-500);
     white-space: nowrap;
-    padding: 0.6rem 0.85rem;
-    background: color-mix(in srgb, var(--color-ink-100) 55%, #fff);
-    border-bottom: 1px solid var(--color-ink-200);
+    padding: 0.9rem 1rem;
+    background: transparent;
+    border-bottom: 1px solid var(--color-ink-100);
   }
   .td {
-    padding: 0.55rem 0.85rem;
-    font-size: 15px;
+    padding: 1rem 1rem;
+    font-size: 16px;
     vertical-align: middle;
     border-bottom: 1px solid color-mix(in srgb, var(--color-ink-200) 55%, transparent);
   }
@@ -216,3 +214,8 @@
   letter-spacing: 0.01em;
   line-height: 0.95;
 }
+
+/* table rows: soft hover, last row without line */
+tbody tr { transition: background-color 120ms ease; }
+tbody tr:hover > td { background: var(--color-canvas); }
+tbody tr:last-child > td { border-bottom: 0; }

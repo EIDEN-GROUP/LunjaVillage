@@ -155,12 +155,12 @@ export default function FinancePage() {
                         <tr key={p.id} className="cursor-pointer hover:bg-primary-50/40" onClick={() => navigate(`/reservations/${p.reservationId}`)}>
                           <td className="td text-xs whitespace-nowrap text-ink-600">{formatDateTime(p.receivedAt, tz)}</td>
                           <td className="td">
-                            <span className="font-mono text-[14px] font-semibold text-primary-700">{p.reservationReference ?? p.reservationId.slice(0, 8)}</span>
+                            <span className="font-mono text-[14px] font-medium text-primary-700">{p.reservationReference ?? p.reservationId.slice(0, 8)}</span>
                             <div className="text-[13px] text-ink-500">{p.guestName ?? '—'}</div>
                           </td>
                           <td className="td text-xs">{PAYMENT_METHOD_LABELS[p.method]}</td>
                           <td className="td font-mono text-[13px] text-ink-500">{p.reference ?? '—'}</td>
-                          <td className={cn('td text-right font-bold tabular-nums', p.direction === 'refund' ? 'text-danger-700' : 'text-success-700')}>
+                          <td className={cn('td text-right font-medium tabular-nums', p.direction === 'refund' ? 'text-danger-700' : 'text-success-700')}>
                             {p.direction === 'refund' ? '−' : '+'}{formatMoney(p.amountMinor, p.currency)}
                           </td>
                         </tr>
@@ -271,7 +271,7 @@ function PaymentsTab({ period, tz }: { period: { from: string; to: string }; tz:
                 {rows.map((p) => (
                   <tr key={p.id} className="cursor-pointer transition-colors hover:bg-primary-50/40" onClick={() => navigate(`/reservations/${p.reservationId}`)}>
                     <td className="td text-xs whitespace-nowrap text-ink-600">{formatDateTime(p.receivedAt, tz)}</td>
-                    <td className="td"><span className="font-mono text-[14px] font-semibold text-primary-700">{p.reservationReference ?? '—'}</span></td>
+                    <td className="td"><span className="font-mono text-[14px] font-medium text-primary-700">{p.reservationReference ?? '—'}</span></td>
                     <td className="td">{p.guestName ?? '—'}</td>
                     <td className="td">
                       <Badge tone={p.direction === 'refund' ? 'danger' : 'success'} icon={p.direction === 'refund' ? ArrowUpRight : ArrowDownLeft}>
@@ -281,7 +281,7 @@ function PaymentsTab({ period, tz }: { period: { from: string; to: string }; tz:
                     <td className="td">{PAYMENT_METHOD_LABELS[p.method]}</td>
                     <td className="td font-mono text-[13px] text-ink-600">{p.reference ?? '—'}</td>
                     <td className="td text-xs text-ink-600">{p.recordedByName ?? 'System'}</td>
-                    <td className={cn('td text-right font-bold tabular-nums', p.direction === 'refund' ? 'text-danger-700' : 'text-ink-900')}>
+                    <td className={cn('td text-right font-medium tabular-nums', p.direction === 'refund' ? 'text-danger-700' : 'text-ink-900')}>
                       {p.direction === 'refund' ? '−' : ''}{formatMoney(p.amountMinor, p.currency)}
                     </td>
                   </tr>
@@ -378,20 +378,20 @@ function InvoicesTab({ canWrite, canViewReservation }: { canWrite: boolean; canV
               <tbody>
                 {rows.map((inv) => (
                   <tr key={inv.id} className="hover:bg-primary-50/30">
-                    <td className="td font-mono text-[14px] font-bold text-ink-900">{inv.invoiceNumber}</td>
+                    <td className="td font-mono text-[14px] font-medium text-ink-900">{inv.invoiceNumber}</td>
                     <td className="td">
-                      <div className="font-semibold text-ink-800">{inv.customerName}</div>
+                      <div className="font-medium text-ink-800">{inv.customerName}</div>
                       <div className="text-[13px] text-ink-500">{inv.customerCountry ?? '—'}</div>
                     </td>
                     <td className="td">
                       {canViewReservation ? (
-                        <Link to={`/reservations/${inv.reservationId}`} className="font-mono text-[14px] font-semibold text-primary-700 hover:underline">{inv.reservationReference ?? 'Open'}</Link>
+                        <Link to={`/reservations/${inv.reservationId}`} className="font-mono text-[14px] font-medium text-primary-700 hover:underline">{inv.reservationReference ?? 'Open'}</Link>
                       ) : (
                         <span className="font-mono text-[14px] text-ink-600">{inv.reservationReference ?? '—'}</span>
                       )}
                     </td>
                     <td className="td text-xs text-ink-600">{formatDate(inv.issuedAt.slice(0, 10), { weekday: false })}</td>
-                    <td className="td text-right font-bold tabular-nums">{formatMoney(inv.totalMinor, inv.currency)}</td>
+                    <td className="td text-right font-medium tabular-nums">{formatMoney(inv.totalMinor, inv.currency)}</td>
                     <td className="td text-right tabular-nums">{formatMoney(inv.paidMinor, inv.currency)}</td>
                     <td className="td"><InvoiceStatusBadge status={inv.status} /></td>
                     <td className="td">
@@ -516,16 +516,16 @@ function ShiftsTab({
       <div className="mb-4 grid grid-cols-1 gap-4 lg:grid-cols-3">
         <Card className="p-4 lg:col-span-1">
           <div className="flex items-center justify-between">
-            <h2 className="text-[15px] font-bold text-ink-900">Current shift</h2>
+            <h2 className="text-[15px] font-medium text-ink-900">Current shift</h2>
             {openShift ? <Badge tone="success" icon={Unlock}>Open</Badge> : <Badge tone="neutral" icon={Lock}>Closed</Badge>}
           </div>
           {openShift ? (
             <>
               <div className="mt-3 grid grid-cols-2 gap-3 text-[15px]">
-                <div><div className="text-[13px] font-bold text-ink-400 uppercase">Opened</div><div className="mt-0.5 font-semibold text-ink-800">{formatDateTime(openShift.openedAt, tz)}</div><div className="text-[13px] text-ink-500">by {openShift.openedByName ?? '—'}</div></div>
-                <div><div className="text-[13px] font-bold text-ink-400 uppercase">Opening float</div><div className="mt-0.5 font-semibold tabular-nums text-ink-800">{formatMoney(openShift.openingFloatMinor)}</div></div>
-                <div><div className="text-[13px] font-bold text-ink-400 uppercase">Cash payments</div><div className="mt-0.5 font-semibold tabular-nums text-ink-800">{formatMoney(openShift.paymentsTotalMinor)}</div><div className="text-[13px] text-ink-500">{openShift.paymentsCount} transaction{openShift.paymentsCount === 1 ? '' : 's'}</div></div>
-                <div><div className="text-[13px] font-bold text-ink-400 uppercase">Expected in drawer</div><div className="mt-0.5 font-extrabold tabular-nums text-ink-900">{formatMoney(openShift.openingFloatMinor + openShift.paymentsTotalMinor)}</div></div>
+                <div><div className="text-[13px] font-medium text-ink-400 ">Opened</div><div className="mt-0.5 font-medium text-ink-800">{formatDateTime(openShift.openedAt, tz)}</div><div className="text-[13px] text-ink-500">by {openShift.openedByName ?? '—'}</div></div>
+                <div><div className="text-[13px] font-medium text-ink-400 ">Opening float</div><div className="mt-0.5 font-medium tabular-nums text-ink-800">{formatMoney(openShift.openingFloatMinor)}</div></div>
+                <div><div className="text-[13px] font-medium text-ink-400 ">Cash payments</div><div className="mt-0.5 font-medium tabular-nums text-ink-800">{formatMoney(openShift.paymentsTotalMinor)}</div><div className="text-[13px] text-ink-500">{openShift.paymentsCount} transaction{openShift.paymentsCount === 1 ? '' : 's'}</div></div>
+                <div><div className="text-[13px] font-medium text-ink-400 ">Expected in drawer</div><div className="mt-0.5 font-medium tabular-nums text-ink-900">{formatMoney(openShift.openingFloatMinor + openShift.paymentsTotalMinor)}</div></div>
               </div>
               {canWrite ? (
                 <Button className="mt-4 w-full" variant="primary" icon={Lock} onClick={() => { setClosing(openShift); setCountedInput(minorToMadInput(openShift.openingFloatMinor + openShift.paymentsTotalMinor)); setNotes(''); setErrors({}); }}>
@@ -574,9 +574,9 @@ function ShiftsTab({
                       <td className="td text-xs whitespace-nowrap text-ink-600">{sh.closedAt ? formatDateTime(sh.closedAt, tz) : '—'}<div className="text-[13px] text-ink-400">{sh.closedByName ?? ''}</div></td>
                       <td className="td text-right tabular-nums">{formatMoney(sh.openingFloatMinor)}</td>
                       <td className="td text-right tabular-nums">{formatMoney(sh.paymentsTotalMinor)}</td>
-                      <td className="td text-right font-semibold tabular-nums">{sh.expectedCashMinor === null ? '—' : formatMoney(sh.expectedCashMinor)}</td>
+                      <td className="td text-right font-medium tabular-nums">{sh.expectedCashMinor === null ? '—' : formatMoney(sh.expectedCashMinor)}</td>
                       <td className="td text-right tabular-nums">{sh.countedCashMinor === null ? '—' : formatMoney(sh.countedCashMinor)}</td>
-                      <td className={cn('td text-right font-bold tabular-nums', (sh.differenceMinor ?? 0) === 0 ? 'text-ink-500' : (sh.differenceMinor ?? 0) > 0 ? 'text-success-700' : 'text-danger-700')}>
+                      <td className={cn('td text-right font-medium tabular-nums', (sh.differenceMinor ?? 0) === 0 ? 'text-ink-500' : (sh.differenceMinor ?? 0) > 0 ? 'text-success-700' : 'text-danger-700')}>
                         {sh.differenceMinor === null ? '—' : `${sh.differenceMinor > 0 ? '+' : ''}${formatMoney(sh.differenceMinor)}`}
                       </td>
                       <td className="td"><Badge tone={sh.status === 'open' ? 'success' : 'neutral'}>{sh.status === 'open' ? 'Open' : 'Closed'}</Badge></td>
@@ -628,15 +628,15 @@ function ShiftsTab({
         {closing ? (
           <form onSubmit={closeShiftSubmit} className="space-y-3">
             <div className="rounded-lg bg-canvas p-3 text-[15px]">
-              <div className="flex justify-between"><span className="text-ink-500">Opening float</span><span className="font-semibold tabular-nums">{formatMoney(closing.openingFloatMinor)}</span></div>
-              <div className="mt-1 flex justify-between"><span className="text-ink-500">Cash payments on shift</span><span className="font-semibold tabular-nums">{formatMoney(closing.paymentsTotalMinor)}</span></div>
-              <div className="mt-2 flex justify-between border-t border-ink-200 pt-2 text-[16px] font-extrabold"><span>Expected in drawer</span><span className="tabular-nums">{formatMoney(closing.openingFloatMinor + closing.paymentsTotalMinor)}</span></div>
+              <div className="flex justify-between"><span className="text-ink-500">Opening float</span><span className="font-medium tabular-nums">{formatMoney(closing.openingFloatMinor)}</span></div>
+              <div className="mt-1 flex justify-between"><span className="text-ink-500">Cash payments on shift</span><span className="font-medium tabular-nums">{formatMoney(closing.paymentsTotalMinor)}</span></div>
+              <div className="mt-2 flex justify-between border-t border-ink-200 pt-2 text-[16px] font-medium"><span>Expected in drawer</span><span className="tabular-nums">{formatMoney(closing.openingFloatMinor + closing.paymentsTotalMinor)}</span></div>
             </div>
             <Field label="Counted cash (MAD)" required error={errors.countedCashMinor ?? errors.counted}>
               <Input type="number" step="0.01" min="0" value={countedInput} onChange={(e) => setCountedInput(e.target.value)} />
             </Field>
             {countedMinor !== null ? (
-              <p className={cn('text-xs font-semibold', countedMinor === closing.openingFloatMinor + closing.paymentsTotalMinor ? 'text-success-700' : 'text-clay-600')}>
+              <p className={cn('text-xs font-medium', countedMinor === closing.openingFloatMinor + closing.paymentsTotalMinor ? 'text-success-700' : 'text-clay-600')}>
                 Variance: {countedMinor - (closing.openingFloatMinor + closing.paymentsTotalMinor) >= 0 ? '+' : ''}{formatMoney(countedMinor - (closing.openingFloatMinor + closing.paymentsTotalMinor))}
               </p>
             ) : null}

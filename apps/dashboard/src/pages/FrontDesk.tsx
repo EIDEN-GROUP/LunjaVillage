@@ -192,8 +192,8 @@ export default function FrontDeskPage() {
                   <tbody>
                     {(declarations.data ?? []).map((d) => (
                       <tr key={d.reservationId} className="hover:bg-primary-50/30">
-                        <td className="td"><Link to={`/reservations/${d.reservationId}`} className="font-mono text-xs font-bold text-primary-700 hover:underline">{d.reference}</Link></td>
-                        <td className="td font-semibold text-ink-900">{d.guestName}</td>
+                        <td className="td"><Link to={`/reservations/${d.reservationId}`} className="font-mono text-xs font-medium text-primary-700 hover:underline">{d.reference}</Link></td>
+                        <td className="td font-medium text-ink-900">{d.guestName}</td>
                         <td className="td">{d.nationality ?? <span className="text-ink-400">—</span>}</td>
                         <td className="td">
                           <div className="text-ink-800">{d.documentType ?? <span className="text-ink-400">Non renseigné</span>}</div>
@@ -242,7 +242,7 @@ export default function FrontDeskPage() {
 function GuestCell({ r }: { r: ReservationSummary }) {
   return (
     <td className="td">
-      <Link to={`/reservations/${r.id}`} className="font-bold text-ink-900 hover:text-primary-700 hover:underline">
+      <Link to={`/reservations/${r.id}`} className="font-medium text-ink-900 hover:text-primary-700 hover:underline">
         {r.guest.firstName} {r.guest.lastName}
       </Link>
       <div className="font-mono text-[13px] text-ink-500">{r.reference}</div>
@@ -254,7 +254,7 @@ function GuestCell({ r }: { r: ReservationSummary }) {
 function StayCell({ r }: { r: ReservationSummary }) {
   return (
     <td className="td whitespace-nowrap">
-      <div className="font-semibold text-ink-800 tabular-nums">{formatDate(r.checkIn)} → {formatDate(r.checkOut)}</div>
+      <div className="font-medium text-ink-800 tabular-nums">{formatDate(r.checkIn)} → {formatDate(r.checkOut)}</div>
       <div className="text-[13px] text-ink-500">{r.nights} {r.nights === 1 ? 'night' : 'nights'} · {r.adults}A {r.children}C{r.rooms > 1 ? ` · ${r.rooms} rooms` : ''}</div>
     </td>
   );
@@ -263,7 +263,7 @@ function StayCell({ r }: { r: ReservationSummary }) {
 function BalanceCell({ r }: { r: ReservationSummary }) {
   return (
     <td className="td text-right">
-      <div className={cn('font-bold tabular-nums', r.balanceMinor > 0 ? 'text-danger-700' : 'text-ink-500')}>{formatMoney(r.balanceMinor, r.currency)}</div>
+      <div className={cn('font-medium tabular-nums', r.balanceMinor > 0 ? 'text-danger-700' : 'text-ink-500')}>{formatMoney(r.balanceMinor, r.currency)}</div>
       <div className="text-[13px] text-ink-500 tabular-nums">of {formatMoney(r.totalMinor, r.currency)}</div>
     </td>
   );
@@ -310,7 +310,7 @@ function ArrivalsTable({ rows, canWrite, busyId, onCheckIn }: { rows: Reservatio
                   {canWrite && r.status === 'confirmed' ? (
                     <Button size="xs" variant="primary" icon={LogIn} loading={busyId === r.id} onClick={() => onCheckIn(r)}>Enregistrer l'arrivée</Button>
                   ) : r.status === 'pending' ? (
-                    <span className="text-[13px] font-semibold text-warn-700" title="Confirmez la réservation avant l'arrivée">À confirmer</span>
+                    <span className="text-[13px] font-medium text-warn-700" title="Confirmez la réservation avant l'arrivée">À confirmer</span>
                   ) : r.status === 'checked_in' ? (
                     <Badge tone="success">Arrivé</Badge>
                   ) : null}
@@ -361,7 +361,7 @@ function InHouseTable({
                 <div className="mt-0.5 text-[13px] text-ink-500">{r.unit ? <Badge tone="primary">Unit {r.unit.code}</Badge> : 'Non attribué'}</div>
               </td>
               <td className="td whitespace-nowrap">
-                <div className="font-semibold text-ink-800 tabular-nums">{formatDate(r.checkOut)}</div>
+                <div className="font-medium text-ink-800 tabular-nums">{formatDate(r.checkOut)}</div>
                 <div className="text-[13px] text-ink-500">arrived {formatDate(r.checkIn)} · {r.nights} {r.nights === 1 ? 'night' : 'nights'}</div>
               </td>
               <BalanceCell r={r} />
@@ -425,7 +425,7 @@ function DeparturesTable({
                   {canFrontdesk && r.status === 'checked_in' ? (
                     <Button size="xs" variant="primary" icon={LogOut} onClick={() => onCheckOut(r)}>Enregistrer le départ</Button>
                   ) : r.status === 'confirmed' ? (
-                    <span className="text-[13px] font-semibold text-warn-700" title="Le client n'est pas encore arrivé">Pas encore arrivé</span>
+                    <span className="text-[13px] font-medium text-warn-700" title="Le client n'est pas encore arrivé">Pas encore arrivé</span>
                   ) : null}
                   <ViewButton id={r.id} />
                 </div>

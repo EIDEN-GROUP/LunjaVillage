@@ -150,7 +150,7 @@ export default function OverviewPage() {
               return (
                 <div key={d.date} className="flex min-w-0 flex-1 flex-col items-center gap-2">
                   <div className={cn('w-full max-w-[11px] rounded-full', last ? 'bg-[#7357F0]' : i % 2 ? 'bg-[#B3A0F4]' : 'bg-[#D8CEFA]')} style={{ height: `${Math.max(14, (d.revenueMinor / maxRev) * 100)}px` }} />
-                  <span className={cn('text-[13px] tabular-nums', last ? 'font-semibold text-ink-900' : 'text-ink-500', !last && i % 2 !== (series.length - 1) % 2 && 'invisible')}>{Number(d.date.slice(8))}</span>
+                  <span className={cn('text-[13px] tabular-nums', last ? 'font-medium text-ink-900' : 'text-ink-500', !last && i % 2 !== (series.length - 1) % 2 && 'invisible')}>{Number(d.date.slice(8))}</span>
                 </div>
               );
             })}

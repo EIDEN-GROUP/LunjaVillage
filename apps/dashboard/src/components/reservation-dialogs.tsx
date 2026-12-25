@@ -18,7 +18,7 @@ type AnyReservation = Pick<ReservationSummary, 'id' | 'reference' | 'currency' |
 function ErrorBanner({ error }: { error: string | null }) {
   if (!error) return null;
   return (
-    <div role="alert" className="rounded-lg border border-danger-600/25 bg-danger-100/70 px-3 py-2 text-xs font-semibold text-danger-700">
+    <div role="alert" className="rounded-lg border border-danger-600/25 bg-danger-100/70 px-3 py-2 text-xs font-medium text-danger-700">
       {error}
     </div>
   );
@@ -374,7 +374,7 @@ export function PaymentDialog({
               key={d}
               type="button"
               onClick={() => switchDirection(d)}
-              className={`rounded-md px-3 py-1.5 text-xs font-bold capitalize transition-colors ${direction === d ? 'bg-white text-ink-900 shadow-sm' : 'text-ink-500 hover:text-ink-800'}`}
+              className={`rounded-md px-3 py-1.5 text-xs font-medium capitalize transition-colors ${direction === d ? 'bg-white text-ink-900 shadow-sm' : 'text-ink-500 hover:text-ink-800'}`}
             >
               {d === 'payment' ? 'Paiement reçu' : 'Remboursement au client'}
             </button>

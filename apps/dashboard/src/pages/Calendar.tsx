@@ -55,9 +55,6 @@ export default function CalendarPage() {
         subtitle="Deux semaines d'un coup d'œil : occupation, arrivées et départs par logement."
         actions={
           <>
-            {can('reservations:write') ? (
-              <Button variant="primary" icon={CalendarPlus} onClick={() => setDrawerOpen(true)}>Nouvelle réservation</Button>
-            ) : null}
           </>
         }
       />
@@ -69,8 +66,8 @@ export default function CalendarPage() {
           <Button size="sm" onClick={() => setFrom(addDays(from, RANGE_DAYS))}>Suivant <ChevronRight size={14} aria-hidden /></Button>
         </div>
         <div className="flex flex-wrap items-center gap-2 text-xs text-ink-500">
-          <span className="font-semibold">Affiche</span>
-          <span className="font-bold text-ink-800">{formatDate(from)} → {formatDate(to, { year: true })}</span>
+          <span className="font-medium">Affiche</span>
+          <span className="font-medium text-ink-800">{formatDate(from)} → {formatDate(to, { year: true })}</span>
           <label className="ml-1 inline-flex items-center gap-1.5">
             <span className="sr-only">Date de début</span>
             <input type="date" className="input h-8 w-[140px] text-xs" value={from} onChange={(e) => e.target.value && setFrom(e.target.value)} aria-label="Début du calendrier" />
@@ -92,7 +89,7 @@ export default function CalendarPage() {
                 {/* Header row */}
                 <div className="grid border-b border-ink-200 bg-canvas/70" style={{ gridTemplateColumns: template }}>
                   <div className="sticky left-0 z-20 border-r border-ink-200 bg-canvas px-3 py-2.5">
-                    <div className="text-[13px] font-bold tracking-wide text-ink-500 uppercase">Type de logement</div>
+                    <div className="text-[13px] font-medium text-ink-500 ">Type de logement</div>
                     <div className="text-[13px] text-ink-400">{formatDate(from, { weekday: false })} → {formatDate(to, { weekday: false })}</div>
                   </div>
                   {dates.map((d) => {
@@ -102,12 +99,12 @@ export default function CalendarPage() {
                     const t = totalsByDate.get(d);
                     return (
                       <div key={d} className={cn('border-r border-ink-200/60 px-2 py-2 text-center', isToday && 'bg-primary-50', isPast && 'bg-ink-100/40')}>
-                        <div className={cn('text-[13px] font-bold tracking-wide uppercase', isToday ? 'text-primary-700' : 'text-ink-400')}>{md.weekday}</div>
-                        <div className={cn('text-[15px] leading-tight font-extrabold', isToday ? 'text-primary-700' : 'text-ink-900')}>{md.day} <span className="text-[13px] font-semibold text-ink-500">{md.month}</span></div>
+                        <div className={cn('text-[13px] font-medium ', isToday ? 'text-primary-700' : 'text-ink-400')}>{md.weekday}</div>
+                        <div className={cn('text-[15px] leading-tight font-medium', isToday ? 'text-primary-700' : 'text-ink-900')}>{md.day} <span className="text-[13px] font-medium text-ink-500">{md.month}</span></div>
                         {t ? (
                           <>
                             <div className="mt-1 flex items-center justify-center gap-1">
-                              <span className={cn('text-[13px] font-bold tabular-nums', t.occupancyPercent >= 90 ? 'text-clay-600' : t.occupancyPercent >= 60 ? 'text-primary-700' : 'text-ink-600')}>{t.occupancyPercent}%</span>
+                              <span className={cn('text-[13px] font-medium tabular-nums', t.occupancyPercent >= 90 ? 'text-clay-600' : t.occupancyPercent >= 60 ? 'text-primary-700' : 'text-ink-600')}>{t.occupancyPercent}%</span>
                               <span className="text-[13px] text-ink-400 tabular-nums">{t.sold}/{t.totalUnits}</span>
                             </div>
                             <div className="mx-auto mt-1 h-1 w-full max-w-[80px] overflow-hidden rounded-full bg-ink-200/70">
@@ -130,7 +127,7 @@ export default function CalendarPage() {
                   return (
                     <div key={row.unitTypeId} className="grid border-b border-ink-200/60 last:border-b-0" style={{ gridTemplateColumns: template }}>
                       <div className="sticky left-0 z-10 flex flex-col justify-center border-r border-ink-200 bg-white px-3 py-2.5">
-                        <div className="text-[15px] leading-tight font-bold text-ink-900">{localized(row.name)}</div>
+                        <div className="text-[15px] leading-tight font-medium text-ink-900">{localized(row.name)}</div>
                         <div className="mt-0.5 text-[13px] text-ink-500">{row.code} · {row.totalUnits} {row.totalUnits === 1 ? 'unit' : 'units'}</div>
                       </div>
                       {dates.map((d) => {
@@ -144,7 +141,7 @@ export default function CalendarPage() {
                               <div className="h-1 flex-1 overflow-hidden rounded-full bg-ink-100">
                                 <div className={cn('h-full rounded-full', occ >= 90 ? 'bg-clay-500' : occ >= 50 ? 'bg-primary-500' : 'bg-primary-500/60')} style={{ width: `${Math.min(100, occ)}%` }} />
                               </div>
-                              <span className="w-6 text-right text-[13px] font-bold text-ink-400 tabular-nums">{day ? `${day.sold}/${row.totalUnits}` : ''}</span>
+                              <span className="w-6 text-right text-[13px] font-medium text-ink-400 tabular-nums">{day ? `${day.sold}/${row.totalUnits}` : ''}</span>
                             </div>
                             <div className="space-y-1">
                               {(day?.reservations ?? []).map((r) => {
@@ -158,8 +155,8 @@ export default function CalendarPage() {
                                     className={cn('block w-full rounded-md border px-1.5 py-1 text-left transition-colors', CHIP_STYLES[r.status] ?? CHIP_STYLES.confirmed)}
                                   >
                                     <span className="flex items-center gap-1">
-                                      {r.checkIn === d ? <span className="text-[13px] font-bold" aria-label="Arrivée">●</span> : null}
-                                      <span className="truncate text-[13px] leading-tight font-bold">{lastName}</span>
+                                      {r.checkIn === d ? <span className="text-[13px] font-medium" aria-label="Arrivée">●</span> : null}
+                                      <span className="truncate text-[13px] leading-tight font-medium">{lastName}</span>
                                       {r.checkOut === d ? <span className="ml-auto text-[13px] text-ink-400" aria-label="Départ">○</span> : null}
                                     </span>
                                     <span className="block truncate font-mono text-[13px] leading-tight opacity-70">{r.reference}</span>
@@ -182,13 +179,13 @@ export default function CalendarPage() {
 
           <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-3 text-[13px] text-ink-500">
-              <span className="font-bold text-ink-600">Légende</span>
+              <span className="font-medium text-ink-600">Légende</span>
               {LEGEND.map((l) => (
                 <span key={l.status} className="inline-flex items-center gap-1.5">
                   <span className={cn('h-3 w-5 rounded border', l.swatch)} aria-hidden /> {l.label}
                 </span>
               ))}
-              <span className="inline-flex items-center gap-1.5"><span className="text-[13px] font-bold text-ink-600">●</span> Jour d'arrivée</span>
+              <span className="inline-flex items-center gap-1.5"><span className="text-[13px] font-medium text-ink-600">●</span> Jour d'arrivée</span>
               <span className="inline-flex items-center gap-1.5"><span className="text-[13px] text-ink-400">○</span> Jour de départ</span>
             </div>
             <div className="flex flex-wrap items-center gap-2">

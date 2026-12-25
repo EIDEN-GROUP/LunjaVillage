@@ -250,17 +250,17 @@ export function NewReservationDrawer({
       {meta.error ? (
         <InfoNote tone="danger" className="mb-4">
           Could not load unit types, rate plans or channels: {detail(meta.error)}.{' '}
-          <button type="button" className="font-bold underline" onClick={meta.reload}>Réessayer</button>
+          <button type="button" className="font-medium underline" onClick={meta.reload}>Réessayer</button>
         </InfoNote>
       ) : null}
       <form id="new-reservation-form" onSubmit={submit} className="space-y-6" noValidate>
         {error ? (
-          <div role="alert" className="rounded-lg border border-danger-600/25 bg-danger-100/70 px-3 py-2 text-xs font-semibold text-danger-700">{error}</div>
+          <div role="alert" className="rounded-lg border border-danger-600/25 bg-danger-100/70 px-3 py-2 text-xs font-medium text-danger-700">{error}</div>
         ) : null}
 
         {/* Guest */}
         <section>
-          <h3 className="mb-3 text-[13px] font-bold tracking-[0.12em] text-ink-500 uppercase">Client</h3>
+          <h3 className="mb-3 text-[13px] font-medium text-ink-500 ">Client</h3>
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label="Prénom" error={fe('guest.firstName')} required>
               <Input value={firstName} onChange={(e) => setFirstName(e.target.value)} maxLength={80} autoComplete="off" invalid={!!fe('guest.firstName')} data-autofocus />
@@ -295,7 +295,7 @@ export function NewReservationDrawer({
 
         {/* Stay */}
         <section className="border-t border-ink-200/70 pt-5">
-          <h3 className="mb-3 text-[13px] font-bold tracking-[0.12em] text-ink-500 uppercase">Séjour</h3>
+          <h3 className="mb-3 text-[13px] font-medium text-ink-500 ">Séjour</h3>
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label="Type de logement" error={fe('unitTypeId')} required>
               <Select
@@ -384,7 +384,7 @@ export function NewReservationDrawer({
 
         {/* Options */}
         <section className="space-y-3 border-t border-ink-200/70 pt-5">
-          <h3 className="text-[13px] font-bold tracking-[0.12em] text-ink-500 uppercase">Options</h3>
+          <h3 className="text-[13px] font-medium text-ink-500 ">Options</h3>
 
           <div className="rounded-lg border border-ink-200/80 p-3">
             <Checkbox label="Attribuer un logement maintenant" hint="Sinon, le logement sera attribué à l'arrivée." checked={assignNow} onChange={(v) => { setAssignNow(v); if (!v) setUnitId(''); }} />
@@ -429,7 +429,7 @@ export function NewReservationDrawer({
             <button
               type="button"
               onClick={() => setAdvancedOpen((o) => !o)}
-              className="flex w-full items-center justify-between px-3 py-2.5 text-left text-[15px] font-bold text-ink-800"
+              className="flex w-full items-center justify-between px-3 py-2.5 text-left text-[15px] font-medium text-ink-800"
               aria-expanded={advancedOpen}
             >
               Advanced — rate override & external reference

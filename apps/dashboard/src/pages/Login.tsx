@@ -115,7 +115,7 @@ export default function LoginPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loading, user]);
   if (!loading && user) {
-    return <div className="flex min-h-screen items-center justify-center bg-canvas text-[15px] font-semibold text-ink-500">Redirection…</div>;
+    return <div className="flex min-h-screen items-center justify-center bg-canvas text-[15px] font-medium text-ink-500">Redirection…</div>;
   }
 
   const onCredentials = async (e: FormEvent) => {
@@ -162,7 +162,7 @@ export default function LoginPage() {
 
   const errorBox = error ? (
     <div role="alert" className="mt-6 rounded-xl border border-danger-600/25 bg-danger-100/70 px-3.5 py-3">
-      <div className="text-[15px] font-bold text-danger-700">{error.title}</div>
+      <div className="text-[15px] font-medium text-danger-700">{error.title}</div>
       <div className="mt-0.5 text-xs leading-relaxed text-danger-700/90">{error.body}</div>
     </div>
   ) : null;
@@ -174,7 +174,7 @@ export default function LoginPage() {
         <header className="flex items-center gap-3 px-12 pt-10">
           <LunjaMark className="h-10 w-10" />
           <div>
-            <div className="font-display text-[19px] leading-tight font-semibold tracking-tight">Lunja Village</div>
+            <div className="font-display text-[19px] leading-tight font-medium tracking-tight">Lunja Village</div>
             <div className="text-[14px] text-ink-300">Espace équipe</div>
           </div>
         </header>
@@ -199,7 +199,7 @@ export default function LoginPage() {
         <div className="flex items-center gap-2.5 px-6 pt-6 lg:hidden">
           <LunjaMark className="h-9 w-9" />
           <div>
-            <div className="font-display text-[17px] leading-tight font-semibold tracking-tight text-ink-900">Lunja Village</div>
+            <div className="font-display text-[17px] leading-tight font-medium tracking-tight text-ink-900">Lunja Village</div>
             <div className="text-[14px] text-ink-500">Espace équipe</div>
           </div>
         </div>
@@ -210,11 +210,11 @@ export default function LoginPage() {
               <>
                 <div className="flex items-center gap-2 text-primary-700">
                   <ShieldCheck size={18} aria-hidden />
-                  <span className="text-[14px] font-semibold">Double vérification</span>
+                  <span className="text-[14px] font-medium">Double vérification</span>
                 </div>
-                <h1 className="font-display mt-2 text-[34px] leading-[1.08] font-semibold tracking-tight text-ink-900">Entrez votre code</h1>
+                <h1 className="font-display mt-2 text-[34px] leading-[1.08] font-medium tracking-tight text-ink-900">Entrez votre code</h1>
                 <p className="mt-2 text-[15px] leading-relaxed text-ink-600">
-                  Tapez le code à 6 chiffres de votre application pour <strong className="font-semibold text-ink-800">{email.trim()}</strong>.
+                  Tapez le code à 6 chiffres de votre application pour <strong className="font-medium text-ink-800">{email.trim()}</strong>.
                 </p>
 
                 {errorBox}
@@ -243,7 +243,7 @@ export default function LoginPage() {
                       setChallenge(null);
                       setError(null);
                     }}
-                    className="inline-flex items-center gap-1.5 text-xs font-bold text-ink-600 hover:text-ink-900"
+                    className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-600 hover:text-ink-900"
                   >
                     <ArrowLeft size={13} aria-hidden /> Utiliser un autre compte
                   </button>
@@ -251,7 +251,7 @@ export default function LoginPage() {
               </>
             ) : (
               <>
-                <h1 className="font-display text-[36px] leading-[1.05] font-semibold tracking-tight text-ink-900">Se connecter</h1>
+                <h1 className="font-display text-[36px] leading-[1.05] font-medium tracking-tight text-ink-900">Se connecter</h1>
                 <p className="mt-2 text-[15px] leading-relaxed text-ink-600">
                   Utilisez votre compte équipe. Ce que vous voyez dépend de votre rôle.
                 </p>

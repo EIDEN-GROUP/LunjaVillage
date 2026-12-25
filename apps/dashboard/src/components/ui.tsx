@@ -48,18 +48,18 @@ type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'dangerSoft'
 type ButtonSize = 'xs' | 'sm' | 'md';
 
 const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
-  primary: 'bg-primary-600 text-white hover:bg-primary-700 border border-primary-600 shadow-sm disabled:bg-primary-600/50',
-  secondary: 'bg-white text-ink-800 border border-ink-200 hover:bg-ink-100/60 hover:border-ink-300 shadow-[0_1px_1px_rgba(20,26,41,0.04)]',
-  ghost: 'bg-transparent text-ink-600 hover:bg-ink-100 hover:text-ink-900 border border-transparent',
-  subtle: 'bg-ink-100 text-ink-800 hover:bg-ink-200/70 border border-transparent',
-  danger: 'bg-danger-600 text-white hover:bg-danger-700 border border-danger-600 shadow-sm disabled:bg-danger-600/50',
+  primary: 'bg-ink-900 text-white hover:bg-ink-800 border border-ink-900 disabled:bg-ink-900/50',
+  secondary: 'bg-white text-ink-900 border border-ink-900/80 hover:bg-canvas',
+  ghost: 'bg-transparent text-ink-700 hover:bg-canvas hover:text-ink-900 border border-transparent',
+  subtle: 'bg-canvas text-ink-900 hover:bg-ink-100 border border-transparent',
+  danger: 'bg-danger-600 text-white hover:bg-danger-700 border border-danger-600 disabled:bg-danger-600/50',
   dangerSoft: 'bg-danger-100 text-danger-700 hover:bg-danger-100/70 border border-danger-100',
 };
 
 const BUTTON_SIZES: Record<ButtonSize, string> = {
-  xs: 'h-7 px-2 text-xs gap-1 rounded-md',
-  sm: 'h-8 px-2.5 text-xs gap-1.5 rounded-lg',
-  md: 'h-9 px-3.5 text-[15px] gap-1.5 rounded-lg',
+  xs: 'h-9 px-3.5 text-[14px] gap-1.5 rounded-full',
+  sm: 'h-10 px-4 text-[15px] gap-1.5 rounded-full',
+  md: 'h-12 px-5 text-[16px] gap-2 rounded-full',
 };
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -79,7 +79,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       type={type}
       disabled={disabled || loading}
       className={cn(
-        'inline-flex shrink-0 items-center justify-center font-semibold whitespace-nowrap transition-colors select-none',
+        'inline-flex shrink-0 items-center justify-center font-medium whitespace-nowrap transition-colors select-none',
         'disabled:cursor-not-allowed disabled:opacity-60',
         BUTTON_VARIANTS[variant],
         BUTTON_SIZES[size],
@@ -87,7 +87,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       )}
       {...rest}
     >
-      {loading ? <Loader2 size={14} className="animate-spin" aria-hidden /> : Icon ? <Icon size={14} aria-hidden /> : null}
+      {loading ? <Loader2 size={14} className="animate-spin" aria-hidden /> : Icon ? <Icon size={17} strokeWidth={1.8} aria-hidden /> : null}
       {children}
     </button>
   );
@@ -107,8 +107,8 @@ export function IconButton({ label, icon: Icon, variant = 'ghost', size = 'md', 
       aria-label={label}
       title={label}
       className={cn(
-        'inline-flex items-center justify-center rounded-lg transition-colors disabled:cursor-not-allowed disabled:opacity-50',
-        size === 'sm' ? 'h-7 w-7' : 'h-8 w-8',
+        'inline-flex items-center justify-center rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-50',
+        size === 'sm' ? 'h-9 w-9' : 'h-11 w-11',
         BUTTON_VARIANTS[variant],
         className,
       )}
@@ -275,15 +275,15 @@ export function SectionCard({
   return (
     <section className={cn('card overflow-hidden', className)}>
       {title || action ? (
-        <header className="flex flex-wrap items-center justify-between gap-2 border-b border-ink-200/60 px-4 py-3">
+        <header className="flex flex-wrap items-start justify-between gap-3 px-6 pt-6 pb-2">
           <div className="min-w-0">
-            {title ? <h2 className="text-[15px] font-bold tracking-tight text-ink-900">{title}</h2> : null}
-            {subtitle ? <p className="mt-0.5 text-xs text-ink-500">{subtitle}</p> : null}
+            {title ? <h2 className="text-[22px] leading-tight tracking-tight text-ink-900">{title}</h2> : null}
+            {subtitle ? <p className="mt-1 text-[15px] text-ink-500">{subtitle}</p> : null}
           </div>
           {action ? <div className="flex items-center gap-2">{action}</div> : null}
         </header>
       ) : null}
-      <div className={cn(noPadding ? '' : 'p-4', bodyClassName)}>{children}</div>
+      <div className={cn(noPadding ? '' : 'px-6 pt-3 pb-6', bodyClassName)}>{children}</div>
     </section>
   );
 }
@@ -300,12 +300,12 @@ export function PageHeader({
   className?: string;
 }) {
   return (
-    <div className={cn('mb-5 flex flex-wrap items-end justify-between gap-3', className)}>
+    <div className={cn('mb-6 flex flex-wrap items-end justify-between gap-4', className)}>
       <div className="min-w-0">
-        <h1 className="text-2xl font-extrabold tracking-tight text-ink-900">{title}</h1>
-        {subtitle ? <p className="mt-1 max-w-2xl text-[15px] text-ink-500">{subtitle}</p> : null}
+        <h1 className="text-[clamp(2rem,3.4vw,2.8rem)] leading-tight tracking-tight text-ink-900">{title}</h1>
+        {subtitle ? <p className="mt-1 max-w-2xl text-[16px] text-ink-500">{subtitle}</p> : null}
       </div>
-      {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
+      {actions ? <div className="flex flex-wrap items-center gap-3">{actions}</div> : null}
     </div>
   );
 }
@@ -328,29 +328,29 @@ export function KpiCard({
   loading?: boolean;
 }) {
   const iconTone: Record<string, string> = {
-    default: 'bg-ink-100 text-ink-600',
-    primary: 'bg-primary-50 text-primary-600',
+    default: 'bg-canvas text-ink-900',
+    primary: 'bg-canvas text-ink-900',
     success: 'bg-success-100 text-success-700',
     warn: 'bg-warn-100 text-warn-700',
     danger: 'bg-danger-100 text-danger-700',
     clay: 'bg-clay-100 text-clay-600',
   };
   return (
-    <div className="card flex min-w-0 flex-col gap-2 p-4" title={hint}>
-      <div className="flex items-center justify-between gap-2">
-        <span className="line-clamp-2 text-xs leading-tight font-semibold text-ink-500">{label}</span>
+    <div className="card flex min-w-0 flex-col gap-3 p-5" title={hint}>
+      <div className="flex items-center gap-3">
         {Icon ? (
-          <span className={cn('flex h-7 w-7 shrink-0 items-center justify-center rounded-lg', iconTone[tone])}>
-            <Icon size={14} aria-hidden />
+          <span className={cn('flex h-11 w-11 shrink-0 items-center justify-center rounded-full', iconTone[tone])}>
+            <Icon size={19} strokeWidth={1.6} aria-hidden />
           </span>
         ) : null}
+        <span className="line-clamp-2 text-[16px] leading-tight text-ink-700">{label}</span>
       </div>
       {loading ? (
         <Skeleton className="h-7 w-24" />
       ) : (
-        <div className="overflow-hidden text-[19px] leading-tight font-extrabold tracking-tight text-ellipsis whitespace-nowrap text-ink-900 tabular-nums 2xl:text-[22px]">{value}</div>
+        <div className="overflow-hidden text-[clamp(1.6rem,2.2vw,2.2rem)] leading-tight tracking-tight text-ellipsis whitespace-nowrap text-ink-900 tabular-nums">{value}</div>
       )}
-      {sub ? <div className="text-xs text-ink-500">{sub}</div> : null}
+      {sub ? <div className="text-[14px] text-ink-500">{sub}</div> : null}
     </div>
   );
 }
@@ -360,12 +360,12 @@ export function KpiCard({
 export type BadgeTone = 'neutral' | 'primary' | 'success' | 'warn' | 'danger' | 'info' | 'clay' | 'violet';
 
 const BADGE_TONES: Record<BadgeTone, string> = {
-  neutral: 'bg-ink-100 text-ink-700 ring-ink-200/70',
-  primary: 'bg-primary-50 text-primary-700 ring-primary-100',
-  success: 'bg-success-100 text-success-700 ring-success-100',
-  warn: 'bg-warn-100 text-warn-700 ring-warn-100',
-  danger: 'bg-danger-100 text-danger-700 ring-danger-100',
-  info: 'bg-info-100 text-info-700 ring-info-100',
+  neutral: 'bg-white text-ink-800 ring-ink-200',
+  primary: 'bg-[#EEE9FD] text-[#4B33B8] ring-transparent',
+  success: 'bg-[#E2F0CC] text-[#3C5A12] ring-transparent',
+  warn: 'bg-[#FCF1D2] text-[#8A6200] ring-transparent',
+  danger: 'bg-danger-100 text-danger-700 ring-transparent',
+  info: 'bg-[#EEE9FD] text-[#4B33B8] ring-transparent',
   clay: 'bg-clay-100 text-clay-600 ring-clay-100',
   violet: 'bg-[#ece8fb] text-[#4b3a9c] ring-[#ece8fb]',
 };
@@ -389,7 +389,7 @@ export function Badge({
     <span
       title={title}
       className={cn(
-        'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[13px] font-bold whitespace-nowrap ring-1 ring-inset',
+        'inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[14px] font-medium whitespace-nowrap ring-1 ring-inset',
         BADGE_TONES[tone],
         className,
       )}
@@ -553,7 +553,7 @@ export function EmptyState({
       <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-ink-100 text-ink-500">
         <Icon size={20} aria-hidden />
       </div>
-      <p className="text-sm font-bold text-ink-800">{title}</p>
+      <p className="text-sm font-medium text-ink-800">{title}</p>
       {description ? <p className="mt-1 max-w-sm text-[15px] text-ink-500">{description}</p> : null}
       {action ? <div className="mt-4">{action}</div> : null}
     </div>
@@ -568,7 +568,7 @@ export function ErrorState({ error, onRetry, compact }: { error: unknown; onRetr
       <div className={cn('mb-3 flex h-11 w-11 items-center justify-center rounded-full', isForbidden ? 'bg-warn-100 text-warn-700' : 'bg-danger-100 text-danger-700')}>
         {isForbidden ? <ShieldAlert size={20} aria-hidden /> : <AlertTriangle size={20} aria-hidden />}
       </div>
-      <p className="text-sm font-bold text-ink-800">
+      <p className="text-sm font-medium text-ink-800">
         {isForbidden ? 'Vous n\'avez pas accès à cette page' : isNotFound ? 'Introuvable' : 'Impossible de charger ces données'}
       </p>
       <p className="mt-1 max-w-md text-[15px] text-ink-500">{errorMessage(error)}</p>
@@ -588,7 +588,7 @@ export function NoAccess({ title = 'Accès refusé', description }: { title?: st
         <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-warn-100 text-warn-700">
           <ShieldAlert size={22} aria-hidden />
         </div>
-        <h1 className="text-lg font-extrabold tracking-tight text-ink-900">{title}</h1>
+        <h1 className="text-lg font-medium tracking-tight text-ink-900">{title}</h1>
         <p className="mt-1.5 text-[15px] text-ink-500">
           {description ?? 'Votre rôle ne donne pas accès à cette page. Demandez à la direction.'}
         </p>
@@ -609,17 +609,17 @@ export function InfoNote({
   icon?: LucideIcon;
 }) {
   const styles: Record<string, string> = {
-    info: 'bg-info-100/70 text-info-700 border-info-100',
-    warn: 'bg-warn-100/70 text-warn-700 border-warn-100',
-    danger: 'bg-danger-100/70 text-danger-700 border-danger-100',
-    success: 'bg-success-100/70 text-success-700 border-success-100',
-    neutral: 'bg-ink-100/70 text-ink-600 border-ink-200',
+    info: 'bg-[#EEE9FD] text-ink-800 border-transparent',
+    warn: 'bg-[#FCF1D2] text-ink-800 border-transparent',
+    danger: 'bg-danger-100 text-danger-700 border-transparent',
+    success: 'bg-[#E2F0CC] text-ink-800 border-transparent',
+    neutral: 'bg-canvas text-ink-700 border-transparent',
   };
   const fallbackIcon: Record<string, LucideIcon> = { info: Info, warn: TriangleAlert, danger: CircleAlert, success: CheckCircle2, neutral: Info };
   const Icon = icon ?? fallbackIcon[tone] ?? Info;
   return (
-    <div className={cn('flex items-start gap-2 rounded-lg border px-3 py-2 text-xs leading-relaxed', styles[tone], className)}>
-      <Icon size={14} className="mt-0.5 shrink-0" aria-hidden />
+    <div className={cn('flex items-start gap-3 rounded-[20px] border px-5 py-4 text-[15px] leading-relaxed', styles[tone], className)}>
+      <Icon size={20} strokeWidth={1.7} className="mt-0.5 shrink-0" aria-hidden />
       <div className="min-w-0">{children}</div>
     </div>
   );
@@ -639,7 +639,7 @@ export function Tabs<T extends string>({
   className?: string;
 }) {
   return (
-    <div className={cn('scroll-thin flex gap-1 overflow-x-auto border-b border-ink-200', className)} role="tablist">
+    <div className={cn('scroll-thin inline-flex max-w-full gap-1 overflow-x-auto rounded-full bg-white p-1.5', className)} role="tablist">
       {tabs.map((t) => {
         const active = t.id === value;
         const Icon = t.icon;
@@ -651,14 +651,14 @@ export function Tabs<T extends string>({
             aria-selected={active}
             onClick={() => onChange(t.id)}
             className={cn(
-              'relative -mb-px inline-flex shrink-0 items-center gap-1.5 border-b-2 px-3 py-2.5 text-[15px] font-semibold whitespace-nowrap transition-colors',
-              active ? 'border-primary-600 text-primary-700' : 'border-transparent text-ink-500 hover:border-ink-200 hover:text-ink-800',
+              'relative inline-flex shrink-0 items-center gap-2 rounded-full px-5 py-2.5 text-[16px] whitespace-nowrap transition-colors',
+              active ? 'bg-[#C9BBF7] text-ink-900' : 'text-ink-600 hover:bg-canvas hover:text-ink-900',
             )}
           >
-            {Icon ? <Icon size={14} aria-hidden /> : null}
+            {Icon ? <Icon size={17} strokeWidth={1.7} aria-hidden /> : null}
             {t.label}
             {t.count !== undefined ? (
-              <span className={cn('rounded-full px-1.5 py-0.5 text-[13px] font-bold tabular-nums', active ? 'bg-primary-100 text-primary-700' : 'bg-ink-100 text-ink-500')}>
+              <span className={cn('rounded-full px-2 py-0.5 text-[13px] tabular-nums', active ? 'bg-white text-ink-900' : 'bg-canvas text-ink-600')}>
                 {t.count}
               </span>
             ) : null}
@@ -683,7 +683,7 @@ export function SegmentedControl<T extends string>({
   className?: string;
 }) {
   return (
-    <div className={cn('inline-flex rounded-lg border border-ink-200 bg-ink-100/60 p-0.5', className)} role="group">
+    <div className={cn('inline-flex rounded-full bg-canvas p-1', className)} role="group">
       {options.map((o) => (
         <button
           key={o.id}
@@ -691,8 +691,8 @@ export function SegmentedControl<T extends string>({
           aria-pressed={o.id === value}
           onClick={() => onChange(o.id)}
           className={cn(
-            'rounded-md font-semibold whitespace-nowrap transition-colors',
-            size === 'sm' ? 'px-2 py-1 text-[13px]' : 'px-2.5 py-1.5 text-xs',
+            'rounded-full whitespace-nowrap transition-colors',
+            size === 'sm' ? 'px-3.5 py-1.5 text-[14px]' : 'px-5 py-2 text-[15px]',
             o.id === value ? 'bg-white text-ink-900 shadow-sm' : 'text-ink-500 hover:text-ink-800',
           )}
         >
@@ -721,9 +721,9 @@ export function Pagination({
   const from = (page - 1) * pageSize + 1;
   const to = Math.min(total, page * pageSize);
   return (
-    <div className={cn('flex flex-wrap items-center justify-between gap-2 border-t border-ink-200/60 px-4 py-2.5 text-xs text-ink-500', className)}>
+    <div className={cn('flex flex-wrap items-center justify-between gap-2 px-6 py-4 text-[15px] text-ink-500', className)}>
       <span className="tabular-nums">
-        Affiche <strong className="font-semibold text-ink-800">{from}–{to}</strong> sur <strong className="font-semibold text-ink-800">{total}</strong>
+        Affiche <strong className="font-medium text-ink-800">{from}–{to}</strong> sur <strong className="font-medium text-ink-800">{total}</strong>
       </span>
       <div className="flex items-center gap-1">
         <IconButton label="Page précédente" icon={ChevronLeft} size="sm" variant="secondary" disabled={page <= 1} onClick={() => onPage(page - 1)} />
@@ -749,8 +749,8 @@ export function Avatar({ name, size = 'md', className }: { name: string; size?: 
   return (
     <span
       className={cn(
-        'inline-flex shrink-0 items-center justify-center rounded-full bg-primary-50 font-bold text-primary-700 ring-1 ring-primary-100',
-        size === 'sm' ? 'h-7 w-7 text-[13px]' : size === 'lg' ? 'h-11 w-11 text-sm' : 'h-8 w-8 text-[13px]',
+        'inline-flex shrink-0 items-center justify-center rounded-full bg-[#EEE9FD] font-medium text-[#4B33B8]',
+        size === 'sm' ? 'h-9 w-9 text-[13px]' : size === 'lg' ? 'h-14 w-14 text-[18px]' : 'h-11 w-11 text-[15px]',
         className,
       )}
       aria-hidden
@@ -767,8 +767,8 @@ export function DL({ children, className, cols = 2 }: { children: ReactNode; cla
 export function DLItem({ label, children, className }: { label: ReactNode; children: ReactNode; className?: string }) {
   return (
     <div className={cn('min-w-0', className)}>
-      <dt className="text-[13px] font-semibold tracking-wide text-ink-500 uppercase">{label}</dt>
-      <dd className="mt-0.5 text-[15px] break-words text-ink-900">{children}</dd>
+      <dt className="text-[14px] text-ink-500">{label}</dt>
+      <dd className="mt-1 text-[16px] break-words text-ink-900">{children}</dd>
     </div>
   );
 }
@@ -788,15 +788,15 @@ export function SummaryTile({ label, value, tone = 'default', icon: Icon }: { la
     info: 'text-info-700',
   };
   return (
-    <div className="card flex items-center gap-3 px-4 py-3">
+    <div className="card flex items-center gap-4 px-5 py-5">
       {Icon ? (
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-ink-100 text-ink-600">
-          <Icon size={15} aria-hidden />
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-canvas text-ink-900">
+          <Icon size={19} strokeWidth={1.6} aria-hidden />
         </span>
       ) : null}
       <div className="min-w-0">
-        <div className="line-clamp-2 text-[13px] leading-tight font-semibold text-ink-500">{label}</div>
-        <div className={cn('mt-0.5 text-lg leading-tight font-extrabold tabular-nums', tones[tone])}>{value}</div>
+        <div className="line-clamp-2 text-[15px] leading-tight text-ink-600">{label}</div>
+        <div className={cn('mt-1 text-[28px] leading-none tracking-tight tabular-nums', tones[tone])}>{value}</div>
       </div>
     </div>
   );

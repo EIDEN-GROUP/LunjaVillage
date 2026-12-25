@@ -152,8 +152,8 @@ export default function HousekeepingPage() {
               )}
             >
               <span>
-                <span className="block text-[13px] font-bold tracking-wide text-ink-500 uppercase">{HOUSEKEEPING_STATUS_LABELS[s]}</span>
-                <span className={cn('block text-2xl leading-tight font-extrabold tabular-nums', style.text)}>{board.initialLoading ? '—' : counts[s]}</span>
+                <span className="block text-[13px] font-medium text-ink-500 ">{HOUSEKEEPING_STATUS_LABELS[s]}</span>
+                <span className={cn('block text-2xl leading-tight font-medium tabular-nums', style.text)}>{board.initialLoading ? '—' : counts[s]}</span>
               </span>
               <HousekeepingStatusBadge status={s} />
             </button>
@@ -173,7 +173,7 @@ export default function HousekeepingPage() {
           <section>
             <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <h2 className="text-[15px] font-bold tracking-tight text-ink-900">Unit board</h2>
+                <h2 className="text-[15px] font-medium tracking-tight text-ink-900">Unit board</h2>
                 <span className="text-xs text-ink-500">{units.length} of {data.units.length} units{date !== today ? ` · ${formatDate(date)}` : ''}</span>
               </div>
               <div className="flex items-center gap-2">
@@ -274,7 +274,7 @@ function UnitCard({ unit, canWrite, busy, onStatus }: { unit: HousekeepingUnitCa
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <div className="flex items-center gap-1.5">
-            <span className="text-[17px] leading-tight font-extrabold tracking-tight text-ink-900">{unit.code}</span>
+            <span className="text-[17px] leading-tight font-medium tracking-tight text-ink-900">{unit.code}</span>
             {unit.unitStatus !== 'active' ? <Badge tone="danger">{unit.unitStatus.replace(/_/g, ' ')}</Badge> : null}
           </div>
           <div className="mt-0.5 truncate text-xs text-ink-500">
@@ -295,7 +295,7 @@ function UnitCard({ unit, canWrite, busy, onStatus }: { unit: HousekeepingUnitCa
         {t ? (
           <>
             <div className="flex items-center justify-between gap-2">
-              <span className="font-bold text-ink-800">{TASK_TYPE_LABELS[t.taskType]}</span>
+              <span className="font-medium text-ink-800">{TASK_TYPE_LABELS[t.taskType]}</span>
               <PriorityBadge status={t.priority} />
             </div>
             <div className="mt-1 flex items-center justify-between gap-2 text-[13px] text-ink-500">
@@ -309,7 +309,7 @@ function UnitCard({ unit, canWrite, busy, onStatus }: { unit: HousekeepingUnitCa
       </div>
 
       {canWrite ? (
-        <label className="flex items-center gap-2 text-[13px] font-semibold text-ink-500">
+        <label className="flex items-center gap-2 text-[13px] font-medium text-ink-500">
           <span className="shrink-0">Set status</span>
           <Select
             value={unit.housekeepingStatus}
@@ -351,11 +351,11 @@ function TaskRow({
   return (
     <tr className="align-top hover:bg-primary-50/30">
       <td className="td">
-        <div className="font-extrabold text-ink-900">{task.unitCode}</div>
+        <div className="font-medium text-ink-900">{task.unitCode}</div>
         <div className="text-[13px] text-ink-500">{localized(task.unitTypeName)}</div>
       </td>
       <td className="td">
-        <div className="font-semibold text-ink-800">{TASK_TYPE_LABELS[task.taskType]}</div>
+        <div className="font-medium text-ink-800">{TASK_TYPE_LABELS[task.taskType]}</div>
         {task.reservationReference ? (
           <Link to={`/reservations/${task.reservationId}`} className="font-mono text-[13px] text-primary-700 hover:underline">{task.reservationReference}</Link>
         ) : null}
@@ -482,7 +482,7 @@ function AddTaskModal({
       }
     >
       <form id="add-task-form" onSubmit={submit} className="space-y-4" noValidate>
-        {error && Object.keys(fieldErrors).length === 0 ? <div role="alert" className="rounded-lg border border-danger-600/25 bg-danger-100/70 px-3 py-2 text-xs font-semibold text-danger-700">{error}</div> : null}
+        {error && Object.keys(fieldErrors).length === 0 ? <div role="alert" className="rounded-lg border border-danger-600/25 bg-danger-100/70 px-3 py-2 text-xs font-medium text-danger-700">{error}</div> : null}
         <Field label="Unit" error={fieldErrors.unitId} required>
           <Select value={unitId} onChange={(e) => setUnitId(e.target.value)} data-autofocus>
             <option value="">Select unit…</option>

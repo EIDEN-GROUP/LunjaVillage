@@ -106,16 +106,16 @@ function PoolRow({ p }: { p: AllocationPoolRow }) {
     <tr>
       <td className="td">
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-[14px] font-semibold text-ink-800">{p.channelName}</span>
+          <span className="text-[14px] font-medium text-ink-800">{p.channelName}</span>
           {p.isDirect ? <Badge tone="info">Vente directe</Badge> : null}
           {p.disconnected ? <Badge tone="danger">Déconnecté, transferts arrêtés</Badge> : null}
         </div>
         <div className="text-[13px] text-ink-400">{p.channelCode}</div>
       </td>
-      <td className="td text-right font-semibold tabular-nums text-ink-900">{p.allocated}</td>
+      <td className="td text-right font-medium tabular-nums text-ink-900">{p.allocated}</td>
       <td className="td text-right tabular-nums text-ink-700">{p.booked}</td>
       <td className="td text-right tabular-nums text-ink-700">{p.held}</td>
-      <td className="td text-right font-semibold tabular-nums text-ink-900">{p.free}</td>
+      <td className="td text-right font-medium tabular-nums text-ink-900">{p.free}</td>
       <td className="td text-right tabular-nums text-ink-700" title={p.isDirect ? 'Logements libres moins la réserve directe' : 'Logements libres qu\'on peut transférer'}>
         {p.transferable}
       </td>
@@ -124,7 +124,7 @@ function PoolRow({ p }: { p: AllocationPoolRow }) {
           <div className="h-1.5 w-24 overflow-hidden rounded-full bg-ink-100" role="presentation">
             <div className={cn('h-full rounded-full', LEVEL_BAR[p.level])} style={{ width: `${pct ?? 0}%` }} />
           </div>
-          <span className="text-[14px] font-semibold tabular-nums text-ink-700">{p.usagePercent === null ? (p.consumed > 0 ? '—' : '0%') : `${p.usagePercent}%`}</span>
+          <span className="text-[14px] font-medium tabular-nums text-ink-700">{p.usagePercent === null ? (p.consumed > 0 ? '—' : '0%') : `${p.usagePercent}%`}</span>
         </div>
         <div className="mt-0.5 text-[13px] text-ink-400">
           {p.consumed}/{p.allocated} used
@@ -275,7 +275,7 @@ function PlanModal({
 
         <div>
           <div className="mb-2 flex items-center justify-between">
-            <span className="text-[14px] font-bold tracking-wide text-ink-500 uppercase">Logements par canal (par nuit)</span>
+            <span className="text-[14px] font-medium text-ink-500 ">Logements par canal (par nuit)</span>
             <span className="text-[14px] text-ink-500">Total allocated: <strong className="tabular-nums text-ink-800">{total}</strong></span>
           </div>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -327,7 +327,7 @@ function PlanModal({
             (every channel sells from the same stock again). Click the confirm button again to proceed.
           </InfoNote>
         ) : null}
-        {error ? <div role="alert" className="rounded-lg border border-danger-600/25 bg-danger-100 px-3 py-2 text-[14px] font-semibold text-danger-700">{error}</div> : null}
+        {error ? <div role="alert" className="rounded-lg border border-danger-600/25 bg-danger-100 px-3 py-2 text-[14px] font-medium text-danger-700">{error}</div> : null}
       </div>
     </Modal>
   );
@@ -396,7 +396,7 @@ function ApproveModal({
     >
       <div className="space-y-4">
         <div className="rounded-xl border border-ink-200 bg-canvas/60 p-3 text-[14px] text-ink-700">
-          <div className="font-semibold text-ink-900">{localized(transfer.unitTypeName)} ({transfer.unitTypeCode})</div>
+          <div className="font-medium text-ink-900">{localized(transfer.unitTypeName)} ({transfer.unitTypeCode})</div>
           <div className="mt-1 flex flex-wrap items-center gap-1.5">
             <span>{transfer.fromChannelName}</span>
             <ArrowRight size={13} aria-hidden className="text-ink-400" />
@@ -412,7 +412,7 @@ function ApproveModal({
             {quantity} units is above the large-transfer threshold ({threshold}). {canConfirm ? 'Votre rôle peut valider les gros transferts.' : 'Seule la direction peut valider ce transfert.'}
           </InfoNote>
         ) : null}
-        {error ? <div role="alert" className="rounded-lg border border-danger-600/25 bg-danger-100 px-3 py-2 text-[14px] font-semibold text-danger-700">{error}</div> : null}
+        {error ? <div role="alert" className="rounded-lg border border-danger-600/25 bg-danger-100 px-3 py-2 text-[14px] font-medium text-danger-700">{error}</div> : null}
       </div>
     </Modal>
   );
@@ -459,7 +459,7 @@ function RejectModal({ transfer, onClose, onDone }: { transfer: AllocationTransf
       <Field label="Raison (facultatif)">
         <Input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="e.g. Direct pool needs the stock tonight" maxLength={280} disabled={busy} />
       </Field>
-      {error ? <div role="alert" className="mt-3 rounded-lg border border-danger-600/25 bg-danger-100 px-3 py-2 text-[14px] font-semibold text-danger-700">{error}</div> : null}
+      {error ? <div role="alert" className="mt-3 rounded-lg border border-danger-600/25 bg-danger-100 px-3 py-2 text-[14px] font-medium text-danger-700">{error}</div> : null}
     </Modal>
   );
 }
@@ -621,22 +621,22 @@ export default function AllocationPage() {
       {/* Summary tiles */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Card className="p-3.5">
-          <div className="text-[13px] font-bold tracking-wide text-ink-400 uppercase">Presque complet (7 nuits)</div>
-          <div className={cn('mt-1 text-2xl font-extrabold tabular-nums', criticalCount > 0 ? 'text-danger-700' : 'text-ink-900')}>{criticalCount}</div>
+          <div className="text-[13px] font-medium text-ink-400 ">Presque complet (7 nuits)</div>
+          <div className={cn('mt-1 text-2xl font-medium tabular-nums', criticalCount > 0 ? 'text-danger-700' : 'text-ink-900')}>{criticalCount}</div>
           <div className="text-[13px] text-ink-500">≥ {settings?.criticalPercent ?? 95}% rempli : arrêt des ventes ou transfert urgent</div>
         </Card>
         <Card className="p-3.5">
-          <div className="text-[13px] font-bold tracking-wide text-ink-400 uppercase">Transferts conseillés (7 nuits)</div>
-          <div className={cn('mt-1 text-2xl font-extrabold tabular-nums', suggestCount > 0 ? 'text-clay-600' : 'text-ink-900')}>{suggestCount}</div>
+          <div className="text-[13px] font-medium text-ink-400 ">Transferts conseillés (7 nuits)</div>
+          <div className={cn('mt-1 text-2xl font-medium tabular-nums', suggestCount > 0 ? 'text-clay-600' : 'text-ink-900')}>{suggestCount}</div>
           <div className="text-[13px] text-ink-500">≥ {settings?.suggestPercent ?? 85}% rempli, un autre canal a des logements libres</div>
         </Card>
         <Card className="p-3.5">
-          <div className="text-[13px] font-bold tracking-wide text-ink-400 uppercase">À valider</div>
-          <div className={cn('mt-1 text-2xl font-extrabold tabular-nums', pendingTransfers.length > 0 ? 'text-warn-700' : 'text-ink-900')}>{pendingTransfers.length}</div>
+          <div className="text-[13px] font-medium text-ink-400 ">À valider</div>
+          <div className={cn('mt-1 text-2xl font-medium tabular-nums', pendingTransfers.length > 0 ? 'text-warn-700' : 'text-ink-900')}>{pendingTransfers.length}</div>
           <div className="text-[13px] text-ink-500">Transferts proposés en attente</div>
         </Card>
         <Card className="p-3.5">
-          <div className="text-[13px] font-bold tracking-wide text-ink-400 uppercase">Transferts actifs</div>
+          <div className="text-[13px] font-medium text-ink-400 ">Transferts actifs</div>
           <div className="mt-2 flex items-center gap-2">
             <Toggle
               checked={settings?.transfersEnabled ?? true}
@@ -644,7 +644,7 @@ export default function AllocationPage() {
               label={settings?.transfersEnabled ? 'Transferts actifs, cliquez pour mettre en pause' : 'Transferts en pause, cliquez pour réactiver'}
               disabled={!canWrite || togglingKill || !settings}
             />
-            <span className={cn('text-[14px] font-semibold', settings?.transfersEnabled ? 'text-ink-800' : 'text-danger-700')}>
+            <span className={cn('text-[14px] font-medium', settings?.transfersEnabled ? 'text-ink-800' : 'text-danger-700')}>
               {settings?.transfersEnabled ? 'Actifs' : 'En pause'}
             </span>
           </div>
@@ -662,7 +662,7 @@ export default function AllocationPage() {
               <button
                 type="button"
                 onClick={() => setTypeFilter('')}
-                className="inline-flex items-center gap-1 rounded-full bg-primary-50 px-2.5 py-1 text-[13px] font-semibold text-primary-700 hover:bg-primary-100"
+                className="inline-flex items-center gap-1 rounded-full bg-primary-50 px-2.5 py-1 text-[13px] font-medium text-primary-700 hover:bg-primary-100"
               >
                 Catégorie filtrée <X size={12} aria-hidden /> effacer
               </button>
@@ -699,7 +699,7 @@ export default function AllocationPage() {
               <div key={t.unitTypeId} className="rounded-xl border border-ink-200/80 bg-white">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-ink-100 px-4 py-3">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-[16px] font-extrabold tracking-tight text-ink-900">{localized(t.unitTypeName)}</span>
+                    <span className="text-[16px] font-medium tracking-tight text-ink-900">{localized(t.unitTypeName)}</span>
                     <Badge tone="neutral">{t.unitTypeCode}</Badge>
                     {t.mode === 'allocated' ? <Badge tone="primary">Mode réparti</Badge> : <Badge tone="neutral">Stock commun</Badge>}
                     {t.overAllocated ? <Badge tone="danger">Trop réparti : moins de logements que prévu</Badge> : null}
@@ -758,13 +758,13 @@ export default function AllocationPage() {
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-1.5">
                       <Badge tone={s.level === 'critical' ? 'danger' : 'clay'}>{s.level === 'critical' ? 'Critical' : 'Transfert conseillé'}</Badge>
-                      <span className="text-[14px] font-semibold text-ink-800">{formatDate(s.date, { weekday: true })}</span>
+                      <span className="text-[14px] font-medium text-ink-800">{formatDate(s.date, { weekday: true })}</span>
                       <span className="text-[14px] text-ink-500">· {localized(s.unitTypeName)} ({s.unitTypeCode})</span>
                     </div>
                     <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[14px] text-ink-700">
-                      <span className="font-semibold">{s.fromChannelName}</span>
+                      <span className="font-medium">{s.fromChannelName}</span>
                       <ArrowRight size={12} aria-hidden className="text-ink-400" />
-                      <span className="font-semibold">{s.toChannelName}</span>
+                      <span className="font-medium">{s.toChannelName}</span>
                       <span className="text-ink-500">· move {s.quantity} unit(s) of the {s.fromAvailable} free</span>
                     </div>
                     <div className="text-[14px] text-ink-500">{s.message}</div>
@@ -830,22 +830,22 @@ export default function AllocationPage() {
                         <div className="text-ink-400">{t.createdByName ?? '—'}</div>
                       </td>
                       <td className="td">
-                        <div className="text-[14px] font-semibold text-ink-800">{localized(t.unitTypeName)}</div>
+                        <div className="text-[14px] font-medium text-ink-800">{localized(t.unitTypeName)}</div>
                         <div className="text-[13px] text-ink-400">{t.unitTypeCode}</div>
                       </td>
                       <td className="td text-[14px]">
-                        <span className="font-semibold text-ink-800">{t.fromChannelName}</span>
+                        <span className="font-medium text-ink-800">{t.fromChannelName}</span>
                         <ArrowRight size={11} aria-hidden className="mx-1 inline text-ink-400" />
-                        <span className="font-semibold text-ink-800">{t.toChannelName}</span>
+                        <span className="font-medium text-ink-800">{t.toChannelName}</span>
                         {t.note ? <div className="text-[13px] text-ink-400">{t.note}</div> : null}
                       </td>
                       <td className="td text-[14px] whitespace-nowrap text-ink-600 tabular-nums">
                         {formatDate(t.startDate)} → {formatDate(t.endDate)}
                         <div className="text-[13px] text-ink-400">{t.nights} night{t.nights === 1 ? '' : 's'}</div>
                       </td>
-                      <td className="td text-right font-semibold tabular-nums text-ink-900">
+                      <td className="td text-right font-medium tabular-nums text-ink-900">
                         {t.quantity}
-                        {needsManager ? <div className="text-[13px] font-semibold text-clay-600">important</div> : null}
+                        {needsManager ? <div className="text-[13px] font-medium text-clay-600">important</div> : null}
                       </td>
                       <td className="td">
                         <Badge tone={TRANSFER_STATUS_TONE[t.status]}>{ALLOCATION_TRANSFER_STATUS_LABELS[t.status]}</Badge>
@@ -859,12 +859,12 @@ export default function AllocationPage() {
                       <td className="td text-[14px] text-ink-500">
                         {t.approvedByName ? (
                           <>
-                            <div className="font-semibold text-ink-700">Applied by {t.approvedByName}</div>
+                            <div className="font-medium text-ink-700">Applied by {t.approvedByName}</div>
                             <div>{t.approvedAt ? relativeTime(t.approvedAt) : ''}</div>
                           </>
                         ) : t.rejectedByName ? (
                           <>
-                            <div className="font-semibold text-ink-700">Rejected by {t.rejectedByName}</div>
+                            <div className="font-medium text-ink-700">Rejected by {t.rejectedByName}</div>
                             {t.reason ? <div className="text-ink-500">“{t.reason}”</div> : null}
                           </>
                         ) : (

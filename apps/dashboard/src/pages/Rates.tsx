@@ -189,7 +189,7 @@ function PlansTab({ data, canWrite }: { data: ReturnType<typeof useAsync<RatePla
                 {(data.data ?? []).map((p) => (
                   <tr key={p.id} className="hover:bg-primary-50/30">
                     <td className="td">
-                      <div className="font-bold text-ink-900">{p.name.en || p.name.fr}</div>
+                      <div className="font-medium text-ink-900">{p.name.en || p.name.fr}</div>
                       <div className="font-mono text-[13px] text-ink-500">{p.code}</div>
                     </td>
                     <td className="td">{MEAL_PLAN_LABELS[p.mealPlan]}</td>
@@ -392,19 +392,19 @@ function CalendarTab({ unitTypes, plans, canWrite }: { unitTypes: UnitTypeAdmin[
                   title={canWrite ? 'Click to edit this day' : undefined}
                 >
                   <div className="flex items-baseline justify-between gap-1">
-                    <span className="text-[13px] font-bold tracking-wide text-ink-400 uppercase">{label}</span>
-                    <span className={cn('text-[13px] font-semibold tabular-nums', isToday ? 'text-primary-700' : 'text-ink-500')}>{formatDate(cell.date, { weekday: false })}</span>
+                    <span className="text-[13px] font-medium text-ink-400 ">{label}</span>
+                    <span className={cn('text-[13px] font-medium tabular-nums', isToday ? 'text-primary-700' : 'text-ink-500')}>{formatDate(cell.date, { weekday: false })}</span>
                   </div>
-                  <div className={cn('mt-1 text-[15px] font-extrabold tabular-nums', cell.closed ? 'text-ink-400 line-through' : 'text-ink-900')}>
+                  <div className={cn('mt-1 text-[15px] font-medium tabular-nums', cell.closed ? 'text-ink-400 line-through' : 'text-ink-900')}>
                     {formatMoney(cell.priceMinor)}
                   </div>
                   <div className="mt-1 flex flex-wrap items-center gap-1">
-                    {cell.isOverride ? <span className="rounded bg-clay-500/15 px-1.5 py-0.5 text-[13px] font-bold text-clay-600">override</span> : null}
-                    {cell.closed ? <span className="rounded bg-ink-200 px-1.5 py-0.5 text-[13px] font-bold text-ink-600">closed</span> : null}
-                    {cell.minStay && cell.minStay > 1 ? <span className="rounded bg-warn-100 px-1.5 py-0.5 text-[13px] font-bold text-warn-700">min {cell.minStay}n</span> : null}
-                    {cell.maxStay ? <span className="rounded bg-ink-100 px-1.5 py-0.5 text-[13px] font-bold text-ink-600">max {cell.maxStay}n</span> : null}
-                    {cell.closedToArrival ? <span className="rounded bg-ink-100 px-1.5 py-0.5 text-[13px] font-bold text-ink-600">CTA</span> : null}
-                    {cell.closedToDeparture ? <span className="rounded bg-ink-100 px-1.5 py-0.5 text-[13px] font-bold text-ink-600">CTD</span> : null}
+                    {cell.isOverride ? <span className="rounded bg-clay-500/15 px-1.5 py-0.5 text-[13px] font-medium text-clay-600">override</span> : null}
+                    {cell.closed ? <span className="rounded bg-ink-200 px-1.5 py-0.5 text-[13px] font-medium text-ink-600">closed</span> : null}
+                    {cell.minStay && cell.minStay > 1 ? <span className="rounded bg-warn-100 px-1.5 py-0.5 text-[13px] font-medium text-warn-700">min {cell.minStay}n</span> : null}
+                    {cell.maxStay ? <span className="rounded bg-ink-100 px-1.5 py-0.5 text-[13px] font-medium text-ink-600">max {cell.maxStay}n</span> : null}
+                    {cell.closedToArrival ? <span className="rounded bg-ink-100 px-1.5 py-0.5 text-[13px] font-medium text-ink-600">CTA</span> : null}
+                    {cell.closedToDeparture ? <span className="rounded bg-ink-100 px-1.5 py-0.5 text-[13px] font-medium text-ink-600">CTD</span> : null}
                   </div>
                 </button>
               );
@@ -698,10 +698,10 @@ function PromotionsTab({ data, canWrite }: { data: ReturnType<typeof useAsync<Pr
                 {(data.data ?? []).map((p) => (
                   <tr key={p.id} className="hover:bg-primary-50/30">
                     <td className="td">
-                      <div className="font-mono text-[15px] font-bold text-ink-900">{p.code}</div>
+                      <div className="font-mono text-[15px] font-medium text-ink-900">{p.code}</div>
                       <div className="text-[13px] text-ink-500">{p.name}</div>
                     </td>
-                    <td className="td font-semibold">{p.discountType === 'percent' ? `${p.discountValue}%` : formatMoney(p.discountValue)}</td>
+                    <td className="td font-medium">{p.discountType === 'percent' ? `${p.discountValue}%` : formatMoney(p.discountValue)}</td>
                     <td className="td text-xs text-ink-600">
                       {p.validFrom || p.validTo ? `${p.validFrom ? formatDate(p.validFrom) : 'Any'} → ${p.validTo ? formatDate(p.validTo) : 'Any'}` : 'Always valid'}
                     </td>

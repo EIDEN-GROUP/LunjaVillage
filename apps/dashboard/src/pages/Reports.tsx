@@ -104,12 +104,12 @@ export default function ReportsPage() {
           </div>
 
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-6">
-            <Card className="p-3"><div className="text-[13px] font-bold tracking-wide text-ink-400 uppercase">Bookings created</div><div className="mt-1 text-xl font-extrabold tabular-nums text-ink-900">{data.kpis.bookings}</div></Card>
-            <Card className="p-3"><div className="text-[13px] font-bold tracking-wide text-ink-400 uppercase">Cancelled</div><div className="mt-1 text-xl font-extrabold tabular-nums text-ink-900">{data.kpis.cancelled}</div><div className="text-[13px] text-ink-500">{data.kpis.cancellationPercent}% of bookings</div></Card>
-            <Card className="p-3"><div className="text-[13px] font-bold tracking-wide text-ink-400 uppercase">No-shows</div><div className="mt-1 text-xl font-extrabold tabular-nums text-ink-900">{data.kpis.noShows}</div></Card>
-            <Card className="p-3"><div className="text-[13px] font-bold tracking-wide text-ink-400 uppercase">Avg lead time</div><div className="mt-1 text-xl font-extrabold tabular-nums text-ink-900">{data.kpis.avgLeadTimeDays} d</div><div className="text-[13px] text-ink-500">booking → arrival</div></Card>
-            <Card className="p-3"><div className="text-[13px] font-bold tracking-wide text-ink-400 uppercase">Avg length of stay</div><div className="mt-1 text-xl font-extrabold tabular-nums text-ink-900">{data.kpis.avgLengthOfStay} n</div><div className="text-[13px] text-ink-500">arrivals in period</div></Card>
-            <Card className="p-3"><div className="text-[13px] font-bold tracking-wide text-ink-400 uppercase">Period</div><div className="mt-1 text-[15px] font-extrabold text-ink-900">{formatDate(period.from, { weekday: false })} → {formatDate(period.to, { weekday: false })}</div><div className="text-[13px] text-ink-500">{formatDate(period.from, { year: true, weekday: false })}</div></Card>
+            <Card className="p-3"><div className="text-[13px] font-medium text-ink-400 ">Bookings created</div><div className="mt-1 text-xl font-medium tabular-nums text-ink-900">{data.kpis.bookings}</div></Card>
+            <Card className="p-3"><div className="text-[13px] font-medium text-ink-400 ">Cancelled</div><div className="mt-1 text-xl font-medium tabular-nums text-ink-900">{data.kpis.cancelled}</div><div className="text-[13px] text-ink-500">{data.kpis.cancellationPercent}% of bookings</div></Card>
+            <Card className="p-3"><div className="text-[13px] font-medium text-ink-400 ">No-shows</div><div className="mt-1 text-xl font-medium tabular-nums text-ink-900">{data.kpis.noShows}</div></Card>
+            <Card className="p-3"><div className="text-[13px] font-medium text-ink-400 ">Avg lead time</div><div className="mt-1 text-xl font-medium tabular-nums text-ink-900">{data.kpis.avgLeadTimeDays} d</div><div className="text-[13px] text-ink-500">booking → arrival</div></Card>
+            <Card className="p-3"><div className="text-[13px] font-medium text-ink-400 ">Avg length of stay</div><div className="mt-1 text-xl font-medium tabular-nums text-ink-900">{data.kpis.avgLengthOfStay} n</div><div className="text-[13px] text-ink-500">arrivals in period</div></Card>
+            <Card className="p-3"><div className="text-[13px] font-medium text-ink-400 ">Period</div><div className="mt-1 text-[15px] font-medium text-ink-900">{formatDate(period.from, { weekday: false })} → {formatDate(period.to, { weekday: false })}</div><div className="text-[13px] text-ink-500">{formatDate(period.from, { year: true, weekday: false })}</div></Card>
           </div>
 
           <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
@@ -159,12 +159,12 @@ export default function ReportsPage() {
                   <tbody>
                     {data.revenueByChannel.map((c) => (
                       <tr key={c.channelCode}>
-                        <td className="td font-semibold text-ink-900">{c.channelName}<div className="font-mono text-[13px] font-normal text-ink-500">{c.channelCode}</div></td>
+                        <td className="td font-medium text-ink-900">{c.channelName}<div className="font-mono text-[13px] font-normal text-ink-500">{c.channelCode}</div></td>
                         <td className="td text-right tabular-nums">{c.bookings}</td>
                         <td className="td text-right tabular-nums">{c.roomNights}</td>
-                        <td className="td text-right font-semibold tabular-nums">{formatMoney(c.roomRevenueMinor, data.currency)}</td>
+                        <td className="td text-right font-medium tabular-nums">{formatMoney(c.roomRevenueMinor, data.currency)}</td>
                         <td className="td text-right tabular-nums text-ink-600">{formatMoney(c.commissionMinor, data.currency)}</td>
-                        <td className="td text-right font-semibold tabular-nums text-success-700">{formatMoney(c.netRevenueMinor, data.currency)}</td>
+                        <td className="td text-right font-medium tabular-nums text-success-700">{formatMoney(c.netRevenueMinor, data.currency)}</td>
                         <td className="td text-right tabular-nums">{c.sharePercent}%</td>
                       </tr>
                     ))}
@@ -178,7 +178,7 @@ export default function ReportsPage() {
                 {EXPORTS.map((x) => (
                   <div key={x.id} className="rounded-xl border border-ink-200 p-3">
                     <div className="flex items-center justify-between gap-2">
-                      <div className="text-[15px] font-bold text-ink-900">{x.label}</div>
+                      <div className="text-[15px] font-medium text-ink-900">{x.label}</div>
                       <Button size="sm" icon={Download} disabled={!canExport} loading={exporting === x.id} onClick={() => void doExport(x.id)}>CSV</Button>
                     </div>
                     <p className="mt-1 text-[14px] leading-snug text-ink-500">{x.hint}</p>
@@ -198,10 +198,10 @@ export default function ReportsPage() {
                   <tbody>
                     {data.revenueByUnitType.map((t) => (
                       <tr key={t.unitTypeId}>
-                        <td className="td font-semibold text-ink-900">{localized(t.name)}<div className="font-mono text-[13px] font-normal text-ink-500">{t.code}</div></td>
+                        <td className="td font-medium text-ink-900">{localized(t.name)}<div className="font-mono text-[13px] font-normal text-ink-500">{t.code}</div></td>
                         <td className="td text-right tabular-nums">{t.bookings}</td>
                         <td className="td text-right tabular-nums">{t.roomNights}</td>
-                        <td className="td text-right font-semibold tabular-nums">{formatMoney(t.roomRevenueMinor, data.currency)}</td>
+                        <td className="td text-right font-medium tabular-nums">{formatMoney(t.roomRevenueMinor, data.currency)}</td>
                         <td className="td text-right tabular-nums">{formatMoney(t.adrMinor, data.currency)}</td>
                       </tr>
                     ))}
@@ -219,9 +219,9 @@ export default function ReportsPage() {
                   <tbody>
                     {data.revenueByRatePlan.map((r) => (
                       <tr key={r.ratePlanCode}>
-                        <td className="td font-semibold text-ink-900">{localized(r.name)}<div className="font-mono text-[13px] font-normal text-ink-500">{r.ratePlanCode}</div></td>
+                        <td className="td font-medium text-ink-900">{localized(r.name)}<div className="font-mono text-[13px] font-normal text-ink-500">{r.ratePlanCode}</div></td>
                         <td className="td text-right tabular-nums">{r.bookings}</td>
-                        <td className="td text-right font-semibold tabular-nums">{formatMoney(r.revenueMinor, data.currency)}</td>
+                        <td className="td text-right font-medium tabular-nums">{formatMoney(r.revenueMinor, data.currency)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -234,7 +234,7 @@ export default function ReportsPage() {
             <dl className="grid grid-cols-1 gap-x-6 gap-y-2.5 text-[14px] md:grid-cols-2">
               {Object.entries(data.definitions).map(([key, text]) => (
                 <div key={key} className="border-b border-ink-100 pb-2">
-                  <dt className="font-bold text-ink-800">{key.replace(/([A-Z])/g, ' $1').replace(/^./, (c) => c.toUpperCase())}</dt>
+                  <dt className="font-medium text-ink-800">{key.replace(/([A-Z])/g, ' $1').replace(/^./, (c) => c.toUpperCase())}</dt>
                   <dd className="mt-0.5 leading-snug text-ink-500">{text}</dd>
                 </div>
               ))}

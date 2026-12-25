@@ -96,7 +96,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                   <Icon size={14} aria-hidden />
                 </span>
                 <div className="min-w-0 flex-1 pt-0.5">
-                  <p className="text-[15px] leading-snug font-bold text-ink-900">{t.message}</p>
+                  <p className="text-[15px] leading-snug font-medium text-ink-900">{t.message}</p>
                   {t.description ? <p className="mt-0.5 text-xs leading-snug break-words text-ink-500">{t.description}</p> : null}
                 </div>
                 <button type="button" onClick={() => dismiss(t.id)} className="rounded-md p-1 text-ink-400 hover:bg-ink-100 hover:text-ink-700" aria-label="Fermer l'alerte">
@@ -218,7 +218,7 @@ export function Modal({ open, onClose, title, description, children, footer, siz
       >
         <header className="flex items-start justify-between gap-3 border-b border-ink-200/70 px-5 py-4">
           <div className="min-w-0">
-            <h2 id={titleId} className="text-[15px] font-extrabold tracking-tight text-ink-900">
+            <h2 id={titleId} className="text-[15px] font-medium tracking-tight text-ink-900">
               {title}
             </h2>
             {description ? <p className="mt-0.5 text-xs text-ink-500">{description}</p> : null}
@@ -264,7 +264,7 @@ export function Drawer({ open, onClose, title, description, children, footer, si
       >
         <header className="flex items-start justify-between gap-3 border-b border-ink-200/70 px-5 py-4">
           <div className="min-w-0">
-            <h2 id={titleId} className="text-[16px] font-extrabold tracking-tight text-ink-900">
+            <h2 id={titleId} className="text-[16px] font-medium tracking-tight text-ink-900">
               {title}
             </h2>
             {description ? <p className="mt-0.5 text-xs text-ink-500">{description}</p> : null}

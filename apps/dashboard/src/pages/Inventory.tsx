@@ -229,7 +229,7 @@ function UnitTypesTab({
             {types.map((t) => (
               <tr key={t.id} className="hover:bg-primary-50/30">
                 <td className="td">
-                  <div className="font-bold text-ink-900">{localized(t.name)}</div>
+                  <div className="font-medium text-ink-900">{localized(t.name)}</div>
                   <div className="text-[13px] text-ink-500"><span className="font-mono">{t.code}</span> · {t.slug} · {t.sizeSqm ? `${t.sizeSqm} m² · ` : ''}{t.bedrooms} bd</div>
                   <div className="mt-0.5 line-clamp-1 max-w-[320px] text-[13px] text-ink-400">{localized(t.shortDesc)}</div>
                 </td>
@@ -237,7 +237,7 @@ function UnitTypesTab({
                   <div className="text-ink-800">{t.capacityAdults} adults · {t.capacityChildren} children</div>
                   <div className="text-[13px] text-ink-500">max {t.maxOccupancy} guests · {t.allocationMode}</div>
                 </td>
-                <td className="td text-right font-bold text-ink-900 tabular-nums">{formatMoney(t.baseRateMinor, currency)}</td>
+                <td className="td text-right font-medium text-ink-900 tabular-nums">{formatMoney(t.baseRateMinor, currency)}</td>
                 <td className="td text-right tabular-nums">{formatMoney(t.extraAdultMinor, currency)}</td>
                 <td className="td">
                   <div className="flex flex-wrap items-center gap-1">
@@ -342,7 +342,7 @@ function EditUnitTypeDrawer({ type, currency, onClose, onSaved }: { type: UnitTy
       }
     >
       <form id="edit-unit-type-form" onSubmit={submit} className="space-y-5" noValidate>
-        {error && Object.keys(fieldErrors).length === 0 ? <div role="alert" className="rounded-lg border border-danger-600/25 bg-danger-100/70 px-3 py-2 text-xs font-semibold text-danger-700">{error}</div> : null}
+        {error && Object.keys(fieldErrors).length === 0 ? <div role="alert" className="rounded-lg border border-danger-600/25 bg-danger-100/70 px-3 py-2 text-xs font-medium text-danger-700">{error}</div> : null}
         <div className="grid gap-3 sm:grid-cols-3">
           <Field label="Name (FR)" error={fieldErrors.nameFr} required><Input value={nameFr} onChange={(e) => setNameFr(e.target.value)} invalid={!!fieldErrors.nameFr} data-autofocus /></Field>
           <Field label="Name (EN)" error={fieldErrors.nameEn} required><Input value={nameEn} onChange={(e) => setNameEn(e.target.value)} invalid={!!fieldErrors.nameEn} /></Field>
@@ -480,7 +480,7 @@ function UnitsTab({
                 {rows.map((u) => (
                   <tr key={u.id} className="hover:bg-primary-50/30">
                     <td className="td">
-                      <div className="text-[16px] font-extrabold text-ink-900">{u.code}</div>
+                      <div className="text-[16px] font-medium text-ink-900">{u.code}</div>
                       {u.viewName ? <div className="text-[13px] text-ink-500">{u.viewName}</div> : null}
                     </td>
                     <td className="td">
@@ -497,7 +497,7 @@ function UnitsTab({
                     <td className="td">
                       {u.currentStay ? (
                         <>
-                          <Link to={`/reservations/${u.currentStay.reservationId}`} className="font-mono text-xs font-bold text-primary-700 hover:underline">{u.currentStay.reference}</Link>
+                          <Link to={`/reservations/${u.currentStay.reservationId}`} className="font-mono text-xs font-medium text-primary-700 hover:underline">{u.currentStay.reference}</Link>
                           <div className="text-[13px] text-ink-600">{u.currentStay.guestName}</div>
                           <div className="text-[13px] text-ink-500 tabular-nums">{formatDate(u.currentStay.checkIn)} → {formatDate(u.currentStay.checkOut)}</div>
                         </>
@@ -584,7 +584,7 @@ function EditUnitDrawer({ unit, onClose, onSaved }: { unit: UnitAdmin; onClose: 
       }
     >
       <form id="edit-unit-form" onSubmit={submit} className="space-y-4" noValidate>
-        {error && Object.keys(fieldErrors).length === 0 ? <div role="alert" className="rounded-lg border border-danger-600/25 bg-danger-100/70 px-3 py-2 text-xs font-semibold text-danger-700">{error}</div> : null}
+        {error && Object.keys(fieldErrors).length === 0 ? <div role="alert" className="rounded-lg border border-danger-600/25 bg-danger-100/70 px-3 py-2 text-xs font-medium text-danger-700">{error}</div> : null}
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label="Unit status" error={fieldErrors.status} hint="Only Active units are sellable.">
             <Select value={status} onChange={(e) => setStatus(e.target.value as UnitStatus)} data-autofocus>
@@ -607,7 +607,7 @@ function EditUnitDrawer({ unit, onClose, onSaved }: { unit: UnitAdmin; onClose: 
           <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={3} maxLength={1000} />
         </Field>
         {unit.currentStay ? (
-          <InfoNote tone="warn">This unit is currently linked to <Link to={`/reservations/${unit.currentStay.reservationId}`} className="font-bold underline">{unit.currentStay.reference}</Link> ({unit.currentStay.guestName}). Changing its status to out of order does not move the reservation.</InfoNote>
+          <InfoNote tone="warn">This unit is currently linked to <Link to={`/reservations/${unit.currentStay.reservationId}`} className="font-medium underline">{unit.currentStay.reference}</Link> ({unit.currentStay.guestName}). Changing its status to out of order does not move the reservation.</InfoNote>
         ) : null}
       </form>
     </Drawer>
@@ -675,9 +675,9 @@ function BlocksTab({
                   const tone = n.available <= 0 ? 'border-danger-600/30 bg-danger-100/70 text-danger-700' : ratio <= 0.34 ? 'border-warn-600/30 bg-warn-100/70 text-warn-700' : 'border-success-500/25 bg-success-100/50 text-success-700';
                   return (
                     <div key={n.date} className={cn('min-w-[74px] flex-1 rounded-lg border px-2 py-1.5 text-center', tone)} title={`${n.date}: ${n.available} available of ${previewRow.totalUnits} · booked ${n.booked} · held ${n.held} · blocked ${n.blocked}`}>
-                      <div className="text-[13px] font-bold uppercase opacity-80">{formatDate(n.date).replace(/^\w+ /, '')}</div>
-                      <div className="text-lg leading-tight font-extrabold tabular-nums">{n.available}</div>
-                      <div className="text-[13px] font-semibold opacity-80">of {previewRow.totalUnits}</div>
+                      <div className="text-[13px] font-medium opacity-80">{formatDate(n.date).replace(/^\w+ /, '')}</div>
+                      <div className="text-lg leading-tight font-medium tabular-nums">{n.available}</div>
+                      <div className="text-[13px] font-medium opacity-80">of {previewRow.totalUnits}</div>
                     </div>
                   );
                 })}
@@ -699,7 +699,7 @@ function BlocksTab({
         title={`Availability blocks${list.data ? ` (${rows.length})` : ''}`}
         subtitle={`Unit-level or whole-type holds. Currency ${currency}.`}
         action={
-          <label className="inline-flex items-center gap-2 text-xs font-semibold text-ink-600">
+          <label className="inline-flex items-center gap-2 text-xs font-medium text-ink-600">
             <input type="checkbox" checked={includePast} onChange={(e) => setIncludePast(e.target.checked)} className="h-3.5 w-3.5 accent-[#0f6b78]" />
             Include past blocks
           </label>
@@ -730,11 +730,11 @@ function BlocksTab({
                   return (
                     <tr key={b.id} className={cn('hover:bg-primary-50/30', past && 'opacity-60')}>
                       <td className="td">
-                        <div className="font-bold text-ink-900">{localized(b.unitTypeName)}</div>
+                        <div className="font-medium text-ink-900">{localized(b.unitTypeName)}</div>
                         <div className="text-[13px] text-ink-500">{b.unitCode ? `Unit ${b.unitCode}` : 'Whole unit type'}</div>
                       </td>
                       <td className="td whitespace-nowrap tabular-nums">
-                        <div className="font-semibold text-ink-800">{formatDate(b.startDate)} → {formatDate(b.endDate, { year: true })}</div>
+                        <div className="font-medium text-ink-800">{formatDate(b.startDate)} → {formatDate(b.endDate, { year: true })}</div>
                         <div className="text-[13px] text-ink-500">{b.endDate <= today ? 'Ended' : b.startDate <= today ? 'Active now' : 'Upcoming'}</div>
                       </td>
                       <td className="td"><Badge tone={b.kind === 'out_of_order' ? 'danger' : b.kind === 'maintenance' ? 'warn' : 'violet'} dot>{BLOCK_KIND_LABELS[b.kind] ?? b.kind}</Badge></td>
@@ -829,7 +829,7 @@ function NewBlockModal({ types, today, onClose, onCreated }: { types: UnitTypeAd
       }
     >
       <form id="new-block-form" onSubmit={submit} className="space-y-4" noValidate>
-        {error && Object.keys(fieldErrors).length === 0 ? <div role="alert" className="rounded-lg border border-danger-600/25 bg-danger-100/70 px-3 py-2 text-xs font-semibold text-danger-700">{error}</div> : null}
+        {error && Object.keys(fieldErrors).length === 0 ? <div role="alert" className="rounded-lg border border-danger-600/25 bg-danger-100/70 px-3 py-2 text-xs font-medium text-danger-700">{error}</div> : null}
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label="Unit type" error={fieldErrors.unitTypeId} required>
             <Select value={unitTypeId} onChange={(e) => { setUnitTypeId(e.target.value); setUnitId(''); }} data-autofocus>
