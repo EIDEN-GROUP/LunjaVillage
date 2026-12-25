@@ -230,6 +230,7 @@ export function HighlightOverlay() {
   }, [hl, g]);
 
   if (!hl) return null;
+  const hpos = placeCard(hl.target ? rect : null);
   return (
     <Spotlight rect={hl.target ? rect : null} onDismiss={g.clearHighlight}>
       <div
@@ -238,10 +239,12 @@ export function HighlightOverlay() {
         aria-modal="true"
         aria-label={hl.title}
         dir={g.dir}
-        className="fixed bottom-4 left-1/2 z-10 w-[min(520px,calc(100vw-1.5rem))] -translate-x-1/2 rounded-2xl bg-white p-4 shadow-2xl ring-1 ring-ink-900/10 sm:bottom-6"
+        className="fixed z-10 w-[min(400px,calc(100vw-1.5rem))] rounded-[24px] bg-white p-5 shadow-2xl"
+        style={hpos.style}
       >
+        {hpos.arrow ? <span aria-hidden className="absolute h-4 w-4 rotate-45 bg-white" style={hpos.arrow} /> : null}
         <div className="flex items-start justify-between gap-2">
-          <h2 className="text-[15px] leading-snug font-extrabold tracking-tight text-ink-900">{hl.title}</h2>
+          <h2 className="font-display text-[30px] leading-none uppercase text-ink-900">{hl.title}</h2>
           <button
             type="button"
             onClick={g.clearHighlight}
@@ -251,7 +254,7 @@ export function HighlightOverlay() {
             <X size={15} aria-hidden />
           </button>
         </div>
-        <div className="scroll-thin mt-2 max-h-[42vh] overflow-y-auto text-[15px] leading-relaxed whitespace-pre-line text-ink-700">{hl.text}</div>
+        <div className="scroll-thin mt-3 max-h-[42vh] overflow-y-auto text-[16px] leading-relaxed whitespace-pre-line text-ink-700">{hl.text}</div>
         <div className="mt-3 flex justify-end">
           <Button size="sm" variant="primary" onClick={g.clearHighlight}>
             {g.t.gotIt}
