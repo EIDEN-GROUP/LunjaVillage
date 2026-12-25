@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { CalendarCheck2, CalendarDays, CalendarX2, ChevronLeft, ChevronRight, Inbox, List, LogIn, Wallet } from 'lucide-react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { CalendarCheck2, CalendarX2, ChevronLeft, ChevronRight, Inbox, LogIn, Wallet } from 'lucide-react';
 import type { AllocationBoard, ReservationSummary } from '@lunja/contracts';
 import { api, apiList } from '../lib/api';
 import { addDays, formatDate, formatMoney, localized, todayInTz } from '../lib/format';
@@ -55,14 +55,7 @@ export default function ChannelPanelPage() {
   const navigate = useNavigate();
   const today = todayInTz(user?.property.timezone);
   const [view, setView] = useState<View>('upcoming');
-  const [params, setParams] = useSearchParams();
-  const mode = params.get('vue') === 'calendrier' ? 'calendar' : 'list';
-  const setMode = (m: 'list' | 'calendar') => {
-    const next = new URLSearchParams(params);
-    if (m === 'calendar') next.set('vue', 'calendrier');
-    else next.delete('vue');
-    setParams(next, { replace: true });
-  };
+
 
   const upcoming = useAsync(
     () =>
@@ -125,7 +118,7 @@ export default function ChannelPanelPage() {
         {(Object.keys(CHANNEL_PANELS) as ChannelPanelKey[]).map((k) => (
           <Link
             key={k}
-            to={`/canaux/${k}${mode === 'calendar' ? '?vue=calendrier' : ''}`}
+            to={`/canaux/${k}`}
             aria-current={k === key ? 'page' : undefined}
             className={`inline-flex h-12 items-center gap-2.5 rounded-full px-5 text-[16px] font-medium transition-colors ${
               k === key ? 'bg-ink-900 text-white' : 'bg-white text-ink-800 hover:bg-ink-100'
@@ -180,38 +173,6 @@ export default function ChannelPanelPage() {
         </div>
       </div>
 
-      <div className="inline-flex rounded-full bg-white p-1.5" role="tablist" aria-label="Affichage">
-        {(
-          [
-            ['list', 'Réservations', List],
-            ['calendar', 'Calendrier', CalendarDays],
-          ] as const
-        ).map(([m, label, Icon]) => (
-          <button
-            key={m}
-            type="button"
-            role="tab"
-            aria-selected={mode === m}
-            onClick={() => setMode(m)}
-            className={`inline-flex h-11 items-center gap-2 rounded-full px-5 text-[16px] font-medium transition-colors ${
-              mode === m ? 'bg-[#C9BBF7] text-ink-900' : 'text-ink-700 hover:bg-canvas'
-            }`}
-          >
-            <Icon size={18} aria-hidden /> {label}
-          </button>
-        ))}
-      </div>
-
-      {mode === 'calendar' ? (
-        <ChannelCalendar
-          name={cfg.name}
-          tint={cfg.tint}
-          pool={cfg.pool}
-          today={today}
-          bookings={[...(upcoming.data?.data ?? []), ...(past.data?.data ?? [])]}
-          onOpen={(id) => navigate(`/reservations/${id}`)}
-        />
-      ) : (
       <SectionCard
         title={`Réservations ${key === 'site' ? 'du site' : `de ${cfg.name}`}`}
         action={
@@ -284,7 +245,6 @@ export default function ChannelPanelPage() {
           </ul>
         )}
       </SectionCard>
-      )}
     </div>
   );
 }
@@ -303,7 +263,7 @@ function Stat({ icon: Icon, label, value, small }: { icon: typeof Inbox; label: 
   );
 }
 
-function ChannelMark({ k, size }: { k: ChannelPanelKey; size: number }) {
+export function ChannelMark({ k, size }: { k: ChannelPanelKey; size: number }) {
   if (k === 'booking') return <BookingLogo size={size} />;
   if (k === 'expedia') return <ExpediaLogo size={size} />;
   return (
@@ -441,5 +401,27 @@ function ChannelCalendar({
         <span className="flex items-center gap-2"><span className="h-4 w-4 rounded ring-2 ring-ink-900" /> Aujourd’hui</span>
       </div>
     </SectionCard>
+  );
+}
+
+/** The calendar of one channel, loading its own bookings (used on the Calendrier page). */
+export function ChannelCalendarFor({ k }: { k: ChannelPanelKey }) {
+  const cfg = CHANNEL_PANELS[k];
+  const user = useSessionUser();
+  const navigate = useNavigate();
+  const today = todayInTz(user?.property.timezone);
+  const list = useAsync(
+    () => apiList<ReservationSummary[]>('/reservations', { query: { channel: cfg.code, sort: 'checkin_asc', pageSize: 100 } }),
+    [cfg.code],
+  );
+  return (
+    <ChannelCalendar
+      name={cfg.name}
+      tint={cfg.tint}
+      pool={cfg.pool}
+      today={today}
+      bookings={list.data?.data ?? []}
+      onOpen={(id) => navigate(`/reservations/${id}`)}
+    />
   );
 }

@@ -1,6 +1,5 @@
-import { Link } from 'react-router-dom';
-import { Globe } from 'lucide-react';
-import { BookingLogo, ExpediaLogo } from '../components/ChannelLogos';
+import { useSearchParams } from 'react-router-dom';
+import { ChannelCalendarFor, ChannelMark } from './ChannelPanel';
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { CalendarPlus, ChevronLeft, ChevronRight, CalendarRange } from 'lucide-react';
@@ -39,6 +38,15 @@ export default function CalendarPage() {
   const navigate = useNavigate();
   const today = todayInTz(user.property.timezone);
   const [from, setFrom] = useState(today);
+  const [params, setParams] = useSearchParams();
+  const raw = params.get('canal');
+  const canal = (raw === 'site' || raw === 'booking' || raw === 'expedia' ? raw : 'tous') as 'tous' | 'site' | 'booking' | 'expedia';
+  const setCanal = (k: string) => {
+    const next = new URLSearchParams(params);
+    if (k === 'tous') next.delete('canal');
+    else next.set('canal', k);
+    setParams(next, { replace: true });
+  };
   const [drawerOpen, setDrawerOpen] = useState(false);
   const to = addDays(from, RANGE_DAYS - 1);
 
@@ -54,24 +62,39 @@ export default function CalendarPage() {
   return (
     <div>
       <PageHeader
-        title="Calendrier, tous canaux"
-        subtitle="Deux semaines d'un coup d'œil : occupation, arrivées et départs par logement."
-        actions={
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[15px] text-ink-600">Calendrier par canal :</span>
-            <Link to="/canaux/site?vue=calendrier" className="inline-flex h-11 items-center gap-2 rounded-full bg-white px-4 text-[15px] font-medium text-ink-800 hover:bg-ink-100">
-              <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#C9BBF7]"><Globe size={14} aria-hidden /></span> Site web
-            </Link>
-            <Link to="/canaux/booking?vue=calendrier" className="inline-flex h-11 items-center gap-2 rounded-full bg-white px-4 text-[15px] font-medium text-ink-800 hover:bg-ink-100">
-              <BookingLogo size={22} /> Booking.com
-            </Link>
-            <Link to="/canaux/expedia?vue=calendrier" className="inline-flex h-11 items-center gap-2 rounded-full bg-white px-4 text-[15px] font-medium text-ink-800 hover:bg-ink-100">
-              <ExpediaLogo size={22} /> Expedia
-            </Link>
-          </div>
-        }
+        title="Calendrier"
+        subtitle="Un calendrier par canal, ou tous ensemble."
       />
 
+      <div className="scroll-thin mb-5 flex gap-2 overflow-x-auto" role="tablist" aria-label="Canal">
+        {(
+          [
+            ['tous', 'Tous les canaux'],
+            ['site', 'Site web'],
+            ['booking', 'Booking.com'],
+            ['expedia', 'Expedia'],
+          ] as const
+        ).map(([k, label]) => (
+          <button
+            key={k}
+            type="button"
+            role="tab"
+            aria-selected={canal === k}
+            onClick={() => setCanal(k)}
+            className={`inline-flex h-12 shrink-0 items-center gap-2.5 rounded-full px-5 text-[16px] font-medium transition-colors ${
+              canal === k ? 'bg-ink-900 text-white' : 'bg-white text-ink-800 hover:bg-ink-100'
+            }`}
+          >
+            {k === 'tous' ? <CalendarRange size={20} aria-hidden /> : <ChannelMark k={k} size={22} />}
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {canal !== 'tous' ? (
+        <ChannelCalendarFor k={canal} />
+      ) : (
+      <>
       <Card className="mb-4 flex flex-wrap items-center justify-between gap-2 p-3">
         <div className="flex items-center gap-1.5">
           <Button size="sm" icon={ChevronLeft} onClick={() => setFrom(addDays(from, -RANGE_DAYS))}>Précédent</Button>
@@ -217,6 +240,8 @@ export default function CalendarPage() {
       )}
 
       <NewReservationDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} initialCheckIn={from >= today ? from : today} />
+      </>
+      )}
     </div>
   );
 }
