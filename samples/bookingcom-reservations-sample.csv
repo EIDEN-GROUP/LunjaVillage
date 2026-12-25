@@ -4,4 +4,4 @@ Booking number,Booked on,Status,Guest name,Guest e-mail,Guest phone,Check-in,Che
 4829173656,2026-12-01 09:15:00,ok,Lena Hoffmann,lena.hoffmann@example.test,+49 151 23456789,2027-02-03,2027-02-07,Bungalow-Sea View,Half board,4,0,1,"MAD 10,860.00",MAD,"MAD 1,629.00"
 4829173657,2026-12-02 11:20:00,ok,Daniel Okafor,daniel.okafor@example.test,+44 7700 900123,2027-02-10,2027-02-13,Apartment-Sea View,Non-refundable,2,0,1,"MAD 4,960.00",MAD,"MAD 744.00"
 4829173658,2026-12-03 14:48:00,ok,Ana & Paulo Silva,ana.silva@example.test,+351 912 345 678,2027-02-14,2027-02-18,Apartment-Garden View,Flexible,2,2,1,"MAD 6,120.00",MAD,"MAD 918.00"
-4829173654,2026-12-05 08:30:00,cancelled,"Claire Martin",claire.martin@example.test,+33 6 12 34 56 78,2027-01-12,2027-01-15,Bungalow-Garden View,Breakfast included,2,1,1,"MAD 4,380.00",MAD,"MAD 0.00"
+4829173659,2026-12-05 08:30:00,cancelled,"Claire Martin",claire.martin@example.test,+33 6 12 34 56 78,2027-01-25,2027-01-28,Bungalow-Garden View,Breakfast included,2,1,1,"MAD 4,380.00",MAD,"MAD 0.00"

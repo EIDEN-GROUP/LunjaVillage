@@ -584,4 +584,34 @@ describe('production bootstrap — Booking.com and Expedia configured the same w
       expect(OTA_LABELS[code]).toBeTruthy();
     }
   });
+
+  it('ships Booking.com and Expedia sample CSVs that preview and import cleanly (6 rows each, 0 failed)', async () => {
+    await addExpediaChannel();
+    const read = (f: string) => fs.readFileSync(path.resolve(__dirname, '../../../samples', f), 'utf8');
+    const samples = [
+      { slug: 'bookingcom', channel: 'booking_com', file: 'bookingcom-reservations-sample.csv', cancelledRef: '4829173659' },
+      { slug: 'expedia', channel: 'expedia', file: 'expedia-reservations-sample.csv', cancelledRef: '7310045528821' },
+    ] as const;
+    for (const s of samples) {
+      const csv = read(s.file);
+      const body = { csv, defaultUnitTypeId: FIXTURE.unitTypeId, defaultRatePlanId: FIXTURE.rateFlexId };
+      const preview = json(await call(app, 'POST', `/api/v1/imports/${s.slug}/preview`, { as: gm, body })).data;
+      expect(preview.totalRows).toBe(6);
+      expect(preview.errorRows).toBe(0);
+      expect(preview.validRows).toBe(6);
+      expect(preview.rows.filter((r: any) => r.mappedStatus === 'cancelled')).toHaveLength(1);
+      const numberField = preview.fields.find((f: any) => f.key === 'bookingNumber');
+      expect(numberField.label).toBe(s.slug === 'expedia' ? 'Reservation ID' : 'Booking number');
+
+      const first = json(await call(app, 'POST', `/api/v1/imports/${s.slug}/commit`, { as: gm, body })).data;
+      expect(first).toMatchObject({ total: 6, imported: 6, duplicates: 0, failed: 0 });
+      const rows = (await query(`SELECT status, external_ref FROM reservations WHERE channel_code = $1`, [s.channel])).rows;
+      expect(rows).toHaveLength(6);
+      expect(rows.find((r) => r.external_ref === s.cancelledRef)?.status).toBe('cancelled');
+      expect(rows.filter((r) => r.status === 'confirmed')).toHaveLength(5);
+
+      const again = json(await call(app, 'POST', `/api/v1/imports/${s.slug}/commit`, { as: gm, body })).data;
+      expect(again).toMatchObject({ total: 6, imported: 0, duplicates: 6, failed: 0 });
+    }
+  });
 });

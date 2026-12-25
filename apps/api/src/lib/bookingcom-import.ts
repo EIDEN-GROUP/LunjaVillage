@@ -514,6 +514,12 @@ export async function previewBookingComImport(
   const validRows = a.rows.filter((r) => r.issues.length === 0 && !r.duplicate).length;
   const warningRows = a.rows.filter((r) => r.warnings.length > 0).length;
   const rows: BookingComPreviewRow[] = a.rows.slice(0, PREVIEW_LIMIT).map(({ bookedAt: _b, currencyExplicit: _c, ...previewRow }) => previewRow);
+  const channelCode = input.channelCode ?? 'booking_com';
+  const fields = IMPORT_FIELDS.map((f) =>
+    f.key === 'bookingNumber' && channelCode === 'expedia'
+      ? { ...f, label: 'Reservation ID', hint: 'Unique Expedia itinerary number' }
+      : f,
+  );
   return {
     columns: a.columns,
     delimiter: a.delimiter,
@@ -522,7 +528,7 @@ export async function previewBookingComImport(
     duplicateRows,
     errorRows,
     warningRows,
-    fields: IMPORT_FIELDS,
+    fields,
     mapping: a.mapping,
     defaultUnitTypeId: a.ctx.defaultUnitTypeId,
     defaultRatePlanId: a.ctx.defaultRatePlanId,

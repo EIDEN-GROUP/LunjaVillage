@@ -26,7 +26,7 @@ phase was verified. It is written to be read on its own: no prior conversation i
 | 9 | Booking.com email tracking | Inbound Booking.com confirmation/cancellation emails parsed and imported (dashboard, inbox folder, automation endpoint) |
 | 10 | Enterprise operations | SMTP delivery with retries, IMAP automated capture, Expedia import parity, separate login subdomain, Prometheus metrics + worker heartbeat + ops-monitor alerts, Postgres rate-limit store, CI/CD templates (inactive) + deploy script |
 
-Test growth across the phases: **54 → 65 → 73 → 81 → 90 → 99 → 100 API integration tests** (6 → 12 files) and
+Test growth across the phases: **54 → 65 → 73 → 81 → 90 → 99 → 100 → 101 API integration tests** (6 → 12 files) and
 **12 → 13 → 14 → 15 → 16 Playwright E2E tests**.
 
 ---
@@ -474,6 +474,13 @@ transient failures unseen. The folder (`data/inbox`) and bearer automation endpo
 - **Setup parity completed in the follow-up**: 5 Expedia room-name mappings seeded by the bootstrap (and demo seed) like
   Booking.com, `manualImport` setting + optional `EXPEDIA_HOTEL_ID` on both channel accounts, `samples/expedia-reservations-sample.csv`,
   and explicit import rate limits (CSV preview 60/min, commit 30/min, email preview 120/min, commit 60/min, log 240/min).
+  While verifying the live stack, both sample CSVs were found to repeat a booking number in a final "cancelled" row, which
+  the importer rejects as an in-file duplicate, so each sample import reported `failed: 1` and the cancellation never
+  applied. Both samples now contain 6 distinct stays (5 confirmed + 1 separate cancelled booking) and import cleanly;
+  a regression test (`production_ops`, 11th test) previews and commits both files and asserts 6 imported / 0 failed on
+  the first run and 6 duplicates / 0 failed on a re-import. Same live pass: the Expedia import preview now labels its
+  key field **Reservation ID** (“Unique Expedia itinerary number”) instead of Booking.com wording, and `formatMoney`
+  keeps two decimals whenever centimes are present (e.g. `MAD 4,514.40`, not `MAD 4,514.4`).
 - **Limits and ban-risk analysis** written up in `docs/OTA_LIMITS_AND_BAN_RISK.md` (terms quotes, risk matrix, safe-use
   checklist, Gmail/Outlook IMAP limits — Gmail 2,500 MB IMAP/day, 15 simultaneous connections, app password or OAuth;
   Outlook.com/365 requires OAuth2 and rejects password LOGIN). The platform never logs in to or scrapes the OTAs.
@@ -576,10 +583,10 @@ tables `lunja_booking_events` and `lunja_daily_briefings`.
 
 **Verification (`pnpm verify` → exit 0)**
 - TypeScript typecheck: api, website, dashboard — 0 errors.
-- API integration tests: **100 / 100 in 12 files** against `lunja_village_test`: `booking`, `inventory_rates`,
+- API integration tests: **101 / 101 in 12 files** against `lunja_village_test`: `booking`, `inventory_rates`,
   `operations`, `finance_reports`, `auth_hardening`, `webhooks` (8), `hardening` (6), `bookingcom_import` (6),
-  `automation` (5), `allocations` (8), `bookingcom_email` (9), `production_ops` (10: SMTP, IMAP, Expedia CSV/email,
-  monitoring, rate-limit store, production bootstrap OTA parity).
+  `automation` (5), `allocations` (8), `bookingcom_email` (9), `production_ops` (11: SMTP, IMAP, Expedia CSV/email,
+  monitoring, rate-limit store, production bootstrap OTA parity, shipped sample CSV parity).
 - Playwright E2E: **16 / 16** on `lunja_village_e2e` with production preview builds (:4100 / :5273 / :5274).
 - Production builds: `apps/website/dist`, `apps/dashboard/dist`.
 - Backup → reset → restore drill on the production baseline: backup `lunja-20261223-133725.sql.gz` (272 KB,

@@ -13,7 +13,7 @@ export function formatMoney(minor: number | null | undefined, currency = DEFAULT
   return new Intl.NumberFormat('en-GB', {
     style: 'currency',
     currency,
-    minimumFractionDigits: mode === 'always' ? 2 : 0,
+    minimumFractionDigits: mode === 'always' || (mode === 'auto' && hasCents) ? 2 : 0,
     maximumFractionDigits,
   }).format(value);
 }
