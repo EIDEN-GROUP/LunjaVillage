@@ -70,4 +70,7 @@ Reference layout for a self-hosted Linux server. Adapt paths/domains to your env
 9. **Backups**: nightly `pnpm backup` (cron/systemd timer) copied off-host, encrypted; include n8n's own database/data if
    you rely on the n8n workflows; verify restores periodically (`pnpm restore <file>`; checksum enforced).
 
+### Local macOS background mode (optional, for the office Mac rather than the server)
+`bash scripts/background-install.sh` registers two LaunchAgents (`com.lunja.village.dev`, `com.lunja.village.n8n`) so the full local stack and n8n start at login, restart on crash and run without a terminal; `scripts/background-status.sh`, `background-restart.sh` and `background-uninstall.sh` manage them. `bash scripts/tailscale-dashboard.sh` publishes the production dashboard preview (:5280) on your private tailnet at `https://<machine>.<tailnet>.ts.net`; `tailscale-dashboard.sh public` makes it public via Tailscale Funnel (harden first: MFA, strong admin password, rotated secrets, rate limits on). Add that origin to `EXTRA_ALLOWED_ORIGINS` in `.env` and restart the API. Logs: `data/logs/dev.log`, `data/logs/preview.log`, `data/logs/n8n.log`.
+
 See `docs/OPERATIONS.md` §8 for the full runbook and `docs/SECURITY.md` for the hardening checklist.

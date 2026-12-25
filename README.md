@@ -26,6 +26,7 @@ pnpm install
 cp .env.example .env          # set ADMIN_EMAIL (+ ADMIN_PASSWORD, min 10 chars — or leave empty to generate one)
 pnpm db:setup                 # creates role + databases (dev, test, E2E), migrates, bootstraps the property
 pnpm dev                      # API + worker + website + dashboard
+bash scripts/background-install.sh   # optional (macOS): background launchd services + Tailscale dashboard URL (preview :5280)
 ```
 
 Then open:
@@ -59,6 +60,8 @@ A deterministic synthetic dataset stays available for local evaluations and the 
 | Command | What it does |
 |---|---|
 | `pnpm dev` | Runs API (:4000), worker, website (:5173) and dashboard (:5174) together |
+| `bash scripts/background-install.sh` · `background-status.sh` · `background-restart.sh` · `background-uninstall.sh` | macOS LaunchAgents: keep the stack + local n8n + the production dashboard preview (:5280) running in the background (start at login, restart on crash; logs in `data/logs/`) |
+| `bash scripts/tailscale-dashboard.sh [public|off]` | Publish the production dashboard preview at `https://<machine>.<tailnet>.ts.net`: default = tailnet-only `serve`, `public` = `tailscale funnel` (internet), `off` = remove. Needs `EXTRA_ALLOWED_ORIGINS` in `.env` |
 | `pnpm dev:api` / `dev:worker` / `dev:website` / `dev:dashboard` | Run one process |
 | `pnpm db:setup` | Create role & DBs (dev, test, E2E), migrate, bootstrap the production baseline (use `--demo` for the synthetic dataset) |
 | `pnpm db:reset` | Drop schema, migrate, bootstrap again (no demo data) |
@@ -290,7 +293,7 @@ GitHub Actions workflow templates are provided in `ci/github-actions/` (`ci.yml`
 │   ├── website/                  # public SPA (Vite 8, React 19, Tailwind 4), :5173
 │   └── dashboard/                # staff SPA, :5174
 ├── packages/contracts/           # Zod input schemas, DTO types, enums, RBAC matrix (@lunja/contracts)
-├── scripts/                      # db-setup, db-reset, backup, restore, verify, generate-art.py
+├── scripts/                      # db-setup, db-reset, backup, restore, verify, generate-art.py, deploy.sh, background-*.sh (macOS LaunchAgents), serve-dashboard.mjs, tailscale-dashboard.sh
 ├── tests/e2e/                    # Playwright specs
 ├── docs/                         # API contract, operations, security, compliance, decisions
 ├── data/                         # runtime uploads + email outbox (git-ignored)
@@ -349,7 +352,7 @@ GitHub Actions workflow templates are provided in `ci/github-actions/` (`ci.yml`
 | Bug fixes from the production audit | ✅ rate-limit key generator no longer throws on aborted requests with an undefined IP (500 log noise removed); KPI summary tile labels no longer truncated on 1440 px (`line-clamp-2`); `E2E` contact test origin corrected for the dedicated dashboard port; demo copy removed from login, sidebar, distribution page, legal pages and website footers; new `/login` design + fresh-property *Getting started* guide verified with screenshots (desktop 1440×900, mobile 390×844) |
 | Visual QA | Screenshots reviewed at 1440×900 and 390×844: redesigned staff sign-in (desktop + mobile), fresh-property Overview with the *Getting started* guide, empty Reservations, Front desk, Distribution (9 real channels, no mock OTA), Allocation, Settings → Users, website home and legal pages. Earlier passes covered 13 website views (incl. Arabic RTL) and 20+ dashboard views |
 
-> Local tip: start the stack with `pnpm dev` (API :4000, worker, website :5173, dashboard :5174). Worker output goes to the concurrently log; emails appear as `.eml` files under `data/outbox/`.
+> Local tip: start the stack with `pnpm dev` (API :4000, worker, website :5173, dashboard :5174). To keep it running in the background on this Mac (launchd, starts at login, restarts on crash) run `bash scripts/background-install.sh`; logs go to `data/logs/`. With Tailscale connected, `https://macbook-pro-m5-max.tail17d4b9.ts.net` serves the production dashboard preview (:5280) — `tailscale-dashboard.sh public` makes it public via Funnel, default is tailnet-only. Worker output goes to the log; emails appear as `.eml` files under `data/outbox/`.
 
 ## 6. Documentation
 
@@ -362,7 +365,7 @@ GitHub Actions workflow templates are provided in `ci/github-actions/` (`ci.yml`
 | [`docs/OPERATIONS.md`](docs/OPERATIONS.md) | Runbook: start/stop, first-time bootstrap, configuration, backup/restore drill, worker jobs, everyday procedures, troubleshooting, production deployment |
 | [`docs/SECURITY.md`](docs/SECURITY.md) | Threat model, implemented controls, verification table, known gaps, secrets policy |
 | [`docs/COMPLIANCE.md`](docs/COMPLIANCE.md) | Morocco: Law 80-14, Law 09-08/CNDP, VAT/tourist tax, payments — software support vs operator duties |
-| [`docs/DECISIONS.md`](docs/DECISIONS.md) | Architecture decision records (ADR 001–029) and open business decisions |
+| [`docs/DECISIONS.md`](docs/DECISIONS.md) | Architecture decision records (ADR 001–031) and open business decisions |
 | [`docs/OTA_LIMITS_AND_BAN_RISK.md`](docs/OTA_LIMITS_AND_BAN_RISK.md) | Deep research on rate limits and partner API access for Booking.com, Expedia, Airbnb, Agoda, Accor, Yanolja/eZee, our own import rate limits & file limits, mailbox limits, optional Partner API gating and account-ban / ToS risk analysis with safe-use checklist |
 | [`deploy/README.md`](deploy/README.md) | Production deployment on a single VM: Caddyfile, systemd units, env, bootstrap, releases, backups |
 

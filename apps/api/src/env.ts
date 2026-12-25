@@ -108,6 +108,8 @@ export const env = {
     process.env.APP_URL ?? 'http://localhost:5173',
     process.env.DASHBOARD_URL ?? 'http://localhost:5174',
     ...(process.env.LOGIN_URL ? [process.env.LOGIN_URL] : []),
+    // Extra origins allowed for CORS / CSRF (e.g. the Tailscale HTTPS dashboard domain https://<machine>.<tailnet>.ts.net).
+    ...list(process.env.EXTRA_ALLOWED_ORIGINS, []),
   ],
 } as const;
 

@@ -681,6 +681,63 @@ token/SSRF matrix/no redirects, secrets absent from git, production start guard,
 
 ---
 
+## 10f. Phase 14 — macOS background services & Tailscale dashboard domain (25 December 2026)
+
+- **Always-on background mode (macOS LaunchAgents):** `scripts/background-install.sh` registers `com.lunja.village.dev`
+  (`pnpm dev`: API :4000, worker, website :5173, dashboard :5174) and `com.lunja.village.n8n` (local n8n :5678, launched
+  through `node ./node_modules/n8n/bin/n8n start` with the `start-n8n.sh` environment — launchd/TCC refuses to execute
+  shell-script files located under `~/Desktop`). Both use `RunAtLoad` + `KeepAlive`, logs go to `data/` and
+  `data/logs/` (`dev.log`, `dev.err.log`, `n8n.log`, `n8n.err.log`), and the installer stops only this repo's previous
+  processes before starting. Companion scripts: `background-status.sh`, `background-restart.sh`,
+  `background-uninstall.sh`. PostgreSQL remains the Homebrew service (`sh.brew.postgresql@16`).
+- **Tailscale dashboard domain:** `scripts/tailscale-dashboard.sh` runs `tailscale serve --bg --https=443
+  http://127.0.0.1:5174` → `https://macbook-pro-m5-max.tail17d4b9.ts.net` (tailnet-only HTTPS, no public funnel).
+  Wiring: Vite dev servers bind `127.0.0.1` and `allowedHosts: ['.ts.net']`; API `EXTRA_ALLOWED_ORIGINS` adds the
+  tailnet origin to CORS/CSRF (`https://macbook-pro-m5-max.tail17d4b9.ts.net` in local `.env`). Verified live: login,
+  overview and Helper dock over the Tailscale URL and over localhost, no console errors; status script shows API,
+  website, dashboard, PostgreSQL and n8n healthy.
+- **Docs:** OPERATIONS §1 (*Background services on macOS & Tailscale dashboard domain*, `EXTRA_ALLOWED_ORIGINS` config
+  row), README quick start + scripts table, deploy/README, SECURITY (tailnet-only exposure), DECISIONS ADR 030,
+  `.env.example`.
+- **Checks:** `pnpm verify` still green (107 API tests / 18 E2E / builds; the only code change is `EXTRA_ALLOWED_ORIGINS`
+  in `env.ts` and Vite host/allowedHosts). CI/CD remains disabled.
+
+---
+
+## 10g. Phase 15 — Public Tailscale Funnel access + public-exposure hardening (25 December 2026)
+
+- **Request:** make `https://macbook-pro-m5-max.tail17d4b9.ts.net` accessible to the public internet (previously
+  tailnet-only via `tailscale serve`).
+- **Hardening before enabling Funnel:**
+  - New LaunchAgent `com.lunja.village.preview` builds and serves the **production dashboard bundle** with
+    `scripts/serve-dashboard.mjs` — a dependency-free Node static server + same-origin `/api` proxy on `127.0.0.1:5280`
+    with strict CSP + HSTS + `X-Frame-Options`/`X-Content-Type-Options`/`Referrer-Policy`/`Permissions-Policy`/`X-Robots-Tag`.
+    (Vite preview was tried first but its single-instance lock collided with Playwright's own preview server on :5274;
+    the Node server runs alongside the E2E suite.) Tailscale Serve and Funnel both target `:5280` — the Vite dev server
+    is never exposed.
+  - Rate-limit allow-list now applies **only in tests** (`env.isTest`), so requests arriving through the local proxy are
+    limited (1200/min global + per-route) per real client IP (`TRUST_PROXY=loopback`, `X-Forwarded-For` from the proxy).
+  - Rotated local dev-default secrets: `SESSION_SECRET` (64 hex), `AUTOMATION_TOKEN` (48 hex), `N8N_WEBHOOK_SECRET`
+    (48 hex). Updated `webhook_endpoints.secret` in the DB, patched both n8n workflows via the n8n MCP
+    (`GET /api/v1/automation/briefing` Authorization header; derived `X-Lunja-Token` in the webhook validation code).
+    Verified: briefing run 2 → 3 rows, webhook test 102 → 103 events, both deliveries `succeeded`.
+  - Scripts: `tailscale-dashboard.sh` gains `public` (Funnel) and `off` modes, default is tailnet-only Serve to :5280;
+    `background-install.sh` adds the preview agent, builds the dashboard, keeps Funnel on if already enabled;
+    `background-status.sh` / `background-restart.sh` / `background-uninstall.sh` include the preview agent.
+- **Funnel enabled:** `tailscale funnel --bg --https=443 http://127.0.0.1:5280`; public DNS (DoH) now resolves to
+  Tailscale funnel ingress IPs. Verified through the **public ingress** (not the tailnet IP): `GET /` 200 (production
+  HTML), `GET /api/v1/public/unit-types` 200 with `x-ratelimit-*` headers, `GET /api/v1/automation/briefing` 401 without
+  token, `POST /api/v1/auth/login` 200 + `GET /auth/me` authenticated via the public URL, CSP/security headers present.
+  Playwright against the public URL and `http://localhost:5280`: login → Overview, Helper dock, styles loaded, no console
+  errors. Preview `HTTP/2 200` with `content-security-policy`, `strict-transport-security`, `x-frame-options: DENY`.
+- **Caveats documented** (`SECURITY.md`, `OPERATIONS.md`, ADR 031): anyone on the internet can reach the login page —
+  enable MFA on the admin account; the API runs in development mode on this Mac (not the hardened production
+  deployment); Mac must stay awake/online; switch back with `tailscale-dashboard.sh` (tailnet-only) or `off`.
+- **Docs:** OPERATIONS §1, README, SECURITY, DECISIONS ADR 031, docs index, `.env.example` (already had
+  `EXTRA_ALLOWED_ORIGINS`). `pnpm verify` re-run; CI/CD still disabled.
+
+---
+
 ## 11. Bugs found & fixed — consolidated list
 
 | Area | Bug | Fix |

@@ -14,6 +14,28 @@ Local & single-server operations for the Lunja Village platform. Everything here
 
 `pnpm dev` runs all four Node processes under `concurrently` and stops them together on Ctrl-C.
 
+To keep them running in the background on this Mac (launchd, without a terminal) — plus the production preview on :5280 published via Tailscale Serve/Funnel — see *Background services on macOS* below. Local n8n runs on :5678 from its own folder (`start-n8n.sh`).
+
+
+### Background services on macOS (LaunchAgents) & Tailscale dashboard domain
+
+Everything keeps running without a terminal, starts at login and restarts on crash:
+
+| Script | What it does |
+|---|---|
+| `bash scripts/background-install.sh` | Installs & starts three user LaunchAgents: **`com.lunja.village.dev`** (`pnpm dev`: API :4000, worker, website :5173, dashboard dev :5174; logs `data/logs/dev.log` + `dev.err.log`), **`com.lunja.village.preview`** (builds the dashboard and serves the **production build** with `scripts/serve-dashboard.mjs` — a Node static server + same-origin `/api` proxy with CSP/security headers on :5280; logs `preview.log`), and **`com.lunja.village.n8n`** (local n8n :5678 launched through `node ./node_modules/n8n/bin/n8n start` with the `start-n8n.sh` env — launchd/TCC blocks executing shell scripts under `~/Desktop`; logs `data/logs/n8n.log`). Stops only this repo's previous processes, ensures Homebrew PostgreSQL is running, re-applies Tailscale (keeps **Funnel** if it is on, otherwise tailnet-only Serve) → `http://127.0.0.1:5280`, waits for health. `N8N_DIR`, `PUBLIC_DASHBOARD_PORT` (default 5280), `TAILSCALE_BIN` override. |
+| `bash scripts/background-status.sh` | LaunchAgents / PIDs, ports (4000, 5173, 5174, 5280, 5432, 5678), API health, HTTP checks, Tailscale mode (Funnel vs tailnet-only) + URL check |
+| `bash scripts/background-restart.sh` | Restart the three LaunchAgents — run after editing `.env` or code |
+| `bash scripts/background-uninstall.sh` | Stop and remove the LaunchAgents (PostgreSQL and Tailscale stay as they are) |
+| `bash scripts/tailscale-dashboard.sh` | **Tailnet only**: `tailscale serve --bg --https=443 http://127.0.0.1:5280` |
+| `bash scripts/tailscale-dashboard.sh public` | **PUBLIC internet**: `tailscale funnel --bg --https=443 http://127.0.0.1:5280` — anyone with the URL reaches the dashboard login + API |
+| `bash scripts/tailscale-dashboard.sh off` | Remove the Tailscale proxy |
+
+- **Tailscale HTTPS URL:** `https://<machine>.<tailnet>.ts.net` (here `https://macbook-pro-m5-max.tail17d4b9.ts.net`). The public/tailnet traffic always goes to the **production dashboard build on `127.0.0.1:5280`** served by `scripts/serve-dashboard.mjs` (not the Vite dev server) with CSP + security headers; its `/api/*` proxy forwards `X-Forwarded-For` and the API runs with `TRUST_PROXY=loopback` so rate limits key on the real client IP. The API allows the tailnet/Funnel origin via `EXTRA_ALLOWED_ORIGINS` in `.env`.
+- **Public exposure (Funnel) checklist:** the public mode is currently **ON** on this Mac. Anyone on the internet can open the login page, so keep: a strong admin password, **MFA enabled** (Settings → My security), rotated secrets in `.env` (done: `SESSION_SECRET`, `AUTOMATION_TOKEN`, `N8N_WEBHOOK_SECRET`; n8n workflows + `webhook_endpoints.secret` updated), rate limits enforced for all environments (loopback allow-list is test-only), and the automation endpoints bearer-protected (401 without the rotated token). The API runs in development mode locally — for real guest production use, deploy the hardened single-VM setup (`deploy/`). Switch back to private/tailnet-only with `bash scripts/tailscale-dashboard.sh` or remove with `off`. The Mac must stay awake and online; when it sleeps the URL stops responding.
+- Logs: `tail -f data/logs/dev.log data/logs/preview.log data/logs/n8n.log`. Files are git-ignored (`data/`).
+- Set `TRUST_PROXY=loopback` in `.env` when the API sits behind the local Vite proxy. Local dev URLs remain `http://localhost:5173` / `http://localhost:5174`; the production preview is `http://localhost:5280`.
+
 ### Health checks
 
 ```bash
@@ -69,6 +91,7 @@ See `.env.example` for the full annotated list. Highlights:
 | `IMAP_URL` / `IMAP_MAILBOX` / `IMAP_POLL_SECONDS` / `IMAP_MAX_PER_POLL` | empty / INBOX / 120 / 20 | Automated OTA email capture (`imaps://user:pass@host:993?mailbox=INBOX`); empty disables the `email.imap.poll` job |
 | `{BOOKING_COM\|EXPEDIA\|AIRBNB\|AGODA\|ACCOR\|YANOLJA_EZEE}_API_CLIENT_ID` / `…_API_CLIENT_SECRET` / `…_API_TOKEN_URL` / `…_API_BASE_URL` | empty | **Optional Partner API mode only.** Partner credentials read from the server environment at request time (never stored in the DB). Required only if you are an approved partner and enable *Partner API* on the channel card. `*_API_TOKEN_URL` is needed for Expedia, Airbnb, Accor and Yanolja/eZee (Booking.com and Agoda have documented token endpoints built in). |
 | `LOGIN_URL` / `COOKIE_DOMAIN` | empty | Separate login subdomain origin (added to CORS/CSRF allow-list) and shared session cookie domain (e.g. `.lunjavillage.com`). Dashboard build vars: `VITE_LOGIN_URL`, `VITE_DASHBOARD_URL` |
+| `EXTRA_ALLOWED_ORIGINS` | empty | Comma-separated extra origins allowed by CORS/CSRF — e.g. the Tailscale dashboard URL `https://macbook-pro-m5-max.tail17d4b9.ts.net` (set in local `.env`) |
 | `METRICS_TOKEN` | empty | If set, `/metrics` requires `Authorization: Bearer <token>`. In production the Caddyfile blocks `/metrics` on `api.` (403); scrape `127.0.0.1:4000/metrics` directly or use the token |
 | `RATE_LIMIT_MAX` / `RATE_LIMIT_WINDOW` / `RATE_LIMIT_STORE` | 1200 / 1 minute / memory | Global API rate limit and store (`memory` single instance, `postgres` shared counters for several API instances) |
 | `E2E_DATABASE_URL` | `…_e2e` | Dedicated Playwright database (created by `scripts/db-setup.sh`, seeded by `tests/e2e/global-setup.ts`) |

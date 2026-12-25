@@ -144,7 +144,8 @@ export async function buildApp(opts: BuildAppOptions = {}): Promise<FastifyInsta
     // request.ip is derived from the socket; an aborted connection can leave it undefined. The default key
     // generator would throw (and turn a cancelled request into a 500 log), so fall back safely.
     keyGenerator: (request) => request.ip ?? request.socket?.remoteAddress ?? 'unknown',
-    allowList: env.isProduction ? undefined : ['127.0.0.1', '::1', '::ffff:127.0.0.1'],
+    // Never bypass rate limits in dev/production (public tunnel traffic is proxied from loopback). Tests only.
+    allowList: env.isTest ? ['127.0.0.1', '::1', '::ffff:127.0.0.1'] : undefined,
     errorResponseBuilder: () => ({
       error: { code: 'RATE_LIMITED', message: 'Too many requests. Please slow down and try again shortly.' },
     }),
