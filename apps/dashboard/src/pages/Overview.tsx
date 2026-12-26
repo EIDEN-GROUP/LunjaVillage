@@ -99,9 +99,9 @@ export default function OverviewPage() {
           {k ? (
             <>
               <p className="mt-3 text-[clamp(3rem,5vw,4.6rem)] leading-[1.02] tracking-tight text-ink-950">
-                {plural(k.inHouseToday, 'client', 'clients')}
+                {plural(k.confirmedFuture, 'réservation', 'réservations')}
                 <br />
-                au <span className="rounded-full bg-white px-5 text-[#6A4EE6]">village</span>
+                <span className="rounded-full bg-white px-5 text-[#6A4EE6]">à venir</span>
               </p>
               <p className="mt-3 text-[17px] text-ink-800">
                 {plural(k.arrivalsToday, 'arrivée', 'arrivées')} · {k.inHouseToday} sur place · {plural(k.departuresToday, 'départ', 'départs')}

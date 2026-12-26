@@ -677,7 +677,7 @@ function Greeting() {
   const k = ov.data?.kpis;
   return (
     <div>
-      <h1 className="truncate text-[clamp(1.6rem,3vw,2.75rem)] leading-tight font-medium tracking-tight text-ink-900">{h >= 18 ? 'Bonsoir' : 'Bonjour'}, {first}</h1>
+      <h1 className="truncate text-[clamp(1.6rem,3vw,2.75rem)] leading-tight font-medium tracking-tight text-ink-900">{h >= 18 ? 'Bonsoir' : 'Bonjour'}, Lunja</h1>
       <p className="mt-1 hidden text-[16px] text-ink-500 sm:block">
         {formatDateLong(today)}
         {k ? ` · ${k.arrivalsToday} arrivée(s), ${k.inHouseToday} client(s) sur place` : ''}
