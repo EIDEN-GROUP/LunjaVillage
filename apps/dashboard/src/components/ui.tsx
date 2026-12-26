@@ -305,7 +305,7 @@ export function PageHeader({
         <h1 className="text-[clamp(2rem,3.4vw,2.8rem)] leading-tight tracking-tight text-ink-900">{title}</h1>
         {subtitle ? <p className="mt-1 max-w-2xl text-[16px] text-ink-500">{subtitle}</p> : null}
       </div>
-      {actions ? <div className="flex flex-wrap items-center gap-3">{actions}</div> : null}
+      {actions ? <div className="flex max-w-full min-w-0 flex-wrap items-center gap-3">{actions}</div> : null}
     </div>
   );
 }
@@ -788,7 +788,7 @@ export function SummaryTile({ label, value, tone = 'default', icon: Icon }: { la
     info: 'text-info-700',
   };
   return (
-    <div className="card flex items-center gap-4 px-5 py-5">
+    <div className="card flex min-w-0 flex-col items-start gap-3 px-4 py-4 sm:flex-row sm:items-center sm:gap-4 sm:px-5 sm:py-5">
       {Icon ? (
         <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-canvas text-ink-900">
           <Icon size={19} strokeWidth={1.6} aria-hidden />
@@ -796,7 +796,7 @@ export function SummaryTile({ label, value, tone = 'default', icon: Icon }: { la
       ) : null}
       <div className="min-w-0">
         <div className="line-clamp-2 text-[15px] leading-tight text-ink-600">{label}</div>
-        <div className={cn('mt-1 text-[28px] leading-none tracking-tight tabular-nums', tones[tone])}>{value}</div>
+        <div className={cn('mt-1 text-[24px] leading-tight tracking-tight break-words tabular-nums sm:text-[28px] sm:leading-none', tones[tone])}>{value}</div>
       </div>
     </div>
   );

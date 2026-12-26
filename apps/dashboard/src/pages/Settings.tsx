@@ -242,10 +242,10 @@ function PropertyTab() {
       </SectionCard>
 
 
-      <div className="sticky bottom-4 z-10 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-ink-200 bg-white/95 px-4 py-3 shadow-lg backdrop-blur">
-        <p className="text-[14px] text-ink-500">Pensez à enregistrer vos changements.</p>
-        <div className="flex gap-2">
-          <Button type="button" variant="secondary" icon={RefreshCw} onClick={() => reload()} disabled={saving}>Annuler les changements</Button>
+      <div className="sticky bottom-4 z-10 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-ink-200 bg-white/95 px-4 py-3 shadow-lg backdrop-blur max-sm:bottom-2 max-sm:px-3">
+        <p className="text-[14px] text-ink-500 max-sm:hidden">Pensez à enregistrer vos changements.</p>
+        <div className="flex gap-2 max-sm:w-full [&>*]:max-sm:flex-1">
+          <Button type="button" variant="secondary" icon={RefreshCw} onClick={() => reload()} disabled={saving}><span className="sm:hidden">Annuler</span><span className="max-sm:hidden">Annuler les changements</span></Button>
           <Button type="submit" variant="primary" icon={Save} loading={saving}>Enregistrer</Button>
         </div>
       </div>

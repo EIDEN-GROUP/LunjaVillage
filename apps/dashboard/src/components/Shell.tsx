@@ -12,6 +12,8 @@ import {
   ConciergeBell,
   CornerDownLeft,
   LayoutDashboard,
+  BedDouble,
+  Ticket,
   LogOut,
   Menu,
   MessageSquare,
@@ -32,7 +34,7 @@ import { GuideDock } from '../guide/GuideDock';
 import { GuideProvider, useGuide } from '../guide/GuideContext';
 import { cn } from '../lib/cn';
 import { loginPortalHref, shouldUseLoginPortal } from '../lib/authUrls';
-import { formatDateLong, relativeTime, roleLabel, titleCase, todayInTz } from '../lib/format';
+import { formatDate, formatDateLong, relativeTime, roleLabel, titleCase, todayInTz } from '../lib/format';
 import { BookingLogo, ExpediaLogo } from './ChannelLogos';
 import logoNavy from '../assets/wordmark-navy.svg';
 import { useAsync, useClickOutside, useDebounced } from '../lib/hooks';
@@ -232,18 +234,27 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
           </div>
         ))}
       </nav>
-      <SidebarFoot />
+      <SidebarFoot onNavigate={onNavigate} />
     </div>
   );
 }
 
-function SidebarFoot() {
+function SidebarFoot({ onNavigate }: { onNavigate?: () => void }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const g = useGuide();
   if (!user) return null;
   return (
     <div className="space-y-3 px-4 pb-5">
+      {/* On phone and tablet the top bar has no room for these: they live here. */}
+      <div className="flex gap-1 rounded-full bg-[#E2F0CC] p-1.5 xl:hidden">
+        <button type="button" onClick={() => { onNavigate?.(); g.startTour(); }} className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-white text-[15px] font-medium text-ink-900 hover:bg-ink-100">
+          <GraduationCap size={18} aria-hidden /> Visite
+        </button>
+        <button type="button" onClick={() => { onNavigate?.(); g.setChatOpen(true); }} className="inline-flex h-11 flex-1 items-center justify-center rounded-full text-[15px] font-medium text-ink-900 hover:bg-white/60">
+          Aide
+        </button>
+      </div>
       <div className="flex items-center gap-3 border-t border-ink-100 px-1 pt-4">
         <Avatar name={user.fullName} />
         <span className="min-w-0 flex-1">
@@ -338,10 +349,10 @@ function NotificationsMenu() {
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        aria-label={`Notifications${unread > 0 ? ` (${unread} unread)` : ''}`}
+        aria-label={`Notifications${unread > 0 ? ` (${unread} non lues)` : ''}`}
         aria-expanded={open}
         className={cn(
-          'relative inline-flex h-12 w-12 items-center justify-center rounded-full bg-white text-ink-900 transition-colors hover:bg-ink-100 sm:h-14 sm:w-14',
+          'relative inline-flex h-11 w-11 items-center justify-center rounded-full bg-white text-ink-900 transition-colors hover:bg-ink-100 sm:h-12 sm:w-12 xl:h-14 xl:w-14',
           open && 'bg-ink-100',
         )}
       >
@@ -529,8 +540,8 @@ function SearchPalette({ open, onClose }: { open: boolean; onClose: () => void }
         group: 'Réservations',
         key: `r-${r.id}`,
         to: `/reservations/${r.id}`,
-        primary: `${r.reference} · ${r.guest.firstName} ${r.guest.lastName}`,
-        secondary: `${r.unitType.name.en || r.unitType.name.fr} · ${r.checkIn} → ${r.checkOut}`,
+        primary: `${r.guest.firstName} ${r.guest.lastName}`,
+        secondary: `${r.reference} · ${r.unitType.name.fr || r.unitType.name.en} · ${formatDate(r.checkIn)} → ${formatDate(r.checkOut)}`,
         right: <ReservationStatusBadge status={r.status} />,
       });
     }
@@ -550,7 +561,7 @@ function SearchPalette({ open, onClose }: { open: boolean; onClose: () => void }
         key: `u-${u.id}`,
         to: `/inventory?tab=units&search=${encodeURIComponent(u.code)}`,
         primary: u.code,
-        secondary: `${u.unitTypeName.en || u.unitTypeName.fr} · ${titleCase(u.status)}`,
+        secondary: `${u.unitTypeName.fr || u.unitTypeName.en} · ${titleCase(u.status)}`,
       });
     }
     for (const t of data.tickets) {
@@ -559,7 +570,7 @@ function SearchPalette({ open, onClose }: { open: boolean; onClose: () => void }
         key: `t-${t.id}`,
         to: `/maintenance?search=${encodeURIComponent(t.title)}`,
         primary: t.title,
-        secondary: `Maintenance ticket · ${titleCase(t.status)}`,
+        secondary: `Intervention · ${titleCase(t.status)}`,
       });
     }
     return out;
@@ -599,44 +610,86 @@ function SearchPalette({ open, onClose }: { open: boolean; onClose: () => void }
   let lastGroup = '';
 
   return (
-    <div className="fixed inset-0 z-[95] flex items-start justify-center px-4 pt-[10vh]" role="dialog" aria-modal="true" aria-label="Recherche">
+    <div className="fixed inset-0 z-[95] flex items-start justify-center px-3 pt-[6vh] sm:px-4 sm:pt-[10vh]" role="dialog" aria-modal="true" aria-label="Recherche">
       <div className="animate-fade-in absolute inset-0 bg-ink-950/45 backdrop-blur-[2px]" onClick={onClose} aria-hidden />
-      <div className="animate-pop relative flex max-h-[70vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-ink-200 bg-white shadow-2xl">
-        <div className="flex items-center gap-2.5 border-b border-ink-200/70 px-4">
-          <Search size={17} className="shrink-0 text-ink-400" aria-hidden />
-          <input
-            ref={inputRef}
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            onKeyDown={onKeyDown}
-            placeholder={can('search:use') ? 'Réservation, client, logement…' : 'La recherche n\'est pas disponible pour votre rôle'}
-            disabled={!can('search:use')}
-            className="h-12 flex-1 bg-transparent text-sm text-ink-900 outline-none placeholder:text-ink-400"
-            aria-label="Rechercher"
-            role="combobox"
-            aria-expanded={rows.length > 0}
-            aria-controls="search-results"
-          />
-          <kbd className="hidden rounded border border-ink-200 bg-ink-100 px-1.5 py-0.5 text-[13px] font-medium text-ink-500 sm:block">Esc</kbd>
+      <div className="animate-pop relative flex max-h-[84vh] w-full max-w-2xl flex-col overflow-hidden rounded-[28px] bg-white shadow-2xl sm:max-h-[76vh]">
+        <div className="px-5 pt-5 sm:px-6 sm:pt-6">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <h2 className="text-[22px] font-medium tracking-tight text-ink-900">Chercher</h2>
+              <p className="mt-0.5 text-[15px] text-ink-500">Un client, une réservation ou un logement.</p>
+            </div>
+            <button type="button" onClick={onClose} className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-ink-100 px-4 text-[15px] font-medium text-ink-700 hover:bg-ink-200" aria-label="Fermer la recherche">
+              <X size={16} aria-hidden /> Fermer
+            </button>
+          </div>
+          <label className="mt-4 flex h-16 items-center gap-3 rounded-2xl bg-canvas px-4 ring-primary-500/40 transition-shadow focus-within:shadow-[inset_0_0_0_2px_#173D68]">
+            <Search size={22} className="shrink-0 text-ink-500" aria-hidden />
+            <input
+              ref={inputRef}
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              onKeyDown={onKeyDown}
+              placeholder={can('search:use') ? 'Ex. : Dupont, LJ-2026, 0612…' : 'La recherche n\'est pas disponible pour votre rôle'}
+              disabled={!can('search:use')}
+              className="h-full min-w-0 flex-1 bg-transparent text-[18px] text-ink-900 outline-none placeholder:text-ink-400"
+              aria-label="Rechercher"
+              role="combobox"
+              aria-expanded={rows.length > 0}
+              aria-controls="search-results"
+            />
+            {q ? (
+              <button type="button" onClick={() => { setQ(''); inputRef.current?.focus(); }} className="inline-flex h-9 shrink-0 items-center rounded-full px-3 text-[14px] font-medium text-ink-600 hover:bg-white" aria-label="Effacer le texte">
+                Effacer
+              </button>
+            ) : null}
+          </label>
         </div>
-        <div ref={listRef} id="search-results" className="scroll-thin min-h-0 flex-1 overflow-y-auto p-2" role="listbox">
+        <div ref={listRef} id="search-results" className="scroll-thin mt-3 min-h-0 flex-1 overflow-y-auto px-3 pb-3 sm:px-4" role="listbox">
           {!can('search:use') ? (
             <EmptyState icon={Search} title="Votre rôle ne permet pas la recherche" description="Vous pouvez ouvrir chaque page depuis le menu." className="py-8" />
           ) : q.trim().length < 2 ? (
-            <div className="px-4 py-8 text-center text-[15px] text-ink-500">Tapez au moins 2 lettres pour chercher.</div>
+            <div className="px-2 pb-2">
+              <p className="text-[15px] font-medium text-ink-700">Vous pouvez écrire :</p>
+              <div className="mt-3 grid gap-2 sm:grid-cols-3">
+                {([
+                  { icon: User, bg: 'bg-[#E2F0CC]', title: 'Le nom du client', ex: 'Ex. : Dupont', fill: '' },
+                  { icon: CalendarDays, bg: 'bg-[#FCF1D2]', title: 'Le numéro de réservation', ex: 'Ex. : LJ-2026-000004', fill: 'LJ-' },
+                  { icon: BedDouble, bg: 'bg-[#E4DCFB]', title: 'Le code du logement', ex: 'Ex. : B-G-001', fill: '' },
+                ] as const).map((t) => (
+                  <button
+                    key={t.title}
+                    type="button"
+                    onClick={() => { if (t.fill) setQ(t.fill); inputRef.current?.focus(); }}
+                    className={cn('flex items-center gap-3 rounded-2xl p-4 text-left transition-transform hover:-translate-y-0.5 sm:flex-col sm:items-start', t.bg)}
+                  >
+                    <span className="grid size-11 shrink-0 place-items-center rounded-full bg-white text-ink-900"><t.icon size={20} aria-hidden /></span>
+                    <span>
+                      <span className="block text-[16px] font-medium text-ink-900">{t.title}</span>
+                      <span className="block text-[14px] text-ink-600">{t.ex}</span>
+                    </span>
+                  </button>
+                ))}
+              </div>
+              <p className="mt-4 text-[15px] text-ink-500">Les résultats apparaissent dès 2 lettres. Le téléphone et l'e-mail du client marchent aussi.</p>
+            </div>
           ) : loading && !data ? (
-            <div className="flex items-center justify-center gap-2 py-8 text-xs text-ink-500"><Spinner /> Recherche…</div>
+            <div className="flex items-center justify-center gap-2 py-10 text-[15px] text-ink-500"><Spinner /> Recherche en cours…</div>
           ) : error ? (
-            <div className="px-4 py-8 text-center text-[15px] text-ink-500">La recherche a échoué. Essayez un autre mot.</div>
+            <div className="px-4 py-10 text-center text-[16px] text-ink-600">La recherche n'a pas marché. Réessayez dans un instant.</div>
           ) : rows.length === 0 ? (
-            <div className="px-4 py-8 text-center text-[15px] text-ink-500">No matches for “{debounced}”.</div>
+            <div className="px-4 py-10 text-center">
+              <p className="text-[17px] font-medium text-ink-900">Rien trouvé pour « {debounced} »</p>
+              <p className="mt-1 text-[15px] text-ink-500">Vérifiez l'orthographe, ou essayez le téléphone ou le numéro de réservation.</p>
+            </div>
           ) : (
             rows.map((row, idx) => {
               const showGroup = row.group !== lastGroup;
               lastGroup = row.group;
+              const Icon = row.group === 'Réservations' ? CalendarDays : row.group === 'Clients' ? User : row.group === 'Logements' ? BedDouble : Ticket;
               return (
                 <div key={row.key}>
-                  {showGroup ? <div className="px-2.5 pt-2.5 pb-1 text-[13px] font-medium text-ink-400 ">{row.group}</div> : null}
+                  {showGroup ? <div className="px-2 pt-3 pb-1.5 text-[14px] font-medium text-ink-500">{row.group}</div> : null}
                   <button
                     type="button"
                     role="option"
@@ -644,11 +697,12 @@ function SearchPalette({ open, onClose }: { open: boolean; onClose: () => void }
                     data-idx={idx}
                     onMouseEnter={() => setActive(idx)}
                     onClick={() => go(row.to)}
-                    className={cn('flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left', idx === active ? 'bg-primary-50' : 'hover:bg-ink-100/60')}
+                    className={cn('flex w-full items-center gap-3 rounded-2xl px-3 py-3 text-left transition-colors', idx === active ? 'bg-canvas' : 'hover:bg-canvas/60')}
                   >
+                    <span className="grid size-10 shrink-0 place-items-center rounded-full bg-ink-100 text-ink-700"><Icon size={18} aria-hidden /></span>
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[15px] font-medium text-ink-900">{row.primary}</span>
-                      <span className="block truncate text-xs text-ink-500">{row.secondary}</span>
+                      <span className="block truncate text-[16px] font-medium text-ink-900">{row.primary}</span>
+                      <span className="block truncate text-[14px] text-ink-500">{row.secondary}</span>
                     </span>
                     {row.right}
                   </button>
@@ -657,10 +711,12 @@ function SearchPalette({ open, onClose }: { open: boolean; onClose: () => void }
             })
           )}
         </div>
-        <div className="flex items-center justify-between border-t border-ink-200/70 bg-canvas/60 px-4 py-2 text-[13px] text-ink-500">
-          <span className="inline-flex items-center gap-1.5"><CornerDownLeft size={12} aria-hidden /> pour ouvrir</span>
-          <span>↑ ↓ to navigate · Esc to close</span>
-        </div>
+        {rows.length > 0 ? (
+          <div className="flex items-center justify-between gap-3 border-t border-ink-200/70 px-5 py-3 text-[14px] text-ink-500 sm:px-6">
+            <span>Cliquez sur un résultat pour l'ouvrir.</span>
+            <span className="hidden items-center gap-1.5 sm:inline-flex">Clavier : ↑ ↓ puis <CornerDownLeft size={13} aria-hidden /> Entrée</span>
+          </div>
+        ) : null}
       </div>
     </div>
   );
@@ -678,7 +734,7 @@ function Greeting() {
   return (
     <div>
       <h1 className="truncate text-[clamp(1.6rem,3vw,2.75rem)] leading-tight font-medium tracking-tight text-ink-900">{h >= 18 ? 'Bonsoir' : 'Bonjour'}, Lunja</h1>
-      <p className="mt-1 hidden text-[16px] text-ink-500 sm:block">
+      <p className="mt-1 hidden truncate text-[16px] text-ink-500 sm:block">
         {formatDateLong(today)}
         {k ? ` · ${k.arrivalsToday} arrivée(s), ${k.inHouseToday} client(s) sur place` : ''}
       </p>
@@ -696,13 +752,13 @@ function Topbar({ onOpenMenu, onOpenSearch }: { onOpenMenu: () => void; onOpenSe
       <button
         type="button"
         onClick={onOpenMenu}
-        className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-ink-600 hover:bg-white lg:hidden"
+        className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink-700 hover:bg-white lg:hidden"
         aria-label="Ouvrir le menu"
       >
         <Menu size={19} aria-hidden />
       </button>
       <div className="min-w-0 flex-1">
-        {location.pathname === '/' ? <Greeting /> : <span className="text-[16px] text-ink-500 lg:hidden">{page.title}</span>}
+        {location.pathname === '/' ? <Greeting /> : <span className="block truncate text-[16px] text-ink-500 lg:hidden">{page.title}</span>}
       </div>
       <div className="flex items-center gap-1.5 sm:gap-2" data-tour="topbar-tools">
         {can('search:use') ? (
@@ -710,20 +766,19 @@ function Topbar({ onOpenMenu, onOpenSearch }: { onOpenMenu: () => void; onOpenSe
             type="button"
             onClick={onOpenSearch}
             data-tour="global-search"
-            className="hidden h-14 w-64 items-center gap-3 rounded-full bg-white px-5 text-left text-[16px] text-ink-400 transition-colors hover:text-ink-600 md:flex md:w-56 2xl:w-80"
+            className="hidden h-14 w-56 items-center gap-3 rounded-full bg-white px-5 text-left text-[16px] text-ink-400 transition-colors hover:text-ink-600 xl:flex 2xl:w-80"
             aria-label="Ouvrir la recherche"
           >
             <Search size={20} aria-hidden />
-            <span className="flex-1 truncate">Client, réservation…</span>
-            <kbd className="rounded border border-ink-200 bg-ink-100 px-1.5 py-0.5 text-[13px] font-medium text-ink-500">⌘K</kbd>
+            <span className="flex-1 truncate">Chercher…</span>
           </button>
         ) : null}
         {can('search:use') ? (
-          <button type="button" onClick={onOpenSearch} className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-ink-600 hover:bg-white md:hidden" aria-label="Rechercher">
-            <Search size={17} aria-hidden />
+          <button type="button" onClick={onOpenSearch} className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-white text-ink-700 hover:bg-ink-100 sm:h-12 sm:w-12 xl:hidden" aria-label="Rechercher">
+            <Search size={19} aria-hidden />
           </button>
         ) : null}
-        <div data-tour="guide-buttons" className="hidden items-center gap-1 rounded-full bg-[#E2F0CC] p-1.5 sm:flex">
+        <div data-tour="guide-buttons" className="hidden items-center gap-1 rounded-full bg-[#E2F0CC] p-1.5 xl:flex">
           <button type="button" onClick={guide.startTour} className="inline-flex h-11 items-center gap-2 rounded-full bg-white px-4 text-[15px] font-medium text-ink-900 hover:bg-ink-100">
             <GraduationCap size={18} aria-hidden /> Visite
           </button>
@@ -731,13 +786,13 @@ function Topbar({ onOpenMenu, onOpenSearch }: { onOpenMenu: () => void; onOpenSe
             Aide
           </button>
         </div>
-        <Link to="/contact-messages" className="hidden h-14 w-14 items-center justify-center rounded-full bg-white text-ink-900 hover:bg-ink-100 sm:inline-flex" aria-label="Messages">
+        <Link to="/contact-messages" className="hidden h-14 w-14 items-center justify-center rounded-full bg-white text-ink-900 hover:bg-ink-100 xl:inline-flex" aria-label="Messages">
           <MessageSquare size={21} strokeWidth={1.7} aria-hidden />
         </Link>
         <NotificationsMenu />
         {can('reservations:write') ? (
-          <Link to="/reservations?new=1" data-tour="new-booking" className="inline-flex h-12 items-center gap-2 rounded-full bg-ink-900 px-4 text-[16px] font-medium text-white hover:bg-ink-800 sm:h-14 sm:px-7">
-            <Plus size={20} aria-hidden /> <span className="hidden sm:inline">Nouvelle réservation</span>
+          <Link to="/reservations?new=1" data-tour="new-booking" aria-label="Nouvelle réservation" className="inline-flex h-11 w-11 shrink-0 items-center justify-center gap-2 rounded-full bg-ink-900 text-[16px] font-medium text-white hover:bg-ink-800 sm:h-12 sm:w-12 xl:h-14 xl:w-auto xl:px-7">
+            <Plus size={20} aria-hidden /> <span className="hidden xl:inline">Nouvelle réservation</span>
           </Link>
         ) : null}
       </div>

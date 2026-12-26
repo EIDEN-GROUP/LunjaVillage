@@ -104,16 +104,16 @@ export default function FrontDeskPage() {
         title="Arrivées et départs"
         subtitle="Arrivées, clients sur place, départs et fiches de police du jour choisi."
         actions={
-          <div className="flex items-center gap-1.5">
-            <Button size="sm" icon={ChevronLeft} onClick={() => shiftDate(-1)} aria-label="Jour précédent">Précédent</Button>
-            <input type="date" className="input h-8 w-[142px] text-xs" value={date} onChange={(e) => e.target.value && setDate(e.target.value)} aria-label="Date" />
-            <Button size="sm" onClick={() => shiftDate(1)} aria-label="Jour suivant">Suivant <ChevronRight size={14} aria-hidden /></Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button size="sm" icon={ChevronLeft} onClick={() => shiftDate(-1)} aria-label="Jour précédent"><span className="max-sm:sr-only">Précédent</span></Button>
+            <input type="date" className="input h-11 w-[156px] text-[15px]" value={date} onChange={(e) => e.target.value && setDate(e.target.value)} aria-label="Date" />
+            <Button size="sm" onClick={() => shiftDate(1)} aria-label="Jour suivant"><span className="max-sm:sr-only">Suivant</span> <ChevronRight size={14} aria-hidden /></Button>
             <Button size="sm" variant={date === today ? 'primary' : 'secondary'} onClick={() => setDate(today)}>Aujourd'hui</Button>
           </div>
         }
       />
 
-      <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="mb-4 grid grid-cols-2 gap-3 2xl:grid-cols-4">
         <SummaryTile label={`Arrivées · ${formatDate(date)}`} value={loading ? '—' : arrivals.length} icon={LogIn} tone="primary" />
         <SummaryTile label="Clients sur place" value={loading ? '—' : inHouse.length} icon={ConciergeBell} tone="success" />
         <SummaryTile label="Départs" value={loading ? '—' : departures.length} icon={LogOut} />
@@ -255,7 +255,7 @@ function StayCell({ r }: { r: ReservationSummary }) {
   return (
     <td className="td whitespace-nowrap">
       <div className="font-medium text-ink-800 tabular-nums">{formatDate(r.checkIn)} → {formatDate(r.checkOut)}</div>
-      <div className="text-[13px] text-ink-500">{r.nights} {r.nights === 1 ? 'night' : 'nights'} · {r.adults}A {r.children}C{r.rooms > 1 ? ` · ${r.rooms} rooms` : ''}</div>
+      <div className="text-[13px] text-ink-500">{r.nights} {r.nights === 1 ? 'nuit' : 'nuits'} · {r.adults} adulte{r.adults > 1 ? 's' : ''}{r.children ? ` · ${r.children} enfant${r.children > 1 ? 's' : ''}` : ''}{r.rooms > 1 ? ` · ${r.rooms} logements` : ''}</div>
     </td>
   );
 }
@@ -264,7 +264,7 @@ function BalanceCell({ r }: { r: ReservationSummary }) {
   return (
     <td className="td text-right">
       <div className={cn('font-medium tabular-nums', r.balanceMinor > 0 ? 'text-danger-700' : 'text-ink-500')}>{formatMoney(r.balanceMinor, r.currency)}</div>
-      <div className="text-[13px] text-ink-500 tabular-nums">of {formatMoney(r.totalMinor, r.currency)}</div>
+      <div className="text-[13px] text-ink-500 tabular-nums">sur {formatMoney(r.totalMinor, r.currency)}</div>
     </td>
   );
 }
@@ -362,7 +362,7 @@ function InHouseTable({
               </td>
               <td className="td whitespace-nowrap">
                 <div className="font-medium text-ink-800 tabular-nums">{formatDate(r.checkOut)}</div>
-                <div className="text-[13px] text-ink-500">arrived {formatDate(r.checkIn)} · {r.nights} {r.nights === 1 ? 'night' : 'nights'}</div>
+                <div className="text-[13px] text-ink-500">arrivé le {formatDate(r.checkIn)} · {r.nights} {r.nights === 1 ? 'nuit' : 'nuits'}</div>
               </td>
               <BalanceCell r={r} />
               <td className="td"><PaymentStatusBadge status={r.paymentStatus} /></td>
