@@ -137,24 +137,33 @@ export function AutomationTab() {
 
       {/* 2. n8n → system */}
       <SectionCard
-        title="Recevoir les e-mails Booking.com et Expedia"
-        subtitle="Dans n8n, le déclencheur Gmail transfère chaque e-mail de réservation à cette adresse. La réservation apparaît alors dans le bon panneau."
+        title="Réservations Booking.com et Expedia"
+        subtitle="Elles arrivent toutes seules dans leur panneau. Rien à faire ici."
       >
-        <div className="space-y-4">
-          <div className="flex items-center gap-2">
-            <code className="min-w-0 flex-1 truncate rounded-xl bg-canvas px-4 py-3 text-[15px]">{inbox}</code>
-            <Button size="sm" icon={Copy} onClick={() => void navigator.clipboard.writeText(inbox).then(() => toast.success('Adresse copiée'))}>
-              Copier
-            </Button>
-          </div>
-          <ol className="list-decimal space-y-2 pl-5 text-[16px] text-ink-700">
-            <li>Dans n8n : un déclencheur Gmail sur la boîte qui reçoit les e-mails des plateformes.</li>
-            <li>Puis un nœud HTTP, méthode POST, vers l’adresse ci-dessus.</li>
-            <li>En-tête : Authorization, Bearer suivi de la clé d’automatisation du serveur.</li>
+        <div className="space-y-5">
+          <ol className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+            {[
+              { n: 1, t: 'Un client réserve', d: 'sur Booking.com ou Expedia', bg: '#E2F0CC' },
+              { n: 2, t: 'La plateforme envoie un e-mail', d: 'à la boîte de l’hôtel', bg: '#FCF1D2' },
+              { n: 3, t: 'La réservation apparaît', d: 'dans le bon panneau, sans doublon', bg: '#C9BBF7' },
+            ].map((s) => (
+              <li key={s.n} className="rounded-[20px] p-4" style={{ background: s.bg }}>
+                <span className="grid h-9 w-9 place-items-center rounded-full bg-white text-[16px] text-ink-900">{s.n}</span>
+                <span className="mt-3 block text-[17px] text-ink-900">{s.t}</span>
+                <span className="block text-[15px] text-ink-700">{s.d}</span>
+              </li>
+            ))}
           </ol>
-          <p className="rounded-[20px] bg-canvas px-5 py-4 text-[15px] text-ink-600">
-            La plateforme est reconnue toute seule : Booking.com, Expedia, Airbnb, Agoda. Un e-mail déjà reçu n’est jamais compté deux fois.
-          </p>
+          <details className="rounded-[20px] bg-canvas px-5 py-4">
+            <summary className="cursor-pointer text-[15px] text-ink-700">Détails pour la personne qui gère n8n</summary>
+            <div className="mt-3 flex items-center gap-2">
+              <code className="min-w-0 flex-1 truncate rounded-xl bg-white px-4 py-3 text-[14px]">{inbox}</code>
+              <Button size="sm" icon={Copy} onClick={() => void navigator.clipboard.writeText(inbox).then(() => toast.success('Adresse copiée'))}>
+                Copier
+              </Button>
+            </div>
+            <p className="mt-2 text-[14px] text-ink-600">Adresse de réception des e-mails, avec la clé d’automatisation du serveur.</p>
+          </details>
         </div>
       </SectionCard>
     </div>
