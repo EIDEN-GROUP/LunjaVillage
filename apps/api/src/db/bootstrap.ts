@@ -16,7 +16,7 @@ import { PROD_CHANNELS, PROD_LEGAL_TEXTS, PROD_LISTINGS } from './bootstrap-data
  *   - roles (static RBAC matrix), the organisation and the property (from env),
  *   - property settings (check-in/out, VAT, tourist tax, deposit, booking window, legal texts),
  *   - the initial administrator account (ADMIN_EMAIL / ADMIN_PASSWORD; a strong password is generated if unset),
- *   - the 5 unit categories, 284 physical units, 4 rate plans and the seasonal rate calendar for the booking window,
+ *   - the 2 unit categories (Bungalow, Appartement), 284 physical units, 4 rate plans and the seasonal rate calendar for the booking window,
  *   - the channel registry (direct channels active; OTAs recorded as not connected), Booking.com listing names,
  *   - the default outbound webhook endpoint when N8N_WEBHOOK_URL is configured.
  *

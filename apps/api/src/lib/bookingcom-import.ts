@@ -339,8 +339,10 @@ function resolveUnitType(ctx: MappingContext, roomType: string): { id: string; n
     const isApt = /apart|appart|studio|flat/.test(n);
     const isPool = /pool|piscine/.test(n);
     const isSea = /sea|ocean|mer|atlant|beach|plage/.test(n);
-    const code = isApt ? (isSea ? 'APT-SEA' : 'APT-GDN') : isPool ? 'BUNG-POOL' : isSea ? 'BUNG-SEA' : /bungalow|chalet|cottage|bung/.test(n) ? 'BUNG-GDN' : '';
-    if (code) {
+    const isBung = !isApt && (isPool || isSea || /bungalow|chalet|cottage|bung/.test(n));
+    // Two categories today (BUNG, APT); the older per-view codes are still tried for databases that keep them.
+    const codes = isApt ? ['APT', isSea ? 'APT-SEA' : 'APT-GDN'] : isBung ? ['BUNG', isPool ? 'BUNG-POOL' : isSea ? 'BUNG-SEA' : 'BUNG-GDN'] : [];
+    for (const code of codes) {
       const ut = ctx.unitTypeByCode.get(code);
       if (ut) return { id: ut.id, name: ut.name };
     }

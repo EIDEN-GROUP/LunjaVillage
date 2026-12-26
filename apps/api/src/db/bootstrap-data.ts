@@ -51,28 +51,28 @@ export const PROD_CHANNELS = [
 
 /** Booking.com room-name → unit type mappings (used by the manual-mode reservations importer). */
 export const PROD_LISTINGS = [
-  { channelCode: 'booking_com', unitTypeCode: 'BUNG-GDN', externalListingId: 'lunja-village', externalRoomName: 'Bungalow-Garden View', externalRateName: 'Room Only / Breakfast', notes: 'Booking.com room name.' },
-  { channelCode: 'booking_com', unitTypeCode: 'BUNG-POOL', externalListingId: 'lunja-village', externalRoomName: 'Bungalow-Pool View', externalRateName: 'Room Only / Breakfast', notes: 'Booking.com room name.' },
-  { channelCode: 'booking_com', unitTypeCode: 'BUNG-SEA', externalListingId: 'lunja-village', externalRoomName: 'Bungalow-Sea View', externalRateName: 'Room Only / Breakfast', notes: 'Booking.com room name.' },
-  { channelCode: 'booking_com', unitTypeCode: 'APT-GDN', externalListingId: 'lunja-village', externalRoomName: 'Apartment-Garden View', externalRateName: 'Room Only / Breakfast', notes: 'Booking.com room name.' },
-  { channelCode: 'booking_com', unitTypeCode: 'APT-SEA', externalListingId: 'lunja-village', externalRoomName: 'Apartment-Sea View', externalRateName: 'Room Only / Breakfast', notes: 'Booking.com room name.' },
+  { channelCode: 'booking_com', unitTypeCode: 'BUNG', externalListingId: 'lunja-village', externalRoomName: 'Bungalow-Garden View', externalRateName: 'Room Only / Breakfast', notes: 'Booking.com room name.' },
+  { channelCode: 'booking_com', unitTypeCode: 'BUNG', externalListingId: 'lunja-village', externalRoomName: 'Bungalow-Pool View', externalRateName: 'Room Only / Breakfast', notes: 'Booking.com room name.' },
+  { channelCode: 'booking_com', unitTypeCode: 'BUNG', externalListingId: 'lunja-village', externalRoomName: 'Bungalow-Sea View', externalRateName: 'Room Only / Breakfast', notes: 'Booking.com room name.' },
+  { channelCode: 'booking_com', unitTypeCode: 'APT', externalListingId: 'lunja-village', externalRoomName: 'Apartment-Garden View', externalRateName: 'Room Only / Breakfast', notes: 'Booking.com room name.' },
+  { channelCode: 'booking_com', unitTypeCode: 'APT', externalListingId: 'lunja-village', externalRoomName: 'Apartment-Sea View', externalRateName: 'Room Only / Breakfast', notes: 'Booking.com room name.' },
   // Expedia — room names as they appear in the Partner Central reservations report. Rename them in
   // Distribution → Listing mapping if the live Expedia listing uses different room names.
-  { channelCode: 'expedia', unitTypeCode: 'BUNG-GDN', externalListingId: 'lunja-village', externalRoomName: 'Bungalow-Garden View', externalRateName: 'Room Only', notes: 'Expedia room name (adjust to Partner Central if different).' },
-  { channelCode: 'expedia', unitTypeCode: 'BUNG-POOL', externalListingId: 'lunja-village', externalRoomName: 'Bungalow-Pool View', externalRateName: 'Room Only', notes: 'Expedia room name (adjust to Partner Central if different).' },
-  { channelCode: 'expedia', unitTypeCode: 'BUNG-SEA', externalListingId: 'lunja-village', externalRoomName: 'Bungalow-Sea View', externalRateName: 'Room Only', notes: 'Expedia room name (adjust to Partner Central if different).' },
-  { channelCode: 'expedia', unitTypeCode: 'APT-GDN', externalListingId: 'lunja-village', externalRoomName: 'Apartment-Garden View', externalRateName: 'Room Only', notes: 'Expedia room name (adjust to Partner Central if different).' },
-  { channelCode: 'expedia', unitTypeCode: 'APT-SEA', externalListingId: 'lunja-village', externalRoomName: 'Apartment-Sea View', externalRateName: 'Room Only', notes: 'Expedia room name (adjust to Partner Central if different).' },
-  // Airbnb, Agoda, Accor and Yanolja/eZee use the same 5 canonical room names so manual CSV/email imports map
+  { channelCode: 'expedia', unitTypeCode: 'BUNG', externalListingId: 'lunja-village', externalRoomName: 'Bungalow-Garden View', externalRateName: 'Room Only', notes: 'Expedia room name (adjust to Partner Central if different).' },
+  { channelCode: 'expedia', unitTypeCode: 'BUNG', externalListingId: 'lunja-village', externalRoomName: 'Bungalow-Pool View', externalRateName: 'Room Only', notes: 'Expedia room name (adjust to Partner Central if different).' },
+  { channelCode: 'expedia', unitTypeCode: 'BUNG', externalListingId: 'lunja-village', externalRoomName: 'Bungalow-Sea View', externalRateName: 'Room Only', notes: 'Expedia room name (adjust to Partner Central if different).' },
+  { channelCode: 'expedia', unitTypeCode: 'APT', externalListingId: 'lunja-village', externalRoomName: 'Apartment-Garden View', externalRateName: 'Room Only', notes: 'Expedia room name (adjust to Partner Central if different).' },
+  { channelCode: 'expedia', unitTypeCode: 'APT', externalListingId: 'lunja-village', externalRoomName: 'Apartment-Sea View', externalRateName: 'Room Only', notes: 'Expedia room name (adjust to Partner Central if different).' },
+  // Airbnb, Agoda, Accor and Yanolja/eZee use the same canonical room names (all mapped to the 2 categories) so manual CSV/email imports map
   // cleanly out of the box. Rename in Distribution → Listing mapping to match each live listing.
   ...(['airbnb', 'agoda', 'accor', 'yanolja_ezee'] as const).flatMap((channelCode) => {
     const externalListingId = channelCode === 'accor' ? 'C477' : channelCode === 'yanolja_ezee' ? '46558' : 'lunja-village';
     const rows: { channelCode: string; unitTypeCode: string; externalListingId: string; externalRoomName: string; externalRateName: string | null; notes: string }[] = [
-      { unitTypeCode: 'BUNG-GDN', externalRoomName: 'Bungalow-Garden View' },
-      { unitTypeCode: 'BUNG-POOL', externalRoomName: 'Bungalow-Pool View' },
-      { unitTypeCode: 'BUNG-SEA', externalRoomName: 'Bungalow-Sea View' },
-      { unitTypeCode: 'APT-GDN', externalRoomName: 'Apartment-Garden View' },
-      { unitTypeCode: 'APT-SEA', externalRoomName: 'Apartment-Sea View' },
+      { unitTypeCode: 'BUNG', externalRoomName: 'Bungalow-Garden View' },
+      { unitTypeCode: 'BUNG', externalRoomName: 'Bungalow-Pool View' },
+      { unitTypeCode: 'BUNG', externalRoomName: 'Bungalow-Sea View' },
+      { unitTypeCode: 'APT', externalRoomName: 'Apartment-Garden View' },
+      { unitTypeCode: 'APT', externalRoomName: 'Apartment-Sea View' },
     ].map((r) => ({
       channelCode,
       unitTypeCode: r.unitTypeCode,

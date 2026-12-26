@@ -328,7 +328,7 @@ export async function seedDatabase(): Promise<SeedSummary> {
     let unitSeq = 1;
     const unitIdByCode = new Map<string, string>();
     const typeInfoById = new Map<string, SeedTypeInfo>();
-    const popWeights: Record<string, number> = { 'BUNG-GDN': 1.0, 'BUNG-POOL': 0.94, 'BUNG-SEA': 0.9, 'APT-GDN': 0.8, 'APT-SEA': 0.76 };
+    const popWeights: Record<string, number> = { BUNG: 1.0, APT: 0.8 };
 
     for (let t = 0; t < SEED_UNIT_TYPES.length; t++) {
       const tSeed = SEED_UNIT_TYPES[t];
@@ -565,7 +565,7 @@ export async function seedDatabase(): Promise<SeedSummary> {
     // ── Blocks & maintenance conditions ──
     const blockOutOfOrder = await insertRow(c, 'availability_blocks', {
       property_id: ID.property,
-      unit_type_id: typeIdByCode.get('BUNG-GDN'),
+      unit_type_id: typeIdByCode.get('BUNG'),
       unit_id: unitIdByCode.get('B-G-038'),
       start_date: addDays(today, -2),
       end_date: addDays(today, 5),
@@ -576,7 +576,7 @@ export async function seedDatabase(): Promise<SeedSummary> {
     await c.query(`UPDATE units SET status = 'maintenance', notes_internal = 'AC compressor replacement (ticket MNT-0001)' WHERE code = 'B-G-038'`);
     await insertRow(c, 'availability_blocks', {
       property_id: ID.property,
-      unit_type_id: typeIdByCode.get('APT-GDN'),
+      unit_type_id: typeIdByCode.get('APT'),
       unit_id: unitIdByCode.get('A-G-110'),
       start_date: addDays(today, 1),
       end_date: addDays(today, 9),
@@ -587,7 +587,7 @@ export async function seedDatabase(): Promise<SeedSummary> {
     await c.query(`UPDATE units SET status = 'out_of_order', notes_internal = 'Bathroom leak (ticket MNT-0002)' WHERE code = 'A-G-110'`);
     await insertRow(c, 'availability_blocks', {
       property_id: ID.property,
-      unit_type_id: typeIdByCode.get('APT-SEA'),
+      unit_type_id: typeIdByCode.get('APT'),
       unit_id: unitIdByCode.get('A-S-069'),
       start_date: addDays(today, 5),
       end_date: addDays(today, 12),
@@ -598,7 +598,7 @@ export async function seedDatabase(): Promise<SeedSummary> {
     });
     await insertRow(c, 'availability_blocks', {
       property_id: ID.property,
-      unit_type_id: typeIdByCode.get('BUNG-SEA'),
+      unit_type_id: typeIdByCode.get('BUNG'),
       unit_id: null,
       start_date: addDays(today, 20),
       end_date: addDays(today, 27),
@@ -1021,9 +1021,9 @@ export async function seedDatabase(): Promise<SeedSummary> {
     // A few pending bank-transfer reservations (consume inventory, awaiting payment)
     {
       const pendingTargets = [
-        { typeId: typeIdByCode.get('BUNG-SEA')!, planIdx: 0, start: addDays(today, 3), los: 3 },
-        { typeId: typeIdByCode.get('APT-GDN')!, planIdx: 2, start: addDays(today, 4), los: 2 },
-        { typeId: typeIdByCode.get('BUNG-POOL')!, planIdx: 0, start: addDays(today, 6), los: 4 },
+        { typeId: typeIdByCode.get('BUNG')!, planIdx: 0, start: addDays(today, 3), los: 3 },
+        { typeId: typeIdByCode.get('APT')!, planIdx: 2, start: addDays(today, 4), los: 2 },
+        { typeId: typeIdByCode.get('BUNG')!, planIdx: 0, start: addDays(today, 6), los: 4 },
       ];
       for (const t of pendingTargets) {
         const checkIn = t.start;
