@@ -21,9 +21,10 @@ http
       return;
     }
     const path = normalize(decodeURIComponent(url.split('?')[0])).replace(/^(\.\.[/\\])+/, '');
-    const file = join(ROOT, path);
+    const raw = join(ROOT, path);
+    const file = raw.endsWith('/') ? join(raw, 'index.html') : raw;
     try {
-      const body = await readFile(file.endsWith('/') ? join(file, 'index.html') : file);
+      const body = await readFile(file);
       res.writeHead(200, { 'content-type': TYPES[extname(file)] || 'application/octet-stream', 'x-robots-tag': 'noindex, nofollow', 'cache-control': path.startsWith('/assets/') ? 'public, max-age=31536000, immutable' : 'no-cache' });
       res.end(body);
     } catch {
