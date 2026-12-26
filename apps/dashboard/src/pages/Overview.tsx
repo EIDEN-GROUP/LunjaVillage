@@ -1,3 +1,5 @@
+import bookingsArt from '../assets/card-bookings.jpg';
+import revenueArt from '../assets/card-revenue.jpg';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, BedDouble, CalendarCheck, ChevronRight, CircleAlert, TriangleAlert, Wallet } from 'lucide-react';
@@ -91,14 +93,14 @@ export default function OverviewPage() {
     <div className="space-y-5">
       {/* Row 1 */}
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-[1.6fr_1.3fr_1fr] [&>*]:min-w-0">
-        <section className="relative min-h-[340px] overflow-hidden rounded-[30px] bg-[#C9BBF7] p-7 md:pb-36" aria-label="Aujourd'hui à Lunja">
-          <div className="flex items-center gap-2.5 text-[17px] text-ink-900">
+        <section className="relative min-h-[420px] overflow-hidden rounded-[30px] bg-[#CBBCF5] bg-[length:82%_auto] bg-right-bottom bg-no-repeat p-7 pb-52 [&>*]:relative" style={{ backgroundImage: `url(${bookingsArt})` }} aria-label="Aujourd'hui à Lunja">
+          <div className="relative z-10 flex items-center gap-2.5 text-[17px] text-ink-900">
             Aujourd'hui à Lunja
             <span className="rounded-full bg-white px-3 py-0.5 text-[15px] text-[#6A4EE6]">En direct</span>
           </div>
           {k ? (
             <>
-              <p className="mt-3 text-[clamp(3rem,5vw,4.6rem)] leading-[1.02] tracking-tight text-ink-950">
+              <p className="mt-3 text-[clamp(2.6rem,3.6vw,3.8rem)] leading-[1.05] tracking-tight text-ink-950">
                 {plural(k.confirmedFuture, 'réservation', 'réservations')}
                 <br />
                 <span className="rounded-full bg-white px-5 text-[#6A4EE6]">à venir</span>
@@ -110,16 +112,6 @@ export default function OverviewPage() {
           ) : (
             <Skeleton className="mt-4 h-32 w-2/3" />
           )}
-          <div className="pointer-events-none absolute inset-x-6 bottom-6 hidden flex-wrap justify-end gap-x-2 gap-y-3 md:flex" aria-hidden>
-            {rooms.slice(0, 3).map((r, i) => {
-              const t = TAGS[i % TAGS.length]!;
-              return (
-                <span key={r.id} className={cn('rounded-full px-5 py-2 text-[17px] text-ink-900 shadow-[0_2px_8px_rgba(40,20,90,0.08)]', t.tilt, t.bg)}>
-                  {shortName(r.name).replace(' vue', '')}
-                </span>
-              );
-            })}
-          </div>
         </section>
 
         <div className="grid grid-cols-2 gap-3 sm:gap-5 [&>*]:min-w-0">
@@ -135,7 +127,7 @@ export default function OverviewPage() {
           <Stat icon={CalendarCheck} label="Arrivées" value={k ? String(k.arrivalsToday) : '…'} chip={<Chip>Aujourd’hui</Chip>} note={k ? plural(k.departuresToday, 'départ', 'départs') : ''} />
         </div>
 
-        <section className="flex flex-col rounded-[30px] bg-[#E2F0CC] p-6" aria-label="Chiffre d'affaires">
+        <section className="relative flex min-h-[420px] flex-col overflow-hidden rounded-[30px] bg-[#E1EFCB] bg-cover bg-center p-6 [&>*]:relative" style={{ backgroundImage: `url(${revenueArt})` }} aria-label="Chiffre d'affaires">
           <div className="flex items-center justify-between gap-2">
             <span className="text-[17px] text-ink-900">Chiffre d'affaires</span>
             <span className="rounded-full bg-white px-4 py-1.5 text-[15px] text-ink-900">30 jours</span>
