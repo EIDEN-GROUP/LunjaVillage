@@ -140,7 +140,7 @@ export default function ReservationsPage() {
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap gap-1 rounded-full bg-white p-1.5" role="tablist" aria-label="Période">
+        <div className="scroll-thin flex max-w-full gap-1 overflow-x-auto rounded-full bg-white p-1.5 [&>*]:shrink-0" role="tablist" aria-label="Période">
           {TABS.map((t) => (
             <button
               key={t.id}

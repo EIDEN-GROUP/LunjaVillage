@@ -197,8 +197,8 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   );
 
   return (
-    <div className="flex h-full flex-col">
-      <div className="px-5 pt-7 pb-5">
+    <div className="flex h-full min-h-0 flex-1 flex-col">
+      <div className="px-5 pt-7 pb-5 max-md:pt-4">
         <img src={logoNavy} alt="Lunja Village" className="h-7 w-auto" />
       </div>
       <nav className="scroll-thin min-h-0 flex-1 space-y-5 overflow-y-auto px-3 pt-2 pb-4" aria-label="Menu principal">
@@ -722,6 +722,47 @@ function SearchPalette({ open, onClose }: { open: boolean; onClose: () => void }
   );
 }
 
+/* ───────────────────────── Phone: menu bar at the bottom ───────────────────────── */
+
+const BOTTOM_TABS: { to: string; label: string; icon: LucideIcon; permission: Permission | Permission[]; isActive: (p: string) => boolean }[] = [
+  { to: '/', label: 'Accueil', icon: LayoutDashboard, permission: 'overview:read', isActive: (p) => p === '/' },
+  { to: '/reservations', label: 'Réservations', icon: CalendarDays, permission: 'reservations:read', isActive: (p) => p === '/reservations' || (p.startsWith('/reservations/') && !p.startsWith('/reservations/calendar')) },
+  { to: '/reservations/calendar', label: 'Calendrier', icon: CalendarRange, permission: 'reservations:read', isActive: (p) => p.startsWith('/reservations/calendar') },
+];
+
+function BottomNav({ onMore, moreOpen }: { onMore: () => void; moreOpen: boolean }) {
+  const { can } = useAuth();
+  const location = useLocation();
+  const tabs = BOTTOM_TABS.filter((t) => can(t.permission));
+  const inTabs = tabs.some((t) => t.isActive(location.pathname));
+  const cell = 'flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-2xl py-1.5 text-[14px] leading-none tracking-[-0.02em] transition-colors';
+  const pill = (on: boolean) => cn('grid h-8 w-14 place-items-center rounded-full transition-colors duration-200', on ? 'bg-[#C9BBF7] text-ink-900' : 'text-ink-600');
+  return (
+    <nav aria-label="Menu" className="fixed inset-x-0 bottom-0 z-[60] border-t border-ink-100 bg-white/95 px-1 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur md:hidden">
+      <ul className="mx-auto flex max-w-lg items-stretch">
+        {tabs.map((t) => {
+          const on = t.isActive(location.pathname);
+          const Icon = t.icon;
+          return (
+            <li key={t.to} className="flex min-w-0 flex-1">
+              <Link to={t.to} aria-current={on ? 'page' : undefined} className={cn(cell, on ? 'text-ink-900' : 'text-ink-600')}>
+                <span className={pill(on)}><Icon size={21} strokeWidth={1.7} aria-hidden /></span>
+                <span className="max-w-full truncate">{t.label}</span>
+              </Link>
+            </li>
+          );
+        })}
+        <li className="flex min-w-0 flex-1">
+          <button type="button" onClick={onMore} aria-expanded={moreOpen} className={cn(cell, moreOpen || !inTabs ? 'text-ink-900' : 'text-ink-600')}>
+            <span className={pill(moreOpen || !inTabs)}><Menu size={21} strokeWidth={1.7} aria-hidden /></span>
+            <span>Plus</span>
+          </button>
+        </li>
+      </ul>
+    </nav>
+  );
+}
+
 /* ───────────────────────── Topbar & Shell ───────────────────────── */
 
 function Greeting() {
@@ -752,7 +793,7 @@ function Topbar({ onOpenMenu, onOpenSearch }: { onOpenMenu: () => void; onOpenSe
       <button
         type="button"
         onClick={onOpenMenu}
-        className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink-700 hover:bg-white lg:hidden"
+        className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink-700 hover:bg-white md:inline-flex lg:hidden"
         aria-label="Ouvrir le menu"
       >
         <Menu size={19} aria-hidden />
@@ -832,23 +873,26 @@ export function Shell() {
       {mobileNav ? (
         <div className="fixed inset-0 z-[80] lg:hidden" role="dialog" aria-modal="true" aria-label="Navigation">
           <div className="animate-fade-in absolute inset-0 bg-ink-950/50" onClick={() => setMobileNav(false)} aria-hidden />
-          <aside className="animate-drawer-left relative h-full w-[272px] max-w-[85vw] bg-white shadow-2xl">
+          <aside className="animate-sheet-up absolute inset-x-0 bottom-0 flex max-h-[88dvh] flex-col overflow-hidden rounded-t-[30px] bg-white pb-[env(safe-area-inset-bottom)] shadow-2xl md:animate-drawer-left md:inset-y-0 md:right-auto md:left-0 md:h-full md:max-h-none md:w-[272px] md:max-w-[85vw] md:rounded-none">
+            <span aria-hidden className="mx-auto mt-3 block h-1.5 w-12 shrink-0 rounded-full bg-ink-200 md:hidden" />
             <button
               type="button"
               onClick={() => setMobileNav(false)}
-              className="absolute top-4 right-3 inline-flex h-8 w-8 items-center justify-center rounded-lg text-ink-500 hover:bg-canvas"
+              className="absolute top-4 right-3 inline-flex h-11 w-11 items-center justify-center rounded-full text-ink-600 hover:bg-canvas"
               aria-label="Fermer le menu"
             >
-              <X size={17} aria-hidden />
+              <X size={19} aria-hidden />
             </button>
             <SidebarContent onNavigate={() => setMobileNav(false)} />
           </aside>
         </div>
       ) : null}
 
+      <BottomNav onMore={() => setMobileNav(true)} moreOpen={mobileNav} />
+
       <div className="flex min-h-screen flex-col lg:pl-[19rem]">
         <Topbar onOpenMenu={() => setMobileNav(true)} onOpenSearch={openSearch} />
-        <main className="w-full flex-1 px-4 py-5 sm:px-6 lg:px-8 lg:py-6" data-tour="page-content">
+        <main className="w-full flex-1 px-4 py-5 max-md:pb-[calc(7rem+env(safe-area-inset-bottom))] sm:px-6 lg:px-8 lg:py-6" data-tour="page-content">
           <Outlet />
         </main>
       </div>
