@@ -21,7 +21,7 @@ import {
   Send,
   ShieldAlert,
   Webhook,
-} from 'lucide-react';
+} from '../components/icons';
 import type {
   BookingComEmailImportOutcome,
   BookingComEmailPreview,

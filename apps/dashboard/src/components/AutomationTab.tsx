@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Copy, Plug, Send, Trash2 } from 'lucide-react';
+import { Copy, Plug, Send, Trash2 } from './icons';
 import type { WebhookEndpoint, WebhookEndpointCreated } from '@lunja/contracts';
 import { api, errorMessage } from '../lib/api';
 import { relativeTime } from '../lib/format';

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Crown, Mail, Phone, Search, Star, Users } from 'lucide-react';
+import { Crown, Mail, Phone, Search, Star, Users } from '../components/icons';
 import type { GuestSummary } from '@lunja/contracts';
 import { apiList } from '../lib/api';
 import { cn } from '../lib/cn';

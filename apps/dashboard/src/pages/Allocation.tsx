@@ -13,7 +13,7 @@ import {
   ShieldAlert,
   Split,
   X,
-} from 'lucide-react';
+} from '../components/icons';
 import { type AllocationBoard, type AllocationPoolLevel, type AllocationPoolRow, type AllocationSuggestion, type AllocationTransfer, type AllocationTypeDay } from '@lunja/contracts';
 import { ALLOCATION_TRANSFER_STATUS_LABELS } from '../lib/labels-fr';
 import { useAuth, useSessionUser } from '../auth/AuthContext';

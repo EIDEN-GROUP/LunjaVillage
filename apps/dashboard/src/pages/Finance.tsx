@@ -15,7 +15,7 @@ import {
   Search,
   Unlock,
   Wallet,
-} from 'lucide-react';
+} from '../components/icons';
 import type { CashShift, FinanceSummary, InvoiceSummary, Payment, PaymentMethod } from '@lunja/contracts';
 import { PAYMENT_METHODS } from '@lunja/contracts';
 import { PAYMENT_METHOD_LABELS } from '../lib/labels-fr';

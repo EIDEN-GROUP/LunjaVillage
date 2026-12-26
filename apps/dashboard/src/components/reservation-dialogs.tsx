@@ -6,7 +6,7 @@ import { formatDate, formatMoney, minorToMadInput, parseMadToMinor } from '../li
 import { useToast } from './overlays';
 import { Button, Field, InfoNote, Input, Select, Textarea } from './ui';
 import { Modal } from './overlays';
-import { LogIn, LogOut, UserCheck, Wallet } from 'lucide-react';
+import { LogIn, LogOut, UserCheck, Wallet } from './icons';
 
 type AnyReservation = Pick<ReservationSummary, 'id' | 'reference' | 'currency' | 'totalMinor' | 'paidMinor' | 'balanceMinor'> & {
   guest?: { firstName: string; lastName: string };

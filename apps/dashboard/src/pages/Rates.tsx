@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import { CalendarCog, ChevronLeft, ChevronRight, Pencil, Plus, RotateCcw, Tag, TicketPercent, Wand2 } from 'lucide-react';
+import { CalendarCog, ChevronLeft, ChevronRight, Pencil, Plus, RotateCcw, Tag, TicketPercent, Wand2 } from '../components/icons';
 import type { LocalizedText, PromotionRow, RateCalendarCell, RateCalendarRow, RatePlanAdmin, UnitTypeAdmin } from '@lunja/contracts';
 import { MEAL_PLANS } from '@lunja/contracts';
 import { MEAL_PLAN_LABELS } from '../lib/labels-fr';

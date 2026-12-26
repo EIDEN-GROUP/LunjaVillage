@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Compass, Home } from 'lucide-react';
+import { Compass, Home } from '../components/icons';
 import { Button, Card } from '../components/ui';
 
 export default function NotFoundPage() {

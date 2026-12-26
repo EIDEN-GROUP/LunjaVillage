@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Ban, CircleCheck, Printer } from 'lucide-react';
+import { Ban, CircleCheck, Printer } from './icons';
 import type { InvoiceSummary } from '@lunja/contracts';
 import { formatDate, formatDateTime, formatMoney } from '../lib/format';
 import { Modal } from './overlays';

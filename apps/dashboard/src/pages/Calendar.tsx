@@ -2,7 +2,7 @@ import { useSearchParams } from 'react-router-dom';
 import { AllChannelsCalendar, ChannelCalendarFor, ChannelMark } from './ChannelPanel';
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { CalendarPlus, ChevronLeft, ChevronRight, CalendarRange } from 'lucide-react';
+import { CalendarPlus, ChevronLeft, ChevronRight, CalendarRange } from '../components/icons';
 import type { ReservationCalendar, ReservationStatus } from '@lunja/contracts';
 import { useAuth, useSessionUser } from '../auth/AuthContext';
 import { api } from '../lib/api';

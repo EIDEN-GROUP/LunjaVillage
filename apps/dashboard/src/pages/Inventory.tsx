@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Ban, Boxes, Building2, CalendarOff, DoorOpen, Layers, Pencil, Plus, Search, Trash2, X } from 'lucide-react';
+import { Ban, Boxes, Building2, CalendarOff, DoorOpen, Layers, Pencil, Plus, Search, Trash2, X } from '../components/icons';
 import { BLOCK_KINDS, HOUSEKEEPING_STATUSES, UNIT_STATUSES, type BlockKind, type BlockRow, type HousekeepingStatus, type TypeAvailability, type UnitAdmin, type UnitStatus, type UnitTypeAdmin } from '@lunja/contracts';
 import { HOUSEKEEPING_STATUS_LABELS } from '../lib/labels-fr';
 import { useAuth, useSessionUser } from '../auth/AuthContext';

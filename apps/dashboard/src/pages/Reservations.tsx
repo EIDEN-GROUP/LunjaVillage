@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { CalendarPlus, CalendarX2, Eye, FilterX, Search, Wallet } from 'lucide-react';
+import { CalendarPlus, CalendarX2, Eye, FilterX, Search, Wallet } from '../components/icons';
 import { PAYMENT_STATUSES, RESERVATION_STATUSES, type ChannelRow, type PaymentStatus, type ReservationStatus, type ReservationSummary } from '@lunja/contracts';
 import { PAYMENT_STATUS_LABELS, RESERVATION_STATUS_LABELS } from '../lib/labels-fr';
 import { useAuth, useSessionUser } from '../auth/AuthContext';

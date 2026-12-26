@@ -13,7 +13,7 @@ import {
   Sparkles,
   TriangleAlert,
   X,
-} from 'lucide-react';
+} from '../components/icons';
 import { HOUSEKEEPING_STATUSES, PRIORITIES, TASK_TYPES, type HousekeepingBoard, type HousekeepingStatus, type HousekeepingTask, type HousekeepingUnitCard, type Priority, type TaskStatus, type TaskType } from '@lunja/contracts';
 import { TASK_TYPE_LABELS } from '../lib/labels-fr';
 import { HOUSEKEEPING_STATUS_LABELS } from '../lib/labels-fr';

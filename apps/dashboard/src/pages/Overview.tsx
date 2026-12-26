@@ -2,7 +2,7 @@ import bookingsArt from '../assets/card-bookings.jpg';
 import revenueArt from '../assets/card-revenue.jpg';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, BedDouble, CalendarCheck, ChevronRight, CircleAlert, TriangleAlert, Wallet } from 'lucide-react';
+import { ArrowRight, BedDouble, CalendarCheck, ChevronRight, CircleAlert, TriangleAlert, Wallet } from '../components/icons';
 import type { OverviewData, ReservationCalendar, ReservationSummary } from '@lunja/contracts';
 import { useSessionUser } from '../auth/AuthContext';
 import { api, apiList } from '../lib/api';
@@ -92,7 +92,7 @@ export default function OverviewPage() {
   return (
     <div className="space-y-5">
       {/* Row 1 */}
-      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[1.6fr_1.3fr_1fr] [&>*]:min-w-0">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2 2xl:grid-cols-[1.6fr_1.3fr_1fr] [&>*]:min-w-0 lg:[&>*:nth-child(3)]:col-span-2 2xl:[&>*:nth-child(3)]:col-span-1">
         <section className="relative min-h-[420px] overflow-hidden rounded-[30px] bg-[#CBBCF5] bg-[length:82%_auto] bg-right-bottom bg-no-repeat p-7 pb-52 [&>*]:relative" style={{ backgroundImage: `url(${bookingsArt})` }} aria-label="Aujourd'hui à Lunja">
           <div className="relative z-10 flex items-center gap-2.5 text-[17px] text-ink-900">
             Aujourd'hui à Lunja

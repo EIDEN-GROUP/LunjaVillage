@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { X } from 'lucide-react';
+import { X } from '../components/icons';
 import { Button } from '../components/ui';
 import { useGuide } from './GuideContext';
 import { GUIDE_LANGS, type GuideLang } from './i18n';

@@ -23,7 +23,7 @@ import {
   UserCheck,
   UserX,
   Wallet,
-} from 'lucide-react';
+} from '../components/icons';
 import { RESERVATION_STATUSES, type Folio, type FolioLineKind, type InvoiceSummary, type RatePlanAdmin, type ReservationDetail, type ReservationStatus, type UnitTypeAdmin } from '@lunja/contracts';
 import { DECLARATION_STATUS_LABELS, FOLIO_LINE_KIND_LABELS } from '../lib/labels-fr';
 import { PAYMENT_METHOD_LABELS, RESERVATION_STATUS_LABELS } from '../lib/labels-fr';

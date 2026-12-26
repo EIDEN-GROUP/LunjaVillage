@@ -26,7 +26,7 @@ import {
   X,
   type LucideIcon,
   Globe,
-} from 'lucide-react';
+} from './icons';
 import type { ContactMessageRow, NotificationRow, OverviewData, Permission, SearchResults } from '@lunja/contracts';
 import { useAuth, useSessionUser } from '../auth/AuthContext';
 import { api, apiList } from '../lib/api';
@@ -247,7 +247,7 @@ function SidebarFoot({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <div className="space-y-3 px-4 pb-5">
       {/* On phone and tablet the top bar has no room for these: they live here. */}
-      <div className="flex gap-1 rounded-full bg-[#E2F0CC] p-1.5 xl:hidden">
+      <div className="flex gap-1 rounded-full bg-[#E2F0CC] p-1.5 2xl:hidden">
         <button type="button" onClick={() => { onNavigate?.(); g.startTour(); }} className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-white text-[15px] font-medium text-ink-900 hover:bg-ink-100">
           <GraduationCap size={18} aria-hidden /> Visite
         </button>
@@ -807,7 +807,7 @@ function Topbar({ onOpenMenu, onOpenSearch }: { onOpenMenu: () => void; onOpenSe
             type="button"
             onClick={onOpenSearch}
             data-tour="global-search"
-            className="hidden h-14 w-56 items-center gap-3 rounded-full bg-white px-5 text-left text-[16px] text-ink-400 transition-colors hover:text-ink-600 xl:flex 2xl:w-80"
+            className="hidden h-14 w-56 items-center gap-3 rounded-full bg-white px-5 text-left text-[16px] text-ink-400 transition-colors hover:text-ink-600 2xl:flex 2xl:w-72"
             aria-label="Ouvrir la recherche"
           >
             <Search size={20} aria-hidden />
@@ -815,11 +815,11 @@ function Topbar({ onOpenMenu, onOpenSearch }: { onOpenMenu: () => void; onOpenSe
           </button>
         ) : null}
         {can('search:use') ? (
-          <button type="button" onClick={onOpenSearch} className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-white text-ink-700 hover:bg-ink-100 sm:h-12 sm:w-12 xl:hidden" aria-label="Rechercher">
+          <button type="button" onClick={onOpenSearch} className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-white text-ink-700 hover:bg-ink-100 sm:h-12 sm:w-12 2xl:hidden" aria-label="Rechercher">
             <Search size={19} aria-hidden />
           </button>
         ) : null}
-        <div data-tour="guide-buttons" className="hidden items-center gap-1 rounded-full bg-[#E2F0CC] p-1.5 xl:flex">
+        <div data-tour="guide-buttons" className="hidden items-center gap-1 rounded-full bg-[#E2F0CC] p-1.5 2xl:flex">
           <button type="button" onClick={guide.startTour} className="inline-flex h-11 items-center gap-2 rounded-full bg-white px-4 text-[15px] font-medium text-ink-900 hover:bg-ink-100">
             <GraduationCap size={18} aria-hidden /> Visite
           </button>
@@ -827,7 +827,7 @@ function Topbar({ onOpenMenu, onOpenSearch }: { onOpenMenu: () => void; onOpenSe
             Aide
           </button>
         </div>
-        <Link to="/contact-messages" className="hidden h-14 w-14 items-center justify-center rounded-full bg-white text-ink-900 hover:bg-ink-100 xl:inline-flex" aria-label="Messages">
+        <Link to="/contact-messages" className="hidden h-14 w-14 items-center justify-center rounded-full bg-white text-ink-900 hover:bg-ink-100 2xl:inline-flex" aria-label="Messages">
           <MessageSquare size={21} strokeWidth={1.7} aria-hidden />
         </Link>
         <NotificationsMenu />

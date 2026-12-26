@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, ConciergeBell, Download, Eye, FileSpreadsheet, LogIn, LogOut, Wallet } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ConciergeBell, Download, Eye, FileSpreadsheet, LogIn, LogOut, Wallet } from '../components/icons';
 import type { FrontDeskLists, GuestDeclarationRow, ReservationDetail, ReservationSummary } from '@lunja/contracts';
 import { useAuth, useSessionUser } from '../auth/AuthContext';
 import { api, errorMessage } from '../lib/api';

@@ -10,7 +10,7 @@ import {
   type ReactNode,
 } from 'react';
 import { createPortal } from 'react-dom';
-import { AlertTriangle, CheckCircle2, Info, TriangleAlert, X } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Info, TriangleAlert, X } from './icons';
 import { cn } from '../lib/cn';
 import { Button, IconButton } from './ui';
 

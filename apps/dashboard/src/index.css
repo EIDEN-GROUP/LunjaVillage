@@ -235,3 +235,15 @@
 tbody tr { transition: background-color 120ms ease; }
 tbody tr:hover > td { background: var(--color-canvas); }
 tbody tr:last-child > td { border-bottom: 0; }
+
+/* Icons: two-tone Phosphor. The soft fill takes the system lilac; on lilac or dark surfaces it turns white. */
+.ph-duo { --icon-fill: #c9bbf7; }
+.ph-duo [opacity="0.2"] { fill: var(--icon-fill); opacity: 1; }
+.bg-\[\#C9BBF7\] .ph-duo,
+.bg-\[\#E2F0CC\] .ph-duo,
+.bg-\[\#FCF1D2\] .ph-duo { --icon-fill: #ffffff; }
+/* on dark buttons the fill stays a faint tint of the white line */
+.bg-ink-900 .ph-duo [opacity="0.2"],
+.bg-ink-950 .ph-duo [opacity="0.2"],
+.bg-primary-600 .ph-duo [opacity="0.2"],
+.text-white .ph-duo [opacity="0.2"] { fill: currentColor; opacity: 0.25; }

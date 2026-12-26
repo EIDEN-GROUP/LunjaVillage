@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ChevronDown, ChevronUp } from 'lucide-react';
+import { ChevronDown, ChevronUp } from './icons';
 import { LOCALES, PAYMENT_METHODS, type ChannelRow, type PaymentMethod, type RatePlanAdmin, type ReservationDetail, type UnitAdmin, type UnitTypeAdmin } from '@lunja/contracts';
 import { PAYMENT_METHOD_LABELS } from '../lib/labels-fr';
 import { api, ApiError, errorMessage, validationErrors } from '../lib/api';

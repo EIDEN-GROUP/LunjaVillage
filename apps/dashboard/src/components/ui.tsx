@@ -34,7 +34,7 @@ import {
   Wrench,
   X,
   type LucideIcon,
-} from 'lucide-react';
+} from './icons';
 import { type ChannelHealth, type DeclarationStatus, type HousekeepingStatus, type PaymentStatus, type Priority, type ReservationStatus, type TicketStatus, type UnitStatus } from '@lunja/contracts';
 import { CHANNEL_HEALTH_LABELS, DECLARATION_STATUS_LABELS, PRIORITY_LABELS, TICKET_STATUS_LABELS } from '../lib/labels-fr';
 import { HOUSEKEEPING_STATUS_LABELS, PAYMENT_STATUS_LABELS, RESERVATION_STATUS_LABELS, UNIT_STATUS_LABELS } from '../lib/labels-fr';

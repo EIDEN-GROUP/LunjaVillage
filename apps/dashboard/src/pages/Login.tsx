@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Eye, EyeOff, Lock, Mail, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, Eye, EyeOff, Lock, Mail, ShieldCheck } from '../components/icons';
 import { useAuth } from '../auth/AuthContext';
 import { ApiError, errorMessage } from '../lib/api';
 import logoNavy from '../assets/wordmark-navy.svg';

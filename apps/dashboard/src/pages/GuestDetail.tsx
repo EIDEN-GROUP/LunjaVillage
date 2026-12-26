@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Crown, Mail, Pencil, Phone, Save, ShieldCheck, Star, Users } from 'lucide-react';
+import { ArrowLeft, Crown, Mail, Pencil, Phone, Save, ShieldCheck, Star, Users } from '../components/icons';
 import type { GuestDetail, GuestHistoryRow } from '@lunja/contracts';
 import { useAuth } from '../auth/AuthContext';
 import { api, errorMessage, validationErrors } from '../lib/api';

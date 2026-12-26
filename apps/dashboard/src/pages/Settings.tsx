@@ -17,7 +17,7 @@ import {
   Smartphone,
   UserCog,
   Users,
-} from 'lucide-react';
+} from '../components/icons';
 import type { AuditEvent, Permission, PropertySettingsAdmin, UserAdmin } from '@lunja/contracts';
 import { type RoleCode } from '@lunja/contracts';
 import { ROLE_LABELS } from '../lib/labels-fr';

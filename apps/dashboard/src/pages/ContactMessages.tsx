@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CheckCheck, Inbox, Mail, MessageSquare, Phone, RotateCcw } from 'lucide-react';
+import { CheckCheck, Inbox, Mail, MessageSquare, Phone, RotateCcw } from '../components/icons';
 import type { ContactMessageRow } from '@lunja/contracts';
 import { useAuth, useSessionUser } from '../auth/AuthContext';
 import { api, apiList, errorMessage } from '../lib/api';

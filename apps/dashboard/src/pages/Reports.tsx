@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { BarChart3, BookOpen, CalendarDays, Download, FileSpreadsheet, TrendingUp } from 'lucide-react';
+import { BarChart3, BookOpen, CalendarDays, Download, FileSpreadsheet, TrendingUp } from '../components/icons';
 import type { ReportSummary } from '@lunja/contracts';
 import { useAuth, useSessionUser } from '../auth/AuthContext';
 import { api, errorMessage } from '../lib/api';

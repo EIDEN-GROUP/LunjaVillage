@@ -1,12 +1,12 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { CalendarCheck2, CalendarX2, ChevronLeft, ChevronRight, Inbox, LogIn, Wallet } from 'lucide-react';
+import { CalendarCheck2, CalendarX2, ChevronLeft, ChevronRight, Inbox, LogIn, Wallet } from '../components/icons';
 import type { AllocationBoard, ReservationSummary } from '@lunja/contracts';
 import { api, apiList } from '../lib/api';
 import { addDays, formatDate, formatMoney, localized, todayInTz } from '../lib/format';
 import { useAsync } from '../lib/hooks';
 import { BookingLogo, ExpediaLogo } from '../components/ChannelLogos';
-import { Globe } from 'lucide-react';
+import { Globe } from '../components/icons';
 import { useSessionUser } from '../auth/AuthContext';
 import {
   Card,

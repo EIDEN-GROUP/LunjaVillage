@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Ban, Check, CircleAlert, CircleCheck, Clock, Pencil, Play, Plus, RotateCcw, Search, UserCheck, Wrench, X } from 'lucide-react';
+import { Ban, Check, CircleAlert, CircleCheck, Clock, Pencil, Play, Plus, RotateCcw, Search, UserCheck, Wrench, X } from '../components/icons';
 import {
   PRIORITIES,
   TICKET_CATEGORIES,

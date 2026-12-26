@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ChevronDown, MousePointerClick, Search, X } from 'lucide-react';
+import { ChevronDown, MousePointerClick, Search, X } from '../components/icons';
 import { useAuth } from '../auth/AuthContext';
 import type { Permission } from '@lunja/contracts';
 import { useGuide } from './GuideContext';
