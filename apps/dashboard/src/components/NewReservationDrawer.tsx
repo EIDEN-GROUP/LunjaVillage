@@ -47,7 +47,6 @@ export function NewReservationDrawer({
   const [phone, setPhone] = useState('');
   const [country, setCountry] = useState('');
   const [language, setLanguage] = useState('fr');
-  const [marketingConsent, setMarketingConsent] = useState(false);
   const [guestNotes, setGuestNotes] = useState('');
 
   const [unitTypeId, setUnitTypeId] = useState('');
@@ -88,7 +87,6 @@ export function NewReservationDrawer({
     setPhone('');
     setCountry('');
     setLanguage(user.property.defaultLocale ?? 'fr');
-    setMarketingConsent(false);
     setGuestNotes('');
     setUnitTypeId('');
     setRatePlanId('');
@@ -197,7 +195,7 @@ export function NewReservationDrawer({
             phone: phone.trim() || null,
             country: country.trim() ? country.trim().toUpperCase() : null,
             preferredLanguage: language,
-            marketingConsent,
+            marketingConsent: false,
             notes: guestNotes.trim() || null,
           },
           unitTypeId,
@@ -286,7 +284,6 @@ export function NewReservationDrawer({
             </Field>
           </div>
           <div className="mt-3 space-y-3">
-            <Checkbox label="Le client accepte de recevoir nos nouvelles" checked={marketingConsent} onChange={setMarketingConsent} />
             <Field label="Notes sur le client (facultatif)" hint="Visible sur la fiche client.">
               <Textarea value={guestNotes} onChange={(e) => setGuestNotes(e.target.value)} rows={2} maxLength={1000} placeholder="Préférences, allergies, client fidèle…" />
             </Field>

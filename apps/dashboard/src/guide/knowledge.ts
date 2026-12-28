@@ -57,57 +57,6 @@ export const KB_ENTRIES: KbEntry[] = [
     },
   },
   {
-    id: 'distribution-imports',
-    route: '/distribution?tab=imports',
-    keywords: ['import', 'csv', 'import booking.com', 'booking.com csv', 'booking.com reservations', 'expedia csv', 'expedia import', 'airbnb import', 'agoda import', 'accor import', 'ezee import', 'channel imports', 'import reservations', 'load sample csv', 'analyse file', 'extranet', 'report', 'upload', 'file', 'importer', 'importer csv', 'importer réservations', 'importer un fichier', 'importation', 'rapport', 'fichier', 'upload csv', 'subir csv', 'cargar csv', 'cargar archivo', 'importar', 'importo', 'importar reservas', 'importación', 'informe', 'archivo', 'استيراد', 'استورد', 'استيراد الحجوزات', 'استيراد ملف', 'ملف csv', 'تقرير', 'ملف', 'ارفع'],
-    boost: ['import', 'imports', 'importing', 'importer', 'importo', 'importar', 'importacion', 'importation', 'csv', 'extranet', 'upload', 'استيراد', 'استورد', 'ملف'],
-    title: { en: 'Channel imports — CSV & email', fr: 'Imports de canaux — CSV et e-mail', ar: 'استيراد القنوات — CSV والبريد', es: 'Importaciones — CSV y correo' },
-    answer: {
-      en: 'Distribution → Channel imports handles every OTA: Booking.com, Expedia, Airbnb, Agoda, Accor and Yanolja/eZee.\n• Pick the channel under “Import from” (a warning reminds you when it is not connected live).\n• “Choose CSV file” or “Load sample CSV” (3 test bookings) → “Analyse file”.\n• Check the column mapping + default unit type/rate plan, review issues/duplicates → “Import N reservations”.\n• Re-importing the same file is safe (duplicates skipped); cancellations in later reports update existing bookings.\n• Below, “Or track an email from …” parses a pasted or .eml confirmation/cancellation (“Analyse email” → “Import this booking” / “Apply cancellation”).',
-      fr: 'Distribution → Imports de canaux gère tous les OTA : Booking.com, Expedia, Airbnb, Agoda, Accor et Yanolja/eZee.\n• Choisissez le canal sous « Importer depuis » (un avertissement rappelle s’il n’est pas connecté en direct).\n• « Choisir un fichier CSV » ou « Charger un CSV d’exemple » (3 réservations test) → « Analyser le fichier ».\n• Vérifiez la correspondance des colonnes + type de logement/plan par défaut, les erreurs/doublons → « Importer N réservations ».\n• Réimporter le même fichier est sans risque (doublons ignorés) ; les annulations des rapports suivants mettent à jour les réservations.\n• Plus bas, « Suivre un e-mail de … » analyse un e-mail collé ou .eml (« Analyser l’e-mail » → « Importer cette réservation » / « Appliquer l’annulation »).',
-      ar: 'التوزيع ← استيراد القنوات يعالج كل القنوات: Booking.com وExpedia وAirbnb وAgoda وAccor وYanolja/eZee.\n• اختر القناة من «استيراد من» (يظهر تنبيه عندما لا تكون متصلة مباشرة).\n• «اختيار ملف CSV» أو «تحميل ملف CSV تجريبي» (3 حجوزات) ← «تحليل الملف».\n• راجع ربط الأعمدة ونوع الوحدة/خطة السعر الافتراضية والأخطاء والتكرارات ← «استيراد N حجزاً».\n• إعادة استيراد نفس الملف آمنة (تُتجاهل التكرارات)؛ والإلغاءات في التقارير اللاحقة تحدّث الحجوزات.\n• في الأسفل، «تتبّع بريد من …» يحلل بريداً ملصقاً أو ملف .eml («تحليل البريد» ← «استيراد هذا الحجز» / «تطبيق الإلغاء»).',
-      es: 'Distribución → Importaciones de canales gestiona todos los OTA: Booking.com, Expedia, Airbnb, Agoda, Accor y Yanolja/eZee.\n• Elige el canal en «Importar desde» (un aviso recuerda si no está conectado en directo).\n• «Elegir archivo CSV» o «Cargar CSV de ejemplo» (3 reservas de prueba) → «Analizar archivo».\n• Revisa el mapeo de columnas + tipo de unidad/plan por defecto, errores/duplicados → «Importar N reservas».\n• Reimportar el mismo archivo es seguro (se omiten duplicados); las cancelaciones de informes posteriores actualizan las reservas.\n• Abajo, «Seguir un correo de …» analiza un correo pegado o .eml («Analizar correo» → «Importar esta reserva» / «Aplicar cancelación»).',
-    },
-  },
-  {
-    id: 'partner-api',
-    route: '/distribution',
-    keywords: ['partner api', 'api', 'partner', 'partnership', 'enable api', 'disable api', 'check partner', 'credentials', 'client id', 'client secret', 'api token', 'connect api', 'live sync', 'sync', 'api partenaire', 'activer api', 'identifiants', 'synchronisation', 'واجهة برمجية', 'api', 'شريك', 'شراكة', 'تفعيل', 'بيانات الاعتماد', 'api de socio', 'socio', 'activar api', 'credenciales', 'sincronización'],
-    boost: ['partner', 'partnership', 'api', 'partenaire', 'socio', 'شريك', 'شراكة', 'credentials', 'identifiants', 'token', 'بيانات الاعتماد'],
-    title: { en: 'Optional Partner API (partner-only)', fr: 'API partenaire optionnelle (partenaires uniquement)', ar: 'واجهة الشركاء API (للشركاء فقط)', es: 'API de socio opcional (solo socios)' },
-    answer: {
-      en: 'OTA APIs are partner-only, so live sync is off by default (sync returns 409 CONNECTOR_NOT_APPROVED). To enable the optional Partner API:\n• Put the partner credentials in the API server .env (e.g. BOOKING_COM_API_CLIENT_ID and BOOKING_COM_API_CLIENT_SECRET; add *_API_TOKEN_URL when your partner account issues one) and restart the API.\n• Distribution → Channels & health → “Partner API” on the channel card: read the docs link, requirements, auth and published rate limits, check the ✓/✕ env checklist, enter an optional partner ID.\n• “Enable Partner API” is only clickable when all required variables are present (otherwise 422 PARTNER_CREDENTIALS_MISSING lists them).\n• “Check partner API” runs the documented token exchange and records the result in Sync jobs; the access token is never stored.\n• “Disable Partner API” returns the channel to manual import/email mode.',
-      fr: 'Les API OTA sont réservées aux partenaires : la synchro directe est désactivée par défaut (409 CONNECTOR_NOT_APPROVED). Pour activer l’API partenaire optionnelle :\n• Mettez les identifiants partenaires dans le .env du serveur API (ex. BOOKING_COM_API_CLIENT_ID et BOOKING_COM_API_CLIENT_SECRET ; ajoutez *_API_TOKEN_URL si votre compte partenaire en fournit une) et redémarrez l’API.\n• Distribution → Canaux et santé → « Partner API » sur la carte du canal : lien vers la doc, prérequis, authentification et limites publiées, liste ✓/✕ des variables, ID partenaire facultatif.\n• « Activer Partner API » n’est cliquable que si toutes les variables sont présentes (sinon 422 PARTNER_CREDENTIALS_MISSING les liste).\n• « Vérifier Partner API » exécute l’échange de jeton officiel et enregistre le résultat dans Tâches de synchro ; le jeton n’est jamais stocké.\n• « Désactiver Partner API » remet le canal en import CSV/e-mail manuel.',
-      ar: 'واجهات القنوات مخصّصة للشركاء فقط، لذا المزامنة المباشرة متوقفة افتراضياً (409 CONNECTOR_NOT_APPROVED). لتفعيل Partner API الاختيارية:\n• ضع بيانات اعتماد الشريك في ملف .env على خادم الـ API (مثل BOOKING_COM_API_CLIENT_ID وBOOKING_COM_API_CLIENT_SECRET؛ وأضف *_API_TOKEN_URL إذا وفّرها حساب الشريك) ثم أعد تشغيل الـ API.\n• التوزيع ← القنوات والحالة ← «Partner API» على بطاقة القناة: رابط التوثيق، المتطلبات، المصادقة، الحدود المنشورة، قائمة ✓/✕ للمتغيرات، ومعرّف شريك اختياري.\n• زر «Enable Partner API» يعمل فقط عند توفر كل المتغيرات (وإلا يعيد 422 PARTNER_CREDENTIALS_MISSING مع أسمائها).\n• «Check partner API» ينفّذ تبادل الرمز الرسمي ويسجّل النتيجة في مهام المزامنة؛ ولا يُخزَّن الرمز أبداً.\n• «Disable Partner API» يعيد القناة إلى الاستيراد اليدوي/البريد.',
-      es: 'Las API de los OTA son solo para socios, así que la sincronización directa está apagada por defecto (409 CONNECTOR_NOT_APPROVED). Para activar la API de socio opcional:\n• Pon las credenciales de socio en el .env del servidor API (p. ej. BOOKING_COM_API_CLIENT_ID y BOOKING_COM_API_CLIENT_SECRET; añade *_API_TOKEN_URL si tu cuenta de socio emite uno) y reinicia la API.\n• Distribución → Canales y estado → «Partner API» en la tarjeta del canal: enlace a la documentación, requisitos, autenticación, límites publicados, lista ✓/✕ de variables e ID de socio opcional.\n• «Activar Partner API» solo se habilita con todas las variables presentes (si no, 422 PARTNER_CREDENTIALS_MISSING las lista).\n• «Comprobar Partner API» ejecuta el intercambio de token oficial y registra el resultado en Trabajos de sincronización; el token nunca se guarda.\n• «Desactivar Partner API» devuelve el canal al modo manual de CSV/correo.',
-    },
-  },
-  {
-    id: 'email-capture',
-    route: '/distribution?tab=imports',
-    keywords: ['email', 'e-mail', 'imap', 'inbox', 'mailbox', 'smtp', 'notification email', 'track email', 'outlook', 'gmail', 'capture', 'courriel', 'boîte mail', 'boîte aux lettres', 'messagerie', 'notification', 'بريد', 'البريد', 'صندوق البريد', 'إشعار', 'correo', 'buzón', 'notificación'],
-    boost: ['imap', 'smtp', 'mailbox', 'inbox', 'boite mail', 'buzon', 'صندوق البريد', 'notification'],
-    title: { en: 'Email capture & sending', fr: 'Capture et envoi d’e-mails', ar: 'التقاط وإرسال البريد', es: 'Captura y envío de correo' },
-    answer: {
-      en: 'OTA notification emails (Booking.com, Expedia, Airbnb, Agoda, Accor, eZee) can enter four ways — all deduplicated by Message-ID and booking number:\n• Dashboard: Distribution → Channel imports → “Or track an email from …” (paste or .eml → “Analyse email” → “Import this booking”).\n• Server folder: drop .eml/.txt into data/inbox; the worker imports every tick.\n• IMAP: set IMAP_URL (e.g. imaps://user:app-password@imap.gmail.com:993?mailbox=INBOX) in .env; the worker polls UNSEEN mail from OTA senders every 120 s. Outlook/Microsoft 365 needs OAuth2 → use the n8n trigger.\n• Automation: POST /api/v1/automation/inbox/ota (bearer AUTOMATION_TOKEN) with { raw } or { from, subject, text }.\nSending: EMAIL_DRIVER=outbox writes .eml files to data/outbox; EMAIL_DRIVER=smtp with SMTP_URL sends real emails.',
-      fr: 'Les e-mails de notification OTA (Booking.com, Expedia, Airbnb, Agoda, Accor, eZee) entrent de quatre façons — dédupliqués par Message-ID et numéro de réservation :\n• Tableau de bord : Distribution → Imports de canaux → « Suivre un e-mail de … » (coller ou .eml → « Analyser l’e-mail » → « Importer cette réservation »).\n• Dossier serveur : déposez .eml/.txt dans data/inbox ; le worker les importe à chaque cycle.\n• IMAP : définissez IMAP_URL (ex. imaps://user:app-password@imap.gmail.com:993?mailbox=INBOX) dans .env ; le worker interroge les messages NON LUS des expéditeurs OTA toutes les 120 s. Outlook/Microsoft 365 exige OAuth2 → utilisez le déclencheur n8n.\n• Automatisation : POST /api/v1/automation/inbox/ota (jeton AUTOMATION_TOKEN) avec { raw } ou { from, subject, text }.\nEnvoi : EMAIL_DRIVER=outbox écrit des .eml dans data/outbox ; EMAIL_DRIVER=smtp + SMTP_URL envoie réellement.',
-      ar: 'تُدخل إشعارات القنوات (Booking.com وExpedia وAirbnb وAgoda وAccor وeZee) بأربع طرق — مع منع التكرار عبر Message-ID ورقم الحجز:\n• اللوحة: التوزيع ← استيراد القنوات ← «تتبّع بريد من …» (لصق أو .eml ← «تحليل البريد» ← «استيراد هذا الحجز»).\n• مجلد الخادم: ضع ملفات .eml/.txt في data/inbox؛ يستوردها العامل في كل دورة.\n• IMAP: اضبط IMAP_URL (مثل imaps://user:app-password@imap.gmail.com:993?mailbox=INBOX) في .env؛ يستعلم العامل عن الرسائل غير المقروءة من مرسلي القنوات كل 120 ثانية. Outlook/Microsoft 365 يتطلب OAuth2 ← استخدم مشغّل n8n.\n• الأتمتة: POST /api/v1/automation/inbox/ota (برمز AUTOMATION_TOKEN) مع { raw } أو { from, subject, text }.\nالإرسال: EMAIL_DRIVER=outbox يكتب ملفات .eml في data/outbox؛ وEMAIL_DRIVER=smtp مع SMTP_URL يرسل فعلياً.',
-      es: 'Los correos de notificación OTA (Booking.com, Expedia, Airbnb, Agoda, Accor, eZee) entran de cuatro formas — deduplicados por Message-ID y número de reserva:\n• Panel: Distribución → Importaciones → «Seguir un correo de …» (pegar o .eml → «Analizar correo» → «Importar esta reserva»).\n• Carpeta del servidor: deja .eml/.txt en data/inbox; el worker los importa en cada ciclo.\n• IMAP: define IMAP_URL (p. ej. imaps://user:app-password@imap.gmail.com:993?mailbox=INBOX) en .env; el worker consulta correos NO LEÍDOS de remitentes OTA cada 120 s. Outlook/Microsoft 365 requiere OAuth2 → usa el disparador de n8n.\n• Automatización: POST /api/v1/automation/inbox/ota (token AUTOMATION_TOKEN) con { raw } o { from, subject, text }.\nEnvío: EMAIL_DRIVER=outbox escribe .eml en data/outbox; EMAIL_DRIVER=smtp con SMTP_URL envía de verdad.',
-    },
-  },
-  {
-    id: 'finance',
-    route: '/finance',
-    keywords: ['finance', 'payment', 'payments', 'invoice', 'invoices', 'refund', 'cash', 'cash shift', 'ledger', 'receipt', 'payout', 'finances', 'paiement', 'paiements', 'facture', 'factures', 'remboursement', 'caisse', 'مالية', 'المالية', 'دفع', 'مدفوعات', 'فاتورة', 'فواتير', 'استرداد', 'صندوق', 'finanzas', 'pago', 'pagos', 'factura', 'facturas', 'reembolso', 'caja', 'turno'],
-    title: { en: 'Finance — payments, invoices, cash', fr: 'Finances — paiements, factures, caisse', ar: 'المالية — المدفوعات والفواتير والصندوق', es: 'Finanzas — pagos, facturas, caja' },
-    answer: {
-      en: 'Finance has three tabs: “Payments ledger”, “Invoices” and “Cash shifts”, plus period totals and “Reports & exports”.\n• Record a payment on the reservation: open it → “Record payment” → amount, method (cash, bank transfer, card terminal, payment link, other), reference. Refunds use the same dialog (direction refund).\n• Issue the invoice from the reservation: “Issue invoice” (sequential number). View/download it in Finance → Invoices → “View”.\n• Cash shifts track cash movements; open shifts appear in the Cash shifts tab.\n• The website does not take card payments yet — guests pay at the property or by bank transfer.',
-      fr: 'Finances a trois onglets : « Journal des paiements », « Factures » et « Caisses », plus les totaux par période et « Rapports et exports ».\n• Enregistrez un paiement sur la réservation : ouvrez-la → « Enregistrer un paiement » → montant, méthode (espèces, virement, terminal carte, lien de paiement, autre), référence. Les remboursements utilisent la même fenêtre (sens remboursement).\n• Émettez la facture depuis la réservation : « Émettre une facture » (numéro séquentiel). Consultez-la dans Finances → Factures → « Voir ».\n• Les caisses suivent les mouvements d’espèces ; les caisses ouvertes apparaissent dans l’onglet Caisses.\n• Le site n’encaisse pas encore les cartes — le client paie à l’établissement ou par virement.',
-      ar: 'المالية تضم ثلاثة تبويبات: «سجل المدفوعات» و«الفواتير» و«ورديات الصندوق»، مع إجماليات الفترة و«التقارير والتصدير».\n• سجّل دفعة على الحجز: افتحه ← «تسجيل دفعة» ← المبلغ، الطريقة (نقداً، تحويل بنكي، جهاز بطاقة، رابط دفع، أخرى)، المرجع. الاسترداد من نفس النافذة.\n• أصدر الفاتورة من الحجز: «إصدار فاتورة» (رقم تسلسلي). اعرضها في المالية ← الفواتير ← «عرض».\n• ورديات الصندوق تتابع حركة النقد؛ الورديات المفتوحة تظهر في تبويب الصندوق.\n• الموقع لا يستقبل بطاقات بعد — يدفع الضيف في المنشأة أو بتحويل بنكي.',
-      es: 'Finanzas tiene tres pestañas: «Libro de pagos», «Facturas» y «Turnos de caja», además de totales del periodo y «Informes y exportaciones».\n• Registra un pago en la reserva: ábrela → «Registrar pago» → importe, método (efectivo, transferencia, datáfono, enlace de pago, otro), referencia. Los reembolsos usan el mismo diálogo.\n• Emite la factura desde la reserva: «Emitir factura» (número secuencial). Consúltala en Finanzas → Facturas → «Ver».\n• Los turnos de caja registran movimientos de efectivo; los abiertos aparecen en la pestaña Caja.\n• La web aún no cobra con tarjeta — el huésped paga en el alojamiento o por transferencia.',
-    },
-  },
-  {
     id: 'settings-users',
     route: '/settings',
     keywords: ['user', 'users', 'staff', 'staff user', 'new user', 'account', 'accounts', 'role', 'roles', 'permission', 'permissions', 'team', 'employee', 'utilisateur', 'utilisateurs', 'personnel', 'équipe', 'rôle', 'rôles', 'compte', 'مستخدم', 'مستخدمين', 'موظف', 'موظفين', 'دور', 'أدوار', 'حساب', 'usuario', 'usuarios', 'personal', 'equipo', 'rol', 'roles', 'cuenta'],
@@ -144,54 +93,6 @@ export const KB_ENTRIES: KbEntry[] = [
     },
   },
   {
-    id: 'housekeeping',
-    route: '/housekeeping',
-    keywords: ['housekeeping', 'cleaning', 'clean', 'dirty', 'room status', 'task', 'tasks', 'governante', 'ménage', 'nettoyage', 'propre', 'sale', 'tâche', 'تدبير منزلي', 'تنظيف', 'نظافة', 'مهمة', 'مهام', 'limpieza', 'limpiar', 'sucia', 'tarea', 'tareas'],
-    title: { en: 'Housekeeping', fr: 'Gouvernante', ar: 'التدبير المنزلي', es: 'Limpieza' },
-    answer: {
-      en: 'Housekeeping shows the room-status board (Dirty, In progress, Clean, Inspected) and cleaning tasks for the selected day. Use “Add housekeeping task” for extras (e.g. deep clean). A check-out automatically creates a departure-cleaning task for that unit.',
-      fr: 'Gouvernante affiche le plan des statuts (Sale, En cours, Propre, Inspecté) et les tâches de ménage du jour choisi. Utilisez « Ajouter une tâche » pour les extras (ex. grand nettoyage). Un check-out crée automatiquement une tâche de ménage de départ pour ce logement.',
-      ar: 'التدبير المنزلي يعرض لوحة حالة الغرف (متسخة، قيد التنظيف، نظيفة، مفحوصة) ومهام التنظيف لليوم المحدد. استخدم «إضافة مهمة تنظيف» للمهام الإضافية (مثل التنظيف العميق). تسجيل المغادرة ينشئ تلقائياً مهمة تنظيف للمغادرة.',
-      es: 'Limpieza muestra el tablero de estado (Sucia, En curso, Limpia, Inspeccionada) y las tareas del día elegido. Usa «Añadir tarea de limpieza» para extras (p. ej. limpieza a fondo). El check-out crea automáticamente una tarea de limpieza de salida.',
-    },
-  },
-  {
-    id: 'maintenance',
-    route: '/maintenance',
-    keywords: ['maintenance', 'repair', 'ticket', 'tickets', 'broken', 'out of order', 'fix', 'technician', 'maintenance', 'réparation', 'panne', 'ticket', 'hors service', 'صيانة', 'إصلاح', 'عطل', 'تذكرة', 'manteimiento', 'mantenimiento', 'reparación', 'avería', 'ticket'],
-    title: { en: 'Maintenance', fr: 'Maintenance', ar: 'الصيانة', es: 'Mantenimiento' },
-    answer: {
-      en: 'Maintenance lists repair tickets. Create one with “New ticket” (title, unit, priority, description). When resolving a ticket you can tick “block inventory” with an end date so the unit is not sold while out of order; the block appears in Inventory.',
-      fr: 'Maintenance liste les tickets de réparation. Créez-en un avec « Nouveau ticket » (titre, logement, priorité, description). En résolvant un ticket, cochez « bloquer l’inventaire » avec une date de fin pour ne pas vendre le logement hors service ; le blocage apparaît dans Inventaire.',
-      ar: 'الصيانة تعرض تذاكر الإصلاح. أنشئ تذكرة عبر «تذكرة جديدة» (العنوان، الوحدة، الأولوية، الوصف). عند حل التذكرة يمكنك تحديد «حجب المخزون» مع تاريخ انتهاء حتى لا تُباع الوحدة أثناء العطل؛ يظهر الحجب في المخزون.',
-      es: 'Mantenimiento lista los tickets de reparación. Crea uno con «Nuevo ticket» (título, unidad, prioridad, descripción). Al resolver un ticket puedes marcar «bloquear inventario» con fecha fin para no vender la unidad fuera de servicio; el bloqueo aparece en Inventario.',
-    },
-  },
-  {
-    id: 'rates',
-    route: '/rates',
-    keywords: ['rate', 'rates', 'price', 'prices', 'pricing', 'rate plan', 'rate calendar', 'tariff', 'tarif', 'tarifs', 'prix', 'plan tarifaire', 'calendrier tarifaire', 'سعر', 'أسعار', 'أعدل', 'عدّل', 'غيّر', 'خطة السعر', 'تقويم الأسعار', 'tarifa', 'tarifas', 'precio', 'plan de tarifa', 'calendario'],
-    title: { en: 'Rates & rate calendar', fr: 'Tarifs et calendrier tarifaire', ar: 'الأسعار وتقويم الأسعار', es: 'Tarifas y calendario' },
-    answer: {
-      en: 'Rates (“Rates & offers”) manages the rate plans (Flexible, Non-refundable, Breakfast included, Half Board) and the rate calendar. Pick a unit type, rate plan and date range to bulk-edit, or click a single day. Every change is audited; confirmed bookings keep the price snapshot they were booked at.',
-      fr: 'Tarifs (« Tarifs et offres ») gère les plans tarifaires (Flexible, Non remboursable, Petit-déjeuner inclus, Demi-pension) et le calendrier tarifaire. Choisissez type de logement, plan et période pour une modification en masse, ou cliquez un jour. Chaque changement est audité ; les réservations confirmées gardent leur prix.',
-      ar: 'الأسعار («الأسعار والعروض») تدير خطط الأسعار (مرن، غير قابل للاسترداد، مع الإفطار، نصف إقامة) وتقويم الأسعار. اختر نوع الوحدة وخطة السعر ونطاق التاريخ للتعديل الجماعي أو اضغط يوماً واحداً. كل تغيير مُسجَّل؛ وتحتفظ الحجوزات المؤكدة بسعرها.',
-      es: 'Tarifas («Tarifas y ofertas») gestiona los planes (Flexible, No reembolsable, Desayuno incluido, Media pensión) y el calendario. Elige tipo de unidad, plan y rango de fechas para editar en bloque, o pulsa un día. Cada cambio se audita; las reservas confirmadas conservan su precio.',
-    },
-  },
-  {
-    id: 'inventory',
-    route: '/inventory',
-    keywords: ['inventory', 'unit', 'units', 'room', 'rooms', 'block', 'blocks', 'availability', 'out of order', 'stop sell', 'inventaire', 'logement', 'logements', 'blocage', 'disponibilité', 'مخزون', 'وحدة', 'وحدات', 'حجب', 'توفر', 'inventario', 'unidad', 'unidades', 'bloqueo', 'disponibilidad'],
-    title: { en: 'Inventory — units & blocks', fr: 'Inventaire — logements et blocages', ar: 'المخزون — الوحدات والحجوبات', es: 'Inventario — unidades y bloqueos' },
-    answer: {
-      en: 'Inventory shows units per category, their status and availability blocks. Create a block (Blocks → “New block”) to stop selling a unit or category for a date range — over-allocation is rejected with a conflict. Blocks also come from maintenance tickets resolved with “block inventory”.',
-      fr: 'Inventaire montre les logements par catégorie, leur statut et les blocages de disponibilité. Créez un blocage (Blocages → « Nouveau blocage ») pour arrêter la vente d’un logement ou d’une catégorie sur une période — la surallocation est refusée. Les blocages viennent aussi des tickets de maintenance résolus avec « bloquer l’inventaire ».',
-      ar: 'المخزون يعرض الوحدات حسب الفئة وحالتها وحجوبات التوفر. أنشئ حجباً (الحجوبات ← «حجب جديد») لإيقاف بيع وحدة أو فئة لفترة — ويُرفض البيع الزائد. تأتي الحجوبات أيضاً من تذاكر الصيانة المحلولة مع «حجب المخزون».',
-      es: 'Inventario muestra las unidades por categoría, su estado y los bloqueos de disponibilidad. Crea un bloqueo (Bloqueos → «Nuevo bloqueo») para dejar de vender una unidad o categoría en un rango de fechas — la sobreasignación se rechaza. También llegan de tickets de mantenimiento resueltos con «bloquear inventario».',
-    },
-  },
-  {
     id: 'allocation',
     route: '/allocation',
     keywords: ['allocation', 'pool', 'pools', 'allocation plan', 'edit plan', 'transfer', 'suggestion', 'operating model b', 'channel allocation', 'allocation', 'répartition', 'pool', 'transfert', 'suggestion', 'modèle b', 'تخصيص', 'مجمع', 'مجامع', 'تحويل', 'اقتراح', 'asignación', 'pool', 'transferencia', 'sugerencia', 'modelo b'],
@@ -204,18 +105,6 @@ export const KB_ENTRIES: KbEntry[] = [
     },
   },
   {
-    id: 'reports',
-    route: '/reports',
-    keywords: ['report', 'reports', 'export', 'exports', 'statistics', 'stats', 'analytics', 'revenue by channel', 'rapport', 'rapports', 'export', 'statistiques', 'تقارير', 'تقرير', 'تصدير', 'إحصائيات', 'informes', 'informe', 'exportar', 'estadísticas'],
-    title: { en: 'Reports & exports', fr: 'Rapports et exports', ar: 'التقارير والتصدير', es: 'Informes y exportaciones' },
-    answer: {
-      en: 'Reports shows KPIs with “Metric definitions”, revenue by channel, built-in reports for the chosen period and CSV exports. Finance → “Reports & exports” is the shortcut. Every export is generated from live data by the API when you click it.',
-      fr: 'Rapports affiche les KPI avec les « Définitions des métriques », le chiffre d’affaires par canal, les rapports intégrés pour la période choisie et les exports CSV. Finances → « Rapports et exports » est le raccourci. Chaque export est généré depuis les données en direct par l’API au clic.',
-      ar: 'التقارير تعرض المؤشرات مع «تعريفات المقاييس»، الإيرادات حسب القناة، تقارير جاهزة للفترة المحددة وتصدير CSV. المالية ← «التقارير والتصدير» اختصار. كل تصدير يُنشئه الـ API من البيانات الحية عند الضغط.',
-      es: 'Informes muestra KPIs con «Definiciones de métricas», ingresos por canal, informes integrados del periodo elegido y exportaciones CSV. Finanzas → «Informes y exportaciones» es el atajo. Cada exportación la genera la API con datos en vivo al pulsar.',
-    },
-  },
-  {
     id: 'calendar',
     route: '/reservations/calendar',
     keywords: ['calendar', 'timeline', 'planning', 'calendrier', 'planning', 'تقويم', 'جدول', 'calendario', 'planificación'],
@@ -225,18 +114,6 @@ export const KB_ENTRIES: KbEntry[] = [
       fr: 'Réservations → Calendrier (ou « Calendrier » dans la barre latérale) affiche les réservations sur une chronologie par logement/catégorie. Cliquez une réservation pour l’ouvrir.',
       ar: 'الحجوزات ← التقويم (أو «التقويم» في القائمة الجانبية) يعرض الحجوزات على خط زمني حسب الوحدة/الفئة. اضغط أي حجز لفتح تفاصيله.',
       es: 'Reservas → Calendario (o «Calendario» en la barra lateral) muestra las reservas en una línea temporal por unidad/categoría. Pulsa una reserva para abrirla.',
-    },
-  },
-  {
-    id: 'guests',
-    route: '/guests',
-    keywords: ['guest', 'guests', 'customer', 'customers', 'profile', 'client', 'clients', 'fiche client', 'ضيوف', 'ضيف', 'نزيل', 'ملف', 'huésped', 'huéspedes', 'cliente', 'perfil'],
-    title: { en: 'Guests', fr: 'Clients', ar: 'الضيوف', es: 'Huéspedes' },
-    answer: {
-      en: 'Guests lists guest profiles and their stay history. Open a profile to see contact details, notes and reservations. Identity documents are stored masked and only shown to roles with the PII permission.',
-      fr: 'Clients liste les fiches clients et leur historique de séjour. Ouvrez une fiche pour voir coordonnées, notes et réservations. Les pièces d’identité sont stockées masquées et visibles seulement par les rôles ayant la permission PII.',
-      ar: 'الضيوف تعرض ملفات الضيوف وسجل إقامتهم. افتح الملف لرؤية بيانات الاتصال والملاحظات والحجوزات. وثائق الهوية مخزّنة مقنّعة وتظهر فقط للأدوار التي تملك صلاحية البيانات الشخصية.',
-      es: 'Huéspedes lista los perfiles y su historial de estancias. Abre un perfil para ver contacto, notas y reservas. Los documentos de identidad se guardan enmascarados y solo los ven roles con permiso de datos personales.',
     },
   },
   {
@@ -263,30 +140,6 @@ export const KB_ENTRIES: KbEntry[] = [
     },
   },
   {
-    id: 'channels-tabs',
-    route: '/distribution',
-    keywords: ['listing mapping', 'mapping', 'room mapping', 'sync jobs', 'ical', 'ical feeds', 'webhooks', 'webhook', 'channel health', 'distribution tabs', 'correspondance', 'annuaire', 'flux ical', 'webhooks', 'santé des canaux', 'ربط الإعلانات', 'مزامنة', 'ويب هوك', 'خلاصات', 'mapeo', 'sincronización', 'webhooks', 'feeds ical'],
-    title: { en: 'Distribution tabs — mapping, iCal, webhooks', fr: 'Onglets Distribution — mapping, iCal, webhooks', ar: 'تبويبات التوزيع — الربط وiCal والويب هوك', es: 'Pestañas de Distribución — mapeo, iCal, webhooks' },
-    answer: {
-      en: 'Distribution tabs:\n• Channels & health — every channel card with plan status, “Import … reservations”, “Partner API” and (mock only) “Sync now”.\n• Listing mapping — map each channel’s room name to one of your unit types (5 mappings per OTA seeded by default; add or edit rows).\n• Sync jobs — history of sync / partner API checks.\n• iCal feeds — export read-only calendar URLs to share with OTAs.\n• Webhooks — outbound events (reservation.*, payment.recorded…) sent to your n8n with HMAC signature; create, test and inspect deliveries.\n• Channel imports — CSV and email imports for all six OTAs.',
-      fr: 'Onglets Distribution :\n• Canaux et santé — chaque carte canal avec statut, « Importer … réservations », « Partner API » et (mock seulement) « Synchroniser ».\n• Correspondance des annonces — associez le nom de chambre de chaque canal à un type de logement (5 correspondances par OTA par défaut ; ajoutez/modifiez).\n• Tâches de synchro — historique des synchros / vérifications Partner API.\n• Flux iCal — exportez des URL de calendrier en lecture seule pour les OTA.\n• Webhooks — événements sortants (reservation.*, payment.recorded…) envoyés à n8n avec signature HMAC ; créez, testez et suivez les livraisons.\n• Imports de canaux — import CSV et e-mail pour les six OTA.',
-      ar: 'تبويبات التوزيع:\n• القنوات والحالة — بطاقة لكل قناة مع حالة الخطة و«استيراد … حجوزات» و«Partner API» و«Sync now» (للاختبار فقط).\n• ربط الإعلانات — اربط اسم الغرفة في كل قناة بأحد أنواع الوحدات (5 روابط لكل قناة افتراضياً؛ أضف أو عدّل).\n• مهام المزامنة — سجل المزامنة وفحوص Partner API.\n• خلاصات iCal — روابط تقويم للقراءة فقط لمشاركتها مع القنوات.\n• الويب هوك — أحداث صادرة (reservation.* وpayment.recorded…) إلى n8n بتوقيع HMAC؛ أنشئ واختبر وتابع التسليم.\n• استيراد القنوات — استيراد CSV والبريد لكل القنوات الست.',
-      es: 'Pestañas de Distribución:\n• Canales y estado — tarjeta por canal con estado, «Importar … reservas», «Partner API» y (solo mock) «Sincronizar ahora».\n• Mapeo de anuncios — asocia el nombre de habitación de cada canal a un tipo de unidad (5 mapeos por OTA por defecto; añade o edita).\n• Trabajos de sincronización — historial de sincronizaciones / comprobaciones Partner API.\n• Feeds iCal — exporta URLs de calendario de solo lectura para los OTA.\n• Webhooks — eventos salientes (reservation.*, payment.recorded…) a tu n8n con firma HMAC; crea, prueba y revisa entregas.\n• Importaciones — CSV y correo para los seis OTA.',
-    },
-  },
-  {
-    id: 'access-roles',
-    route: '/settings',
-    keywords: ['permission denied', 'access', 'role', 'permissions', 'cannot see', 'cannot open', 'forbidden', 'why can i not', 'accès', 'refusé', 'autorisation', 'صلاحية', 'صلاحيات', 'ممنوع', 'لا أرى', 'acceso', 'permiso', 'denegado', 'no puedo ver'],
-    title: { en: 'Access & permissions', fr: 'Accès et permissions', ar: 'الوصول والصلاحيات', es: 'Acceso y permisos' },
-    answer: {
-      en: 'Access is role-based and enforced server-side. Ten role templates exist (General Manager, Owner, Reservations manager, Front desk, Housekeeping supervisor, Housekeeper, Maintenance, Finance, Integration admin, Auditor). If a menu item or button is missing, your roles do not include that permission — a GM can adjust roles in Settings → Users & roles. A Housekeeper, for example, sees a minimal menu and no Finance.',
-      fr: 'L’accès est basé sur les rôles et appliqué côté serveur. Dix modèles existent (Directeur général, Propriétaire, Responsable réservations, Réception, Gouvernante, Femme/Valet de chambre, Maintenance, Finances, Admin intégrations, Auditeur). Si un menu ou bouton manque, vos rôles n’ont pas cette permission — un DG peut ajuster les rôles dans Paramètres → Utilisateurs et rôles. Une femme/valet de chambre voit un menu minimal sans Finances.',
-      ar: 'الوصول مبني على الأدوار ومفروض على الخادم. توجد عشرة قوالب أدوار (المدير العام، المالك، مدير الحجوزات، الاستقبال، مشرفة التدبير، عامل التدبير، الصيانة، المالية، مدير التكامل، المدقق). إذا غاب عنصر من القائمة أو زر، فأدوارك لا تتضمن تلك الصلاحية — يمكن للمدير العام تعديلها من الإعدادات ← المستخدمون والأدوار.',
-      es: 'El acceso se basa en roles y se aplica en el servidor. Hay diez plantillas (Director general, Propietario, Responsable de reservas, Recepción, Gobernanta, Camarero/a, Mantenimiento, Finanzas, Admin de integraciones, Auditor). Si falta un menú o botón, tus roles no tienen ese permiso — un GM puede cambiarlo en Configuración → Usuarios y roles.',
-    },
-  },
-  {
     id: 'data-backup',
     keywords: ['backup', 'backups', 'restore', 'snapshot', 'database', 'deploy', 'deployment', 'production', 'server', 'pnpm', 'sauvegarde', 'restaurer', 'base de données', 'déploiement', 'serveur', 'نسخ احتياطي', 'استعادة', 'قاعدة البيانات', 'نشر', 'خادم', 'copia de seguridad', 'restaurar', 'base de datos', 'despliegue', 'servidor'],
     title: { en: 'Backups & server operations', fr: 'Sauvegardes et opérations serveur', ar: 'النسخ الاحتياطي وعمليات الخادم', es: 'Copias de seguridad y servidor' },
@@ -306,7 +159,7 @@ export function entryById(id: string): KbEntry | undefined {
 }
 
 /** Suggested questions shown as chips in the chat. */
-export const CHIP_IDS = ['getting-started', 'distribution-imports', 'front-desk', 'reservations', 'partner-api', 'finance', 'email-capture', 'settings-users'];
+export const CHIP_IDS = ['getting-started', 'reservations', 'front-desk', 'settings-users'];
 
 export const GREETING_TEXT: Localized = {
   en: 'Hello! I explain how Lunja OS works — pages, buttons, tabs and setup. I cannot see or change your hotel data. What would you like to know?',

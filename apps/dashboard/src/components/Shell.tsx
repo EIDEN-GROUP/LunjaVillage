@@ -89,8 +89,6 @@ export const NAV_GROUPS: NavGroup[] = [
       { to: '/contact-messages', label: 'Messages du site', icon: MessageSquare, permission: 'overview:read', isActive: startsWith('/contact-messages') },
     ],
   },
-  // Tarifs, Logements, Finances, Canaux, Rapports, Maintenance, Ménage stay in the system (and their URLs work)
-  // but are left out of the menu: version 1 keeps only what the desk uses every day.
   {
     label: 'Réglages',
     items: [
@@ -109,15 +107,6 @@ export function resolvePage(pathname: string): { group: string; title: string; p
   if (pathname === '/canaux/site') return { group: 'Canaux', title: 'Site web' };
   if (pathname === '/canaux/booking') return { group: 'Canaux', title: 'Booking.com' };
   if (pathname === '/canaux/expedia') return { group: 'Canaux', title: 'Expedia' };
-  if (pathname === '/housekeeping') return { group: 'Plus', title: 'Ménage' };
-  if (pathname === '/maintenance') return { group: 'Plus', title: 'Maintenance' };
-  if (pathname === '/guests') return { group: 'Plus', title: 'Clients' };
-  if (pathname.startsWith('/guests/')) return { group: 'Plus', title: 'Fiche client', parent: { label: 'Clients', to: '/guests' } };
-  if (pathname === '/rates') return { group: 'Plus', title: 'Tarifs' };
-  if (pathname === '/inventory') return { group: 'Plus', title: 'Logements' };
-  if (pathname === '/finance') return { group: 'Plus', title: 'Finances' };
-  if (pathname === '/distribution') return { group: 'Plus', title: 'Canaux de vente' };
-  if (pathname === '/reports') return { group: 'Plus', title: 'Rapports' };
   if (pathname === '/contact-messages') return { group: 'Plus', title: 'Messages' };
   if (pathname === '/settings') return { group: 'Plus', title: 'Réglages' };
   return { group: 'Lunja', title: 'Page introuvable' };
@@ -477,9 +466,6 @@ function UserMenu() {
 
 type SearchRow =
   | { group: 'Réservations'; key: string; to: string; primary: string; secondary: string; right?: ReactNode }
-  | { group: 'Clients'; key: string; to: string; primary: string; secondary: string; right?: ReactNode }
-  | { group: 'Logements'; key: string; to: string; primary: string; secondary: string; right?: ReactNode }
-  | { group: 'Interventions'; key: string; to: string; primary: string; secondary: string; right?: ReactNode };
 
 function SearchPalette({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { can } = useAuth();
@@ -521,34 +507,6 @@ function SearchPalette({ open, onClose }: { open: boolean; onClose: () => void }
         primary: `${r.guest.firstName} ${r.guest.lastName}`,
         secondary: `${r.reference} · ${r.unitType.name.fr || r.unitType.name.en} · ${formatDate(r.checkIn)} → ${formatDate(r.checkOut)}`,
         right: <ReservationStatusBadge status={r.status} />,
-      });
-    }
-    for (const g of data.guests) {
-      out.push({
-        group: 'Clients',
-        key: `g-${g.id}`,
-        to: `/guests/${g.id}`,
-        primary: `${g.firstName} ${g.lastName}`,
-        secondary: [g.email || g.emailMasked, g.phone || g.phoneMasked, g.country].filter(Boolean).join(' · ') || 'Fiche client',
-        right: g.vip ? <Badge tone="warn">VIP</Badge> : undefined,
-      });
-    }
-    for (const u of data.units) {
-      out.push({
-        group: 'Logements',
-        key: `u-${u.id}`,
-        to: `/inventory?tab=units&search=${encodeURIComponent(u.code)}`,
-        primary: u.code,
-        secondary: `${u.unitTypeName.fr || u.unitTypeName.en} · ${titleCase(u.status)}`,
-      });
-    }
-    for (const t of data.tickets) {
-      out.push({
-        group: 'Interventions',
-        key: `t-${t.id}`,
-        to: `/maintenance?search=${encodeURIComponent(t.title)}`,
-        primary: t.title,
-        secondary: `Intervention · ${titleCase(t.status)}`,
       });
     }
     return out;
@@ -664,7 +622,7 @@ function SearchPalette({ open, onClose }: { open: boolean; onClose: () => void }
             rows.map((row, idx) => {
               const showGroup = row.group !== lastGroup;
               lastGroup = row.group;
-              const Icon = row.group === 'Réservations' ? CalendarDays : row.group === 'Clients' ? User : row.group === 'Logements' ? BedDouble : Ticket;
+              const Icon = CalendarDays;
               return (
                 <div key={row.key}>
                   {showGroup ? <div className="px-2 pt-3 pb-1.5 text-[14px] font-medium text-ink-500">{row.group}</div> : null}

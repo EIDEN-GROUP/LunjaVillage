@@ -209,7 +209,6 @@ export default function ReservationDetailPage() {
   const actions: { icon: typeof Plus; title: string; sub: string; on?: () => void; href?: string; danger?: boolean }[] = [
     ...(detail.guest.email ? [{ icon: Mail, title: 'Écrire au client', sub: detail.guest.email, href: `mailto:${detail.guest.email}` }] : []),
     ...(detail.guest.phone ? [{ icon: Phone, title: 'Appeler', sub: detail.guest.phone, href: `tel:${detail.guest.phone}` }] : []),
-    ...(can('guests:read') ? [{ icon: UserCheck, title: 'Fiche client', sub: 'Séjours et coordonnées', on: () => navigate(`/guests/${detail.guestId}`) }] : []),
     ...(can('reservations:write') && active ? [{ icon: Pencil, title: 'Modifier', sub: 'Dates, logement, personnes', on: () => setDialog('edit') }] : []),
     ...(active && can('reservations:write') ? [{ icon: CalendarCog, title: 'Attribuer un logement', sub: detail.unit ? `Actuel : ${detail.unit.code}` : 'Pas encore attribué', on: () => setDialog('assign') }] : []),
     ...(can('finance:write')
@@ -425,7 +424,7 @@ export default function ReservationDetailPage() {
                     <span>
                       <span className="block text-[16px] text-ink-900">{RESERVATION_STATUS_LABELS[ev.toStatus as ReservationStatus] ?? ev.toStatus}</span>
                       <span className="block text-[14px] text-ink-500">
-                        {formatDateTime(ev.createdAt, tz)} · {ev.actorName || (ev.actorType === 'guest' ? 'Client' : ev.actorType === 'connector' ? 'Automatique' : ev.actorType === 'system' ? 'Système' : 'Équipe')}
+                        {formatDateTime(ev.createdAt, tz)} · {(ev.actorName && !/^(guest|system)$/i.test(ev.actorName) ? ev.actorName : null) || (ev.actorType === 'guest' ? 'Client' : ev.actorType === 'connector' ? 'Automatique' : ev.actorType === 'system' ? 'Système' : 'Équipe')}
                       </span>
                     </span>
                   </li>

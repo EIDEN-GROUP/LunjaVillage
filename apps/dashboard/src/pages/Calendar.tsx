@@ -1,5 +1,6 @@
 import { useSearchParams } from 'react-router-dom';
-import { AllChannelsCalendar, ChannelCalendarFor, ChannelMark } from './ChannelPanel';
+import { ChannelMark } from './ChannelPanel';
+import { StayPlanner } from '../components/StayPlanner';
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { CalendarPlus, ChevronLeft, ChevronRight, CalendarRange } from '../components/icons';
@@ -63,7 +64,7 @@ export default function CalendarPage() {
     <div>
       <PageHeader
         title="Calendrier"
-        subtitle="Un calendrier par canal, ou tous ensemble."
+        subtitle="Chaque barre est un séjour, de l’arrivée au départ. Cliquez dessus pour ouvrir la réservation."
       />
 
       <div className="scroll-thin mb-5 flex gap-2 overflow-x-auto" role="tablist" aria-label="Canal">
@@ -91,11 +92,7 @@ export default function CalendarPage() {
         ))}
       </div>
 
-      {canal !== 'tous' ? (
-        <ChannelCalendarFor k={canal} />
-      ) : (
-      <AllChannelsCalendar />
-      )}
+      <StayPlanner canal={canal} />
       <NewReservationDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} initialCheckIn={from >= today ? from : today} />
     </div>
   );
