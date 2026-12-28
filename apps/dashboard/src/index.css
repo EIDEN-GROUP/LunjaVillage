@@ -198,9 +198,16 @@
   body.printing-invoice * {
     visibility: hidden !important;
   }
+  /* the app behind the invoice takes no room on paper: one page, not three */
+  body.printing-invoice #root {
+    display: none !important;
+  }
   body.printing-invoice .print-area,
   body.printing-invoice .print-area * {
     visibility: visible !important;
+    /* keep the navy Total band and the soft blue boxes on paper */
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
   }
   body.printing-invoice .print-area {
     position: fixed !important;

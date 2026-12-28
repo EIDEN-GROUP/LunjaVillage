@@ -152,7 +152,7 @@ export default function ReservationDetailPage() {
     setIssuing(true);
     try {
       const inv = await api<InvoiceSummary>(`/reservations/${detail.id}/invoice`, { method: 'POST' });
-      toast.success(`Invoice ${inv.invoiceNumber} issued`, formatMoney(inv.totalMinor, inv.currency));
+      toast.success(`Facture ${inv.invoiceNumber} créée`, formatMoney(inv.totalMinor, inv.currency));
       setDialog(null);
       setData((prev) => ({ ...(prev as ReservationDetail), invoices: [inv, ...(prev?.invoices ?? [])] }));
       setInvoiceView(inv);
@@ -161,7 +161,7 @@ export default function ReservationDetailPage() {
       setDialog(null);
       if (err instanceof ApiError && err.code === 'INVOICE_EXISTS') {
         const d = (err.details ?? {}) as { invoiceId?: string; invoiceNumber?: string };
-        toast.info(`Invoice already exists${d.invoiceNumber ? ` — ${d.invoiceNumber}` : ''}`, 'Ouverture de la facture existante.');
+        toast.info(`Cette réservation a déjà une facture${d.invoiceNumber ? ` (${d.invoiceNumber})` : ''}`, 'Ouverture de la facture existante.');
         const existing = detail.invoices.find((i) => i.id === d.invoiceId || (d.invoiceNumber && i.invoiceNumber === d.invoiceNumber));
         if (existing) setInvoiceView(existing);
         reload();
@@ -455,7 +455,7 @@ export default function ReservationDetailPage() {
         description={`${detail.reference} · ${guestName}`}
       >
         <p className="text-[15px] text-ink-700">
-          Une facture sera faite pour <strong>{formatMoney(detail.totalMinor, currency, { decimals: 'always' })}</strong> (paid {formatMoney(detail.paidMinor, currency)}), using the property invoice series. Invoice numbers are sequential and cannot be reused.
+          Une facture de <strong>{formatMoney(detail.totalMinor, currency)}</strong> sera faite au nom du client (déjà payé : {formatMoney(detail.paidMinor, currency)}). Elle reçoit le numéro suivant et ne peut plus être supprimée, seulement annulée.
         </p>
       </ConfirmDialog>
 
