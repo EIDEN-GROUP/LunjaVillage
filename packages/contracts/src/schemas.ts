@@ -67,6 +67,23 @@ export const createBookingSchema = z.object({
   specialRequests: optText(1000),
   termsAccepted: z.literal(true),
   idempotencyKey: z.string().trim().min(8).max(120).optional(),
+  /** Where the visitor came from (UTM tags, ad click ids, referring site), captured by the website. */
+  attribution: z
+    .object({
+      source: z.string().trim().max(120).optional(),
+      medium: z.string().trim().max(120).optional(),
+      campaign: z.string().trim().max(200).optional(),
+      content: z.string().trim().max(200).optional(),
+      term: z.string().trim().max(200).optional(),
+      clickId: z.string().trim().max(60).optional(),
+      referrer: z.string().trim().max(300).optional(),
+      landing: z.string().trim().max(300).optional(),
+      firstSeenAt: z.string().trim().max(40).optional(),
+      touch: z.enum(['first', 'last']).optional(),
+    })
+    .partial()
+    .optional()
+    .catch(undefined),
 });
 export type CreateBookingInput = z.infer<typeof createBookingSchema>;
 

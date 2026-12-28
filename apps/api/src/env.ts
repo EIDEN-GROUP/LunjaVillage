@@ -60,6 +60,8 @@ export const env = {
   emailFrom: process.env.EMAIL_FROM ?? 'reservations@lunjavillage.com',
   paymentsCardEnabled: bool(process.env.PAYMENTS_CARD_ENABLED, false),
   mfaEnforcedRoles: list(process.env.MFA_ENFORCED_ROLES, []),
+  /** Who may open the Eiden Group supervision space: full emails or '@domain' entries. */
+  supervisors: list(process.env.SUPERVISORS, ['@eiden-group.com']).map((x) => x.toLowerCase()),
   workerPollMs: int(process.env.WORKER_POLL_MS, 2000),
   workerTickSeconds: int(process.env.WORKER_TICK_SECONDS, 30),
   connectors: {

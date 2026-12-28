@@ -289,7 +289,6 @@ function UsersTab() {
                   <th className="th">Utilisateur</th>
                   <th className="th">Rôles</th>
                   <th className="th">Statut</th>
-                  <th className="th">MFA</th>
                   <th className="th">Dernière connexion</th>
                   <th className="th text-right">Actions</th>
                 </tr>
@@ -308,7 +307,6 @@ function UsersTab() {
                     </td>
                     <td className="td"><div className="flex flex-wrap gap-1">{u.roles.map((r) => <Badge key={r} tone={r === 'general_manager' ? 'primary' : 'neutral'}>{ROLE_LABELS[r] ?? r}</Badge>)}</div></td>
                     <td className="td"><Badge tone={u.status === 'active' ? 'success' : 'danger'}>{u.status === 'active' ? 'Actif' : 'Désactivé'}</Badge></td>
-                    <td className="td">{u.mfaEnabled ? <Badge tone="success" icon={ShieldCheck}>Activée</Badge> : <Badge tone="neutral" icon={ShieldOff}>Non activée</Badge>}</td>
                     <td className="td text-xs text-ink-600">{u.lastLoginAt ? relativeTime(u.lastLoginAt) : 'Jamais'}</td>
                     <td className="td text-right"><Button size="sm" icon={Pencil} onClick={() => setModal({ open: true, row: u })}>Modifier</Button></td>
                   </tr>
@@ -649,56 +647,6 @@ function SecurityTab() {
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
       <ProfileCard />
       <div className="flex min-w-0 flex-col gap-4">
-      <SectionCard title="Double vérification" subtitle="Fonctionne avec Google Authenticator, 1Password, Authy…">
-        <div className="flex items-center gap-2">
-          <Badge tone={user?.mfaEnabled ? 'success' : 'warn'} icon={user?.mfaEnabled ? ShieldCheck : ShieldOff}>
-            {user?.mfaEnabled ? 'Activée sur votre compte' : 'Pas encore activée'}
-          </Badge>
-        </div>
-
-        {user?.mfaEnabled ? (
-          <div className="mt-4 space-y-3">
-            <p className="text-[15px] text-ink-600">À la connexion, on vous demandera votre mot de passe puis un code à 6 chiffres. En cas de perte, la direction réinitialise le compte.</p>
-            <Field label="Confirmez avec votre mot de passe" error={errors.disablePassword}>
-              <Input type="password" value={disablePassword} onChange={(e) => setDisablePassword(e.target.value)} autoComplete="current-password" placeholder="Votre mot de passe" />
-            </Field>
-            <Button variant="dangerSoft" icon={ShieldOff} loading={busy === 'disable'} onClick={() => void disableMfa()}>Désactiver la double vérification</Button>
-          </div>
-        ) : setup ? (
-          <div className="mt-4 space-y-3">
-            <ol className="list-decimal space-y-1.5 pl-5 text-[15px] text-ink-700">
-              <li>Open your authenticator app and add an account using a setup key.</li>
-              <li>Enter the setup key below (time-based, 6 digits).</li>
-              <li>Tapez le code à 6 chiffres affiché par l’application.</li>
-            </ol>
-            <div className="rounded-xl border border-ink-200 bg-canvas p-3">
-              <div className="text-[13px] font-medium text-ink-400 ">Clé</div>
-              <div className="mt-1 flex items-center gap-2">
-                <code className="min-w-0 flex-1 font-mono text-[15px] font-medium tracking-wider break-all text-ink-900">{setup.secret}</code>
-                <Button size="sm" icon={copied ? Check : Copy} onClick={() => void copy(setup.secret, 'Clé')}>Copy</Button>
-              </div>
-              <div className="mt-2 text-[13px] font-medium text-ink-400 ">otpauth URI</div>
-              <div className="mt-1 flex items-center gap-2">
-                <code className="min-w-0 flex-1 truncate font-mono text-[13px] text-ink-500" title={setup.otpauthUri}>{setup.otpauthUri}</code>
-                <Button size="sm" icon={Copy} onClick={() => void copy(setup.otpauthUri, 'URI')}>Copy</Button>
-              </div>
-            </div>
-            <Field label="Code à 6 chiffres de l’application" required error={errors.code}>
-              <Input inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))} placeholder="123456" className="w-[160px] text-center font-mono text-lg tracking-[0.3em]" />
-            </Field>
-            <div className="flex gap-2">
-              <Button variant="primary" icon={ShieldCheck} loading={busy === 'enable'} onClick={() => void enableMfa()}>Activer</Button>
-              <Button variant="secondary" onClick={() => { setSetup(null); setErrors({}); }} disabled={busy === 'enable'}>Annuler</Button>
-            </div>
-          </div>
-        ) : (
-          <div className="mt-4">
-            <p className="text-[15px] text-ink-600">Ajoutez un code sur votre téléphone pour protéger les données des clients.</p>
-            <Button className="mt-3" variant="primary" icon={Smartphone} loading={busy === 'setup'} onClick={() => void startSetup()}>Configurer l'application</Button>
-          </div>
-        )}
-      </SectionCard>
-
       <DevicesCard />
       </div>
       <SectionCard title="Changer le mot de passe" subtitle="10 caractères minimum. Vos autres appareils seront déconnectés.">

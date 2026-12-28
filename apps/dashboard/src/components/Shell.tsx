@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import {
+  ArrowRight,
   GraduationCap,
   Plus,
   Bell,
@@ -48,6 +49,8 @@ interface NavItem {
   icon: LucideIcon;
   permission: Permission | Permission[];
   isActive: (pathname: string) => boolean;
+  /** Only Eiden Group accounts see it. */
+  supervisorOnly?: boolean;
 }
 
 interface NavGroup {
@@ -157,8 +160,8 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   };
   const groups = useMemo(
     () =>
-      NAV_GROUPS.map((g) => ({ ...g, items: g.items.filter((item) => can(item.permission)) })).filter((g) => g.items.length > 0),
-    [can],
+      NAV_GROUPS.map((g) => ({ ...g, items: g.items.filter((item) => can(item.permission) && (!item.supervisorOnly || !!user?.supervisor)) })).filter((g) => g.items.length > 0),
+    [can, user?.supervisor],
   );
 
   return (
@@ -220,6 +223,11 @@ function SidebarFoot({ onNavigate }: { onNavigate?: () => void }) {
           Aide
         </button>
       </div>
+      {user.supervisor ? (
+        <Link to="/eiden" onClick={() => onNavigate?.()} className="flex h-11 items-center justify-between rounded-full bg-ink-900 px-4 text-[15px] font-medium text-white hover:bg-ink-800">
+          Espace Eiden Group <ArrowRight size={16} aria-hidden />
+        </Link>
+      ) : null}
       <div className="flex items-center gap-3 border-t border-ink-100 px-1 pt-4">
         <Link to="/settings?tab=security" onClick={() => onNavigate?.()} title="Mon profil" className="flex min-w-0 flex-1 items-center gap-3 rounded-xl hover:opacity-80">
           <Avatar name={user.fullName} src={user.avatarUrl} />
@@ -431,7 +439,6 @@ function UserMenu() {
               {user.roles.map((r) => (
                 <Badge key={r} tone="primary">{roleLabel(r)}</Badge>
               ))}
-              {user.mfaEnabled ? <Badge tone="success" icon={ShieldCheck}>Double vérification active</Badge> : null}
             </div>
           </div>
           <div className="p-1.5">

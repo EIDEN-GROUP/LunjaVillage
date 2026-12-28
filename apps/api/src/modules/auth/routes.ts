@@ -143,25 +143,7 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
     }
     if (user.status !== 'active') throw Errors.accountDisabled();
 
-    // MFA: if enrolled, require a valid TOTP code or create a short-lived challenge ticket.
-    if (user.totp_enabled && user.totp_secret) {
-      const totpSecret = decryptSecret(user.totp_secret);
-      if (!totpSecret) throw Errors.invalidCode();
-      if (!input.totp) {
-        const challengeToken = randomToken(24);
-        await query(
-          `INSERT INTO mfa_challenges (token_hash, user_id, expires_at) VALUES ($1, $2, $3)`,
-          [sha256(challengeToken), user.id, new Date(Date.now() + 5 * 60_000).toISOString()],
-        );
-        const body: LoginResponse = { mfaRequired: true, challengeToken };
-        return ok(body);
-      }
-      if (!verifyTotp(totpSecret, input.totp)) throw Errors.invalidCode();
-      // Upgrade legacy plaintext TOTP secrets to encrypted-at-rest on the next successful login.
-      if (!isEncryptedSecret(user.totp_secret)) {
-        await query(`UPDATE users SET totp_secret = $2 WHERE id = $1`, [user.id, encryptSecret(totpSecret)]);
-      }
-    }
+    // Two-step verification is no longer used (decision of Eiden Group, Dec 2026): password only.
 
     const { user: sessionUser } = await issueSession(request, reply, user.id);
     await writeAudit(getPool(), {
@@ -235,14 +217,8 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
     return ok({ user: request.sessionUser });
   });
 
-  app.post('/mfa/setup', { preHandler: requireAuth }, async (request) => {
-    const user = sessionOf(request);
-    if (user.mfaEnabled) {
-      throw Errors.conflict('MFA_ALREADY_ENABLED', 'Two-factor authentication is already enabled on this account');
-    }
-    const secret = generateTotpSecret();
-    await query(`UPDATE users SET totp_secret = $2, updated_at = now() WHERE id = $1`, [user.id, encryptSecret(secret)]);
-    return ok({ secret, otpauthUri: otpauthUri({ secret, email: user.email }) });
+  app.post('/mfa/setup', { preHandler: requireAuth }, async () => {
+    throw Errors.conflict('MFA_DISABLED', 'Two-step verification is not used on this system');
   });
 
   app.post('/mfa/enable', { preHandler: requireAuth }, async (request) => {

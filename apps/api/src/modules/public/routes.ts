@@ -632,6 +632,9 @@ export async function publicRoutes(app: FastifyInstance): Promise<void> {
           ],
         );
         const reservation = resIns.rows[0];
+        if (input.attribution && Object.values(input.attribution).some(Boolean)) {
+          await c.query(`UPDATE reservations SET attribution = $2::jsonb WHERE id = $1`, [reservation.id, JSON.stringify(input.attribution)]);
+        }
 
         await c.query(
           `INSERT INTO reservation_items (reservation_id, property_id, unit_type_id, unit_id, rate_plan_id, check_in, check_out, quantity, nightly, room_total_minor, active)

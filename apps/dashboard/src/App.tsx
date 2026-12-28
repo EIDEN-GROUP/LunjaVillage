@@ -13,6 +13,7 @@ import OverviewPage from './pages/Overview';
 import ReservationDetailPage from './pages/ReservationDetail';
 import ReservationsPage from './pages/Reservations';
 import SettingsPage from './pages/Settings';
+import SupervisionPage from './pages/Supervision';
 
 export default function App() {
   return (
@@ -22,6 +23,8 @@ export default function App() {
           <Routes>
             <Route path="/login" element={<LoginPage />} />
             <Route element={<RequireAuth />}>
+              {/* Eiden Group workspace: its own page, outside the hotel system */}
+              <Route path="/eiden" element={<SupervisionPage />} />
               <Route element={<Shell />}>
                 <Route
                   index

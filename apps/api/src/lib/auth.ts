@@ -130,11 +130,26 @@ export async function loadSessionUser(db: Db, token: string | undefined | null):
         defaultLocale: p.default_locale as Locale,
       },
       mfaEnabled: Boolean(row.totp_enabled),
+      supervisor: isSupervisorEmail(row.email),
     };
   } catch {
     return null;
   }
 }
+
+/** Eiden Group accounts (env SUPERVISORS: emails or '@domain'). */
+export function isSupervisorEmail(email: string | null | undefined): boolean {
+  const e = String(email ?? '').toLowerCase();
+  if (!e) return false;
+  return env.supervisors.some((s) => (s.startsWith('@') ? e.endsWith(s) : e === s));
+}
+
+/** Fastify preHandler: only Eiden Group supervisors. Answers 404 to everyone else, so the space stays invisible. */
+export const requireSupervisor: preHandlerAsyncHookHandler = async (request: FastifyRequest) => {
+  const user = request.sessionUser;
+  if (!user) throw Errors.unauthorized();
+  if (!isSupervisorEmail(user.email)) throw Errors.notFound();
+};
 
 /** Fastify preHandler: requires a valid session. */
 export const requireAuth: preHandlerAsyncHookHandler = async (request: FastifyRequest) => {

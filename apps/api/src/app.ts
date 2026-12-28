@@ -30,6 +30,7 @@ import { channelsRoutes } from './modules/channels/routes.js';
 import { integrationsRoutes } from './modules/integrations/routes.js';
 import { notificationsRoutes } from './modules/notifications/routes.js';
 import { usersRoutes } from './modules/users/routes.js';
+import { supervisionRoutes } from './modules/supervision/routes.js';
 import { auditRoutes } from './modules/audit/routes.js';
 import { settingsRoutes } from './modules/settings/routes.js';
 import { searchRoutes } from './modules/search/routes.js';
@@ -347,6 +348,7 @@ export async function buildApp(opts: BuildAppOptions = {}): Promise<FastifyInsta
       await api.register(notificationsRoutes);
       await api.register(usersRoutes);
       await api.register(auditRoutes);
+      await api.register(supervisionRoutes);
       await api.register(settingsRoutes);
       await api.register(searchRoutes);
       await api.register(webhooksRoutes);

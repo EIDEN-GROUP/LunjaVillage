@@ -61,6 +61,8 @@ export interface SessionUser {
   permissions: Permission[];
   property: SessionProperty;
   mfaEnabled: boolean;
+  /** Eiden Group account: may open the supervision space. */
+  supervisor?: boolean;
 }
 export type LoginResponse =
   | { mfaRequired: true; challengeToken: string }
