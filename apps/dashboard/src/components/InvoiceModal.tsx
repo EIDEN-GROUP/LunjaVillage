@@ -15,7 +15,7 @@ export function InvoiceStatusBadge({ status }: { status: InvoiceSummary['status'
 }
 
 const day = (iso: string, year = false) =>
-  new Date(`${iso}T12:00:00`).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'long', ...(year ? { year: 'numeric' } : {}) });
+  new Date(`${iso}T12:00:00`).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', ...(year ? { year: 'numeric' } : {}) });
 
 /* Read the invoice lines the way a guest thinks: one stay, then the extras. Night lines
    ("Night of 2027-01-14 — …") become a single "Hébergement" row; VAT, tourist tax and discounts
@@ -84,61 +84,54 @@ export function InvoiceModal({
         </>
       }
     >
-      <article className="print-area rounded-2xl border border-ink-200 bg-white px-6 py-7 text-[#173D68] sm:px-9">
-        <header className="flex flex-wrap items-start justify-between gap-5">
-          <div>
-            <img src={logoNavy} alt="Lunja Village" className="h-10 w-auto" />
-            <p className="mt-3 text-[14px] leading-snug opacity-80">Imi Ouaddar, Agadir, Maroc<br />+212 644 96 78 58</p>
-          </div>
-          <div className="sm:text-right">
-            <h3 className="font-display text-[2.4rem] leading-none uppercase">Facture</h3>
-            <p className="mt-2 text-[15px] font-medium">N° {invoice.invoiceNumber}</p>
-            <p className="text-[14px] opacity-80">le {issued}</p>
-          </div>
+      <article className="print-area border border-ink-200 bg-white px-7 py-8 text-[#173D68] sm:px-10">
+        {/* Letterhead */}
+        <header className="flex flex-wrap items-end justify-between gap-4 border-b-[3px] border-double border-[#173D68] pb-4">
+          <img src={logoNavy} alt="Lunja Village" className="h-11 w-auto" />
+          <p className="text-[14px] leading-snug sm:text-right">Imi Ouaddar, Agadir, Maroc<br />+212 644 96 78 58</p>
         </header>
 
-        <section className="mt-7 grid gap-3 sm:grid-cols-2">
-          <div className="rounded-xl bg-[#E2EBF1] px-4 py-3.5">
-            <p className="text-[14px] opacity-80">Pour</p>
-            <p className="mt-0.5 text-[17px] font-semibold">{invoice.customerName || invoice.guestName || '—'}</p>
-            {invoice.customerEmail ? <p className="text-[14px] break-all">{invoice.customerEmail}</p> : null}
-          </div>
-          <div className="rounded-xl bg-[#E2EBF1] px-4 py-3.5">
-            <p className="text-[14px] opacity-80">Votre séjour</p>
-            <p className="mt-0.5 text-[17px] font-semibold">{stay ?? 'Séjour à Lunja Village'}</p>
-            <p className="text-[14px]">{nightsText ? `${nightsText} · ` : ''}<span className="whitespace-nowrap">Réservation {invoice.reservationReference ?? '—'}</span></p>
-          </div>
-        </section>
-
-        <section className="mt-6">
-          <dl className="divide-y divide-[#173D68]/15 text-[16px]">
-            <Row label={`Hébergement${nightsText ? `, ${nightsText}` : ''}`} value={m(invoice.subtotalMinor - extrasTotal)} />
-            {extras.map((x, i) => <Row key={i} label={x.label} value={m(x.amountMinor)} />)}
-            {invoice.discountMinor > 0 ? <Row label="Remise" value={`− ${m(invoice.discountMinor)}`} /> : null}
-            {invoice.vatMinor > 0 ? <Row label="TVA" value={m(invoice.vatMinor)} /> : null}
-            {invoice.touristTaxMinor > 0 ? <Row label="Taxe de séjour" value={m(invoice.touristTaxMinor)} /> : null}
+        {/* Title and number, set like a ledger */}
+        <div className="mt-7 flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+          <h3 className="font-display text-[4.2rem] leading-[0.8] uppercase">Facture</h3>
+          <dl className="grid grid-cols-[auto_auto] gap-x-4 text-[14px] sm:text-right">
+            <dt className="opacity-70">Numéro</dt><dd className="font-semibold tabular-nums">{invoice.invoiceNumber}</dd>
+            <dt className="opacity-70">Date</dt><dd className="tabular-nums">{issued}</dd>
+            <dt className="opacity-70">Réservation</dt><dd className="tabular-nums">{invoice.reservationReference ?? '—'}</dd>
           </dl>
+        </div>
 
-          <div className="mt-2 flex items-center justify-between gap-6 rounded-xl bg-[#173D68] px-4 py-4 text-white">
-            <span className="text-[17px] font-semibold">Total</span>
-            <span className="font-display text-[2rem] leading-none tabular-nums">{m(invoice.totalMinor)}</span>
-          </div>
+        {/* Who and when, in one sentence each */}
+        <div className="mt-7 space-y-1 text-[17px] leading-relaxed">
+          <p>Pour <strong className="font-semibold">{invoice.customerName || invoice.guestName || '—'}</strong>{invoice.customerEmail ? <span className="opacity-70"> · {invoice.customerEmail}</span> : null}</p>
+          <p>{stay ? <>Séjour {stay.charAt(0).toLowerCase() + stay.slice(1)}{nightsText ? `, ${nightsText}` : ''}.</> : 'Séjour à Lunja Village.'}</p>
+        </div>
 
-          <div className="mt-3 flex flex-wrap items-baseline justify-between gap-3 px-1 text-[16px]">
-            {left === 0 ? (
-              <span className="font-semibold">Payé en totalité. Merci !</span>
-            ) : (
-              <>
-                <span>Déjà payé : <span className="tabular-nums">{m(invoice.paidMinor)}</span></span>
-                <span className="font-semibold">Reste à payer : <span className="tabular-nums">{m(left)}</span></span>
-              </>
-            )}
-          </div>
-        </section>
+        {/* The bill: label, dotted leader, amount */}
+        <dl className="mt-7 border-t border-[#173D68]/25 pt-2 text-[16px]">
+          <Row label={`Hébergement${nightsText ? `, ${nightsText}` : ''}`} value={m(invoice.subtotalMinor - extrasTotal)} />
+          {extras.map((x, i) => <Row key={i} label={x.label} value={m(x.amountMinor)} />)}
+          {invoice.discountMinor > 0 ? <Row label="Remise" value={`− ${m(invoice.discountMinor)}`} /> : null}
+          {invoice.vatMinor > 0 ? <Row label="TVA" value={m(invoice.vatMinor)} /> : null}
+          {invoice.touristTaxMinor > 0 ? <Row label="Taxe de séjour" value={m(invoice.touristTaxMinor)} /> : null}
+        </dl>
 
-        <footer className="mt-8 border-t border-[#173D68]/15 pt-4 text-[14px] leading-relaxed opacity-80">
-          <p>Merci d'avoir séjourné à Lunja Village. À bientôt !</p>
-          {invoice.legalFooter ? <p className="mt-2 whitespace-pre-line">{invoice.legalFooter}</p> : null}
+        <div className="mt-3 flex items-end justify-between gap-6 border-t-2 border-[#173D68] pt-3">
+          <span className="font-display text-[2rem] leading-none uppercase">Total</span>
+          <span className="font-display text-[2.6rem] leading-none tabular-nums">{m(invoice.totalMinor)}</span>
+        </div>
+
+        <p className="mt-4 text-[16px]">
+          {left === 0
+            ? 'Réglé en totalité. Merci.'
+            : invoice.paidMinor > 0
+              ? <>Vous avez déjà réglé {m(invoice.paidMinor)}. Il reste <strong className="font-semibold">{m(left)}</strong> à régler.</>
+              : <>Montant à régler : <strong className="font-semibold">{m(left)}</strong>, sur place à la réception.</>}
+        </p>
+
+        <footer className="mt-10 text-[14px] leading-relaxed">
+          <p className="font-display text-[1.5rem] leading-none uppercase">Merci, et à bientôt à Lunja</p>
+          {invoice.legalFooter ? <p className="mt-3 whitespace-pre-line opacity-70">{invoice.legalFooter}</p> : null}
           {invoice.status === 'cancelled' ? <p className="mt-2 font-semibold text-danger-700">Facture annulée</p> : null}
         </footer>
       </article>
@@ -151,8 +144,9 @@ export function InvoiceModal({
 
 function Row({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex items-baseline justify-between gap-6 py-3">
-      <dt>{label}</dt>
+    <div className="flex items-baseline gap-2 py-2">
+      <dt className="shrink-0">{label}</dt>
+      <span aria-hidden className="min-w-4 flex-1 translate-y-[-3px] border-b border-dotted border-[#173D68]/45" />
       <dd className="shrink-0 tabular-nums">{value}</dd>
     </div>
   );
