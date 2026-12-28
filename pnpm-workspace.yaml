@@ -4,3 +4,5 @@ packages:
 
 allowBuilds:
   esbuild: true
+  # core-js (pulled in by jspdf) only prints a funding message on install: no need to run it
+  core-js: false
