@@ -12,14 +12,14 @@ import {
 import type { Db, QueryRow } from '../../db/pool.js';
 import { getPool, isUniqueViolation, tx } from '../../db/pool.js';
 import { actorFromRequest, diffOf, writeAudit } from '../../lib/audit.js';
-import { requireAuth, requirePermission, revokeAllUserSessions, sessionOf } from '../../lib/auth.js';
+import { avatarUrlOf, requireAuth, requirePermission, revokeAllUserSessions, sessionOf } from '../../lib/auth.js';
 import { hashPassword } from '../../lib/crypto.js';
 import { Errors } from '../../lib/errors.js';
 import { ok, parse } from '../../lib/http.js';
 import { toIso, toIsoOrNull } from '../../lib/time.js';
 
 const USER_SELECT = `
-  SELECT u.id, u.email, u.full_name, u.phone, u.status, u.last_login_at, u.totp_enabled, u.created_at,
+  SELECT u.id, u.email, u.full_name, u.phone, u.job_title, u.avatar_updated_at, u.status, u.last_login_at, u.totp_enabled, u.created_at,
          COALESCE(
            array_agg(r.code ORDER BY r.sort_order, r.code) FILTER (WHERE r.code IS NOT NULL),
            '{}'::text[]
@@ -36,6 +36,8 @@ function mapUserRow(r: QueryRow): UserAdmin {
     email: r.email as string,
     fullName: r.full_name as string,
     phone: (r.phone as string | null) ?? null,
+    jobTitle: (r.job_title as string | null) ?? null,
+    avatarUrl: avatarUrlOf(r.id as string, r.avatar_updated_at as Date | null),
     status: r.status as UserAdmin['status'],
     roles,
     roleLabels: roles.map((code) => ROLE_LABELS[code] ?? code),
@@ -216,6 +218,19 @@ export async function usersRoutes(app: FastifyInstance): Promise<void> {
       return mapped;
     });
     return ok(updated);
+  });
+
+  /* Profile photos: visible to signed-in staff only. */
+  app.get('/users/:id/avatar', { preHandler: requireAuth }, async (request, reply) => {
+    const { id } = request.params as { id: string };
+    if (!/^[0-9a-f-]{36}$/i.test(id)) throw Errors.notFound('Photo');
+    const res = await getPool().query(`SELECT avatar, avatar_type FROM users WHERE id = $1 AND avatar IS NOT NULL`, [id]);
+    const row = res.rows[0];
+    if (!row) throw Errors.notFound('Photo');
+    reply.header('Content-Type', row.avatar_type as string);
+    reply.header('Cache-Control', 'private, max-age=31536000, immutable');
+    reply.header('X-Content-Type-Options', 'nosniff');
+    return reply.send(row.avatar as Buffer);
   });
 
   app.get('/roles', { preHandler: requireAuth }, async (request) => {

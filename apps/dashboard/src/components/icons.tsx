@@ -18,6 +18,8 @@ import {
   BookOpen as PhBookOpen,
   Broom as PhBroom,
   Buildings as PhBuildings,
+  Camera as PhCamera,
+  Desktop as PhDesktop,
   CalendarBlank as PhCalendarBlank,
   CalendarCheck as PhCalendarCheck,
   CalendarDots as PhCalendarDots,
@@ -172,6 +174,7 @@ export const CalendarOff = icon(PhCalendarSlash, 'duo');
 export const CalendarPlus = icon(PhCalendarPlus, 'duo');
 export const CalendarRange = icon(PhCalendarBlank, 'duo');
 export const CalendarX2 = icon(PhCalendarX, 'duo');
+export const Camera = icon(PhCamera, 'duo');
 export const Check = icon(PhCheck, 'line');
 export const CheckCheck = icon(PhChecks, 'line');
 export const CheckCircle2 = icon(PhCheckCircle, 'duo');
@@ -192,6 +195,7 @@ export const CornerDownLeft = icon(PhKeyReturn, 'line');
 export const CreditCard = icon(PhCreditCard, 'duo');
 export const Crown = icon(PhCrown, 'duo');
 export const DoorOpen = icon(PhDoorOpen, 'duo');
+export const Monitor = icon(PhDesktop, 'duo');
 export const Download = icon(PhDownloadSimple, 'line');
 export const Eye = icon(PhEye, 'line');
 export const EyeOff = icon(PhEyeSlash, 'line');

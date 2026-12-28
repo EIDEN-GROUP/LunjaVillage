@@ -96,6 +96,17 @@ export const mfaVerifySchema = z.object({
 });
 export const mfaEnableSchema = z.object({ code: z.string().trim().regex(/^\d{6}$/) });
 export const mfaDisableSchema = z.object({ password: z.string().min(1).max(200) });
+export const profileUpdateSchema = z.object({
+  fullName: z.string().trim().min(2).max(120),
+  phone: z.string().trim().max(40).optional().nullable(),
+  jobTitle: z.string().trim().max(60).optional().nullable(),
+});
+
+/* A square photo the browser already resized, sent as a data URL (PNG, JPEG or WebP, 600 KB max). */
+export const avatarUploadSchema = z.object({
+  image: z.string().max(820_000).regex(/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/),
+});
+
 export const passwordChangeSchema = z.object({
   currentPassword: z.string().min(1).max(200),
   newPassword: z.string().min(10).max(200),

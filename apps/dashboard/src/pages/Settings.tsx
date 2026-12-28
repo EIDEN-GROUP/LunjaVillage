@@ -1,12 +1,15 @@
-import { Fragment, useEffect, useMemo, useState, type FormEvent } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Workflow,
   Building2,
+  Camera,
   Check,
   Copy,
   FileClock,
   KeyRound,
+  LogOut,
+  Monitor,
   Pencil,
   Plus,
   RefreshCw,
@@ -15,10 +18,11 @@ import {
   ShieldCheck,
   ShieldOff,
   Smartphone,
+  Trash2,
   UserCog,
   Users,
 } from '../components/icons';
-import type { AuditEvent, Permission, PropertySettingsAdmin, UserAdmin } from '@lunja/contracts';
+import type { AuditEvent, Permission, PropertySettingsAdmin, SessionUser, UserAdmin, UserSession } from '@lunja/contracts';
 import { type RoleCode } from '@lunja/contracts';
 import { ROLE_LABELS } from '../lib/labels-fr';
 import { useAuth, useSessionUser } from '../auth/AuthContext';
@@ -29,6 +33,7 @@ import { useAsync, useDebounced, useTabParam } from '../lib/hooks';
 import { Modal, useToast } from '../components/overlays';
 import { AutomationTab } from '../components/AutomationTab';
 import {
+  Avatar,
   Badge,
   Button,
   Card,
@@ -78,7 +83,7 @@ export default function SettingsPage() {
           ...(can('settings:manage') ? [{ id: 'property' as const, label: 'Établissement', icon: Building2 }] : []),
           ...(can('users:manage') ? [{ id: 'users' as const, label: 'Équipe', icon: UserCog }] : []),
           ...(can('channels:read') ? [{ id: 'automation' as const, label: 'n8n', icon: Workflow }] : []),
-                    { id: 'security' as const, label: 'Mon compte', icon: ShieldCheck },
+                    { id: 'security' as const, label: 'Mon profil', icon: ShieldCheck },
         ]}
       />
       {tab === 'property' ? <PropertyTab /> : null}
@@ -303,8 +308,13 @@ function UsersTab() {
                 {list.map((u) => (
                   <tr key={u.id} className="hover:bg-primary-50/30">
                     <td className="td">
-                      <div className="font-medium text-ink-900">{u.fullName}{me?.id === u.id ? <span className="ml-1.5 text-[13px] font-medium text-primary-700">(you)</span> : null}</div>
-                      <div className="text-[14px] text-ink-500">{u.email}</div>
+                      <div className="flex items-center gap-3">
+                        <Avatar name={u.fullName} src={u.avatarUrl} size="sm" />
+                        <div className="min-w-0">
+                          <div className="font-medium text-ink-900">{u.fullName}{me?.id === u.id ? <span className="ml-1.5 text-[13px] font-medium text-primary-700">(vous)</span> : null}</div>
+                          <div className="text-[14px] text-ink-500">{u.jobTitle ? `${u.jobTitle} · ` : ''}{u.email}</div>
+                        </div>
+                      </div>
                     </td>
                     <td className="td"><div className="flex flex-wrap gap-1">{u.roles.map((r) => <Badge key={r} tone={r === 'general_manager' ? 'primary' : 'neutral'}>{ROLE_LABELS[r] ?? r}</Badge>)}</div></td>
                     <td className="td"><Badge tone={u.status === 'active' ? 'success' : 'danger'}>{u.status === 'active' ? 'Active' : 'Disabled'}</Badge></td>
@@ -641,6 +651,8 @@ function SecurityTab() {
 
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+      <ProfileCard />
+      <div className="flex min-w-0 flex-col gap-4">
       <SectionCard title="Double vérification" subtitle="Fonctionne avec Google Authenticator, 1Password, Authy…">
         <div className="flex items-center gap-2">
           <Badge tone={user?.mfaEnabled ? 'success' : 'warn'} icon={user?.mfaEnabled ? ShieldCheck : ShieldOff}>
@@ -691,6 +703,8 @@ function SecurityTab() {
         )}
       </SectionCard>
 
+      <DevicesCard />
+      </div>
       <SectionCard title="Changer le mot de passe" subtitle="10 caractères minimum. Vos autres appareils seront déconnectés.">
         <form onSubmit={changePassword} className="space-y-3">
           <Field label="Mot de passe actuel" required error={errors.currentPassword}>
@@ -705,17 +719,220 @@ function SecurityTab() {
           <Button type="submit" variant="primary" icon={KeyRound} loading={busy === 'password'}>Changer le mot de passe</Button>
         </form>
       </SectionCard>
-
-      <SectionCard title="Mon compte" subtitle="Appareil et compte connectés">
-        <dl className="grid grid-cols-1 gap-2 text-[15px] sm:grid-cols-2">
-          <div><dt className="text-[13px] font-medium text-ink-400 ">Connecté en tant que</dt><dd className="mt-0.5 font-medium text-ink-900">{user?.fullName}</dd></div>
-          <div><dt className="text-[13px] font-medium text-ink-400 ">E-mail</dt><dd className="mt-0.5 text-ink-700">{user?.email}</dd></div>
-          <div><dt className="text-[13px] font-medium text-ink-400 ">Rôles</dt><dd className="mt-0.5 flex flex-wrap gap-1">{user?.roles.map((r) => <Badge key={r} tone="neutral">{roleLabel(r)}</Badge>)}</dd></div>
-          <div><dt className="text-[13px] font-medium text-ink-400 ">Établissement</dt><dd className="mt-0.5 text-ink-700">{user?.property.name} · {user?.property.timezone}</dd></div>
-        </dl>
-        <p className="mt-3 text-[14px] text-ink-500">Vous êtes déconnecté après 12 heures sans activité. Si vous pensez que votre compte est utilisé par quelqu’un d’autre, changez votre mot de passe et prévenez la direction.</p>
-      </SectionCard>
     </div>
   );
 }
 
+
+/* ───────────────────────── Mon profil: photo, name, job title, phone ───────────────────────── */
+
+/* Crop the picture to a centred square and shrink it to 320 px, in the browser, before sending. */
+async function squarePhoto(file: File): Promise<string> {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error('Cette image ne peut pas être lue. Essayez une photo JPEG ou PNG.'));
+      el.src = url;
+    });
+    const side = Math.min(img.naturalWidth, img.naturalHeight);
+    const size = Math.min(320, side);
+    const canvas = document.createElement('canvas');
+    canvas.width = size;
+    canvas.height = size;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('Votre navigateur ne peut pas préparer la photo.');
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, size, size);
+    const webp = canvas.toDataURL('image/webp', 0.85);
+    return webp.startsWith('data:image/webp') ? webp : canvas.toDataURL('image/jpeg', 0.88);
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+function ProfileCard() {
+  const { user, refresh } = useAuth();
+  const toast = useToast();
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [form, setForm] = useState({ fullName: '', jobTitle: '', phone: '' });
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [busy, setBusy] = useState<'save' | 'photo' | 'remove' | null>(null);
+
+  useEffect(() => {
+    if (user) setForm({ fullName: user.fullName, jobTitle: user.jobTitle ?? '', phone: user.phone ?? '' });
+  }, [user?.id, user?.fullName, user?.jobTitle, user?.phone]);
+
+  if (!user) return null;
+  const dirty = form.fullName !== user.fullName || form.jobTitle !== (user.jobTitle ?? '') || form.phone !== (user.phone ?? '');
+
+  const save = async (e?: FormEvent) => {
+    e?.preventDefault();
+    if (form.fullName.trim().length < 2) { setErrors({ fullName: 'Entrez votre nom' }); return; }
+    setBusy('save');
+    setErrors({});
+    try {
+      await api<{ user: SessionUser }>('/auth/profile', { method: 'PATCH', body: { fullName: form.fullName.trim(), jobTitle: form.jobTitle.trim() || null, phone: form.phone.trim() || null } });
+      await refresh();
+      toast.success('Profil enregistré');
+    } catch (err) {
+      const errs = validationErrors(err);
+      setErrors(Object.keys(errs).length ? errs : { fullName: errorMessage(err) });
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const pickPhoto = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    if (!file.type.startsWith('image/')) { toast.error('Ce fichier n’est pas une image', 'Choisissez une photo JPEG, PNG ou WebP.'); return; }
+    if (file.size > 15_000_000) { toast.error('Photo trop lourde', '15 Mo maximum.'); return; }
+    setBusy('photo');
+    try {
+      const image = await squarePhoto(file);
+      await api('/auth/avatar', { method: 'PUT', body: { image } });
+      await refresh();
+      toast.success('Photo de profil changée');
+    } catch (err) {
+      toast.error('La photo n’a pas été enregistrée', errorMessage(err));
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const removePhoto = async () => {
+    setBusy('remove');
+    try {
+      await api('/auth/avatar', { method: 'DELETE' });
+      await refresh();
+      toast.success('Photo retirée');
+    } catch (err) {
+      toast.error('La photo n’a pas été retirée', errorMessage(err));
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  return (
+    <SectionCard title="Mon profil" subtitle="Votre photo et votre nom apparaissent dans le menu et la liste de l’équipe" className="lg:col-span-2">
+      <div className="flex flex-col gap-6 md:flex-row md:items-start">
+        <div className="flex shrink-0 items-center gap-4 md:w-56 md:flex-col md:items-start">
+          <button type="button" onClick={() => fileRef.current?.click()} disabled={busy !== null} className="group relative shrink-0 rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4B33B8]" aria-label="Changer la photo de profil">
+            <Avatar name={user.fullName} src={user.avatarUrl} size="xl" />
+            <span className="absolute -right-1 -bottom-1 grid h-10 w-10 place-items-center rounded-full border-4 border-white bg-ink-900 text-white transition-transform group-hover:scale-105">
+              <Camera size={18} aria-hidden />
+            </span>
+          </button>
+          <div className="flex flex-col gap-2">
+            <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp,image/heic,image/*" className="hidden" onChange={(e) => void pickPhoto(e)} />
+            <Button size="sm" variant="secondary" icon={Camera} loading={busy === 'photo'} onClick={() => fileRef.current?.click()}>
+              {user.avatarUrl ? 'Changer la photo' : 'Ajouter une photo'}
+            </Button>
+            {user.avatarUrl ? (
+              <Button size="sm" variant="ghost" icon={Trash2} loading={busy === 'remove'} onClick={() => void removePhoto()}>Retirer la photo</Button>
+            ) : null}
+            <p className="text-[14px] text-ink-500">Une photo de face, bien éclairée. Elle est recadrée en carré.</p>
+          </div>
+        </div>
+
+        <form onSubmit={save} className="grid min-w-0 flex-1 grid-cols-1 gap-3 sm:grid-cols-2">
+          <Field htmlFor="pf-name" label="Nom complet" required error={errors.fullName}>
+            <Input id="pf-name" value={form.fullName} onChange={(e) => setForm({ ...form, fullName: e.target.value })} autoComplete="name" maxLength={120} />
+          </Field>
+          <Field htmlFor="pf-job" label="Poste" error={errors.jobTitle} hint="Par exemple : Réception, Gouvernante, Direction">
+            <Input id="pf-job" value={form.jobTitle} onChange={(e) => setForm({ ...form, jobTitle: e.target.value })} maxLength={60} placeholder="Réception" />
+          </Field>
+          <Field htmlFor="pf-phone" label="Téléphone" error={errors.phone} hint="Pour que l’équipe puisse vous joindre">
+            <Input id="pf-phone" type="tel" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} autoComplete="tel" maxLength={40} placeholder="+212 6 00 00 00 00" />
+          </Field>
+          <Field htmlFor="pf-email" label="E-mail de connexion" hint="Pour le changer, demandez à la direction.">
+            <Input id="pf-email" value={user.email} readOnly disabled />
+          </Field>
+          <div className="flex flex-wrap items-center gap-2 sm:col-span-2">
+            {user.roles.map((r) => <Badge key={r} tone="neutral">{roleLabel(r)}</Badge>)}
+            <span className="text-[14px] text-ink-500">{user.property.name}</span>
+          </div>
+          <div className="sm:col-span-2">
+            <Button type="submit" variant="primary" icon={Save} loading={busy === 'save'} disabled={!dirty}>Enregistrer</Button>
+          </div>
+        </form>
+      </div>
+    </SectionCard>
+  );
+}
+
+/* ───────────────────────── Mes appareils ───────────────────────── */
+
+function deviceName(ua: string | null): { label: string; phone: boolean } {
+  if (!ua || !/Mozilla\//.test(ua)) return { label: 'Appareil inconnu', phone: false };
+  const os = /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' : /Android/.test(ua) ? 'Android' : /Mac OS X|Macintosh/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Windows' : /Linux/.test(ua) ? 'Linux' : 'Appareil';
+  const browser = /Edg\//.test(ua) ? 'Edge' : /OPR\//.test(ua) ? 'Opera' : /Firefox\//.test(ua) ? 'Firefox' : /Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : 'navigateur';
+  return { label: `${browser} sur ${os}`, phone: /iPhone|Android|Mobile/.test(ua) };
+}
+
+function DevicesCard() {
+  const toast = useToast();
+  const list = useAsync(() => api<{ sessions: UserSession[] }>('/auth/sessions'), []);
+  const [busy, setBusy] = useState<string | null>(null);
+  const sessions = list.data?.sessions ?? [];
+  const others = sessions.filter((x) => !x.current).length;
+
+  const signOut = async (id: string) => {
+    setBusy(id);
+    try {
+      const res = await api<{ revoked: number }>(`/auth/sessions/${id}`, { method: 'DELETE' });
+      toast.success(id === 'others' ? `${res.revoked} appareil${res.revoked > 1 ? 's' : ''} déconnecté${res.revoked > 1 ? 's' : ''}` : 'Appareil déconnecté');
+      list.reload();
+    } catch (err) {
+      toast.error('Impossible de déconnecter', errorMessage(err));
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  return (
+    <SectionCard title="Mes appareils" subtitle="Où votre compte est ouvert en ce moment">
+      {list.loading && !list.data ? (
+        <LoadingBlock />
+      ) : list.error ? (
+        <ErrorState error={list.error} onRetry={list.reload} />
+      ) : (
+        <>
+          <ul className="divide-y divide-ink-100">
+            {sessions.map((x) => {
+              const d = deviceName(x.userAgent);
+              const Icon = d.phone ? Smartphone : Monitor;
+              return (
+                <li key={x.id} className="flex items-center gap-3 py-3">
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-canvas"><Icon size={20} aria-hidden /></span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[15px] font-medium text-ink-900">{d.label}</span>
+                    <span className="block truncate text-[14px] text-ink-500">
+                      {x.current ? 'Cet appareil' : `Actif ${relativeTime(x.lastUsedAt)}`} · connecté le {formatDateTime(x.createdAt)}
+                    </span>
+                  </span>
+                  {x.current ? (
+                    <Badge tone="success">Vous êtes ici</Badge>
+                  ) : (
+                    <Button size="sm" variant="ghost" icon={LogOut} loading={busy === x.id} onClick={() => void signOut(x.id)}>Déconnecter</Button>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+          {others > 0 ? (
+            <Button className="mt-3" variant="dangerSoft" icon={LogOut} loading={busy === 'others'} onClick={() => void signOut('others')}>
+              Déconnecter les {others} autre{others > 1 ? 's' : ''} appareil{others > 1 ? 's' : ''}
+            </Button>
+          ) : (
+            <p className="mt-2 text-[14px] text-ink-500">Votre compte n’est ouvert nulle part ailleurs.</p>
+          )}
+          <p className="mt-3 text-[14px] text-ink-500">Vous êtes déconnecté après 12 heures sans activité. Un appareil que vous ne reconnaissez pas ? Déconnectez-le et changez votre mot de passe.</p>
+        </>
+      )}
+    </SectionCard>
+  );
+}

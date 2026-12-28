@@ -56,6 +56,12 @@ export async function revokeAllUserSessions(db: Db, userId: string, exceptTokenH
   }
 }
 
+/* The photo URL changes when the photo changes, so browsers can keep it in cache. */
+export function avatarUrlOf(userId: string, updatedAt: Date | string | null | undefined): string | null {
+  if (!updatedAt) return null;
+  return `/api/v1/users/${userId}/avatar?v=${new Date(updatedAt).getTime()}`;
+}
+
 /**
  * Resolve a session cookie token into a SessionUser (user + property roles + permissions).
  * Implements sliding expiry capped by the absolute session lifetime. Returns null when invalid.
@@ -65,7 +71,8 @@ export async function loadSessionUser(db: Db, token: string | undefined | null):
   try {
     const res = await db.query(
       `SELECT s.id AS session_id, s.created_at AS session_created_at, s.last_used_at,
-              u.id AS user_id, u.email, u.full_name, u.phone, u.status, u.totp_enabled
+              u.id AS user_id, u.email, u.full_name, u.phone, u.status, u.totp_enabled,
+              u.job_title, u.avatar_updated_at
          FROM sessions s
          JOIN users u ON u.id = s.user_id
         WHERE s.token_hash = $1 AND s.revoked_at IS NULL AND s.expires_at > now()
@@ -110,6 +117,8 @@ export async function loadSessionUser(db: Db, token: string | undefined | null):
       email: row.email,
       fullName: row.full_name,
       phone: row.phone ?? null,
+      jobTitle: row.job_title ?? null,
+      avatarUrl: avatarUrlOf(row.user_id, row.avatar_updated_at),
       roles,
       permissions: permissionsForRoles(roles),
       property: {

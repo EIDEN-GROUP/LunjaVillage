@@ -54,6 +54,9 @@ export interface SessionUser {
   email: string;
   fullName: string;
   phone: string | null;
+  jobTitle: string | null;
+  /* null when the person has no photo yet */
+  avatarUrl: string | null;
   roles: RoleCode[];
   permissions: Permission[];
   property: SessionProperty;
@@ -908,12 +911,22 @@ export interface UserAdmin {
   email: string;
   fullName: string;
   phone: string | null;
+  jobTitle: string | null;
+  avatarUrl: string | null;
   status: 'active' | 'disabled';
   roles: RoleCode[];
   roleLabels: string[];
   lastLoginAt: string | null;
   mfaEnabled: boolean;
   createdAt: string;
+}
+export interface UserSession {
+  id: string;
+  current: boolean;
+  userAgent: string | null;
+  ip: string | null;
+  createdAt: string;
+  lastUsedAt: string;
 }
 export interface AuditEvent {
   id: number;

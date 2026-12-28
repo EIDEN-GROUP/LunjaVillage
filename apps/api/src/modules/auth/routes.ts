@@ -1,6 +1,8 @@
 import type { FastifyInstance, FastifyRequest } from 'fastify';
-import { permissionsForRoles, ROLE_CODES, type Locale, type LoginResponse, type RoleCode, type SessionUser } from '@lunja/contracts';
+import { permissionsForRoles, ROLE_CODES, type Locale, type LoginResponse, type RoleCode, type SessionUser, type UserSession } from '@lunja/contracts';
 import {
+  avatarUploadSchema,
+  profileUpdateSchema,
   loginSchema,
   mfaDisableSchema,
   mfaEnableSchema,
@@ -11,6 +13,7 @@ import { getPool, query, tx } from '../../db/pool.js';
 import { env } from '../../env.js';
 import { actorFromRequest, writeAudit } from '../../lib/audit.js';
 import {
+  avatarUrlOf,
   clearSessionCookie,
   createSession,
   hasPermission,
@@ -52,7 +55,7 @@ async function loadSessionUserById(userId: string): Promise<SessionUser> {
   const roles = roleRes.rows
     .filter((r) => r.property_id === propertyId && (ROLE_CODES as readonly string[]).includes(r.code))
     .map((r) => r.code as RoleCode);
-  const userRes = await query(`SELECT id, email, full_name, phone, totp_enabled FROM users WHERE id = $1`, [userId]);
+  const userRes = await query(`SELECT id, email, full_name, phone, totp_enabled, job_title, avatar_updated_at FROM users WHERE id = $1`, [userId]);
   const u = userRes.rows[0];
   const propRes = await query(`SELECT id, code, name, timezone, currency, default_locale FROM properties WHERE id = $1`, [propertyId]);
   const p = propRes.rows[0];
@@ -61,6 +64,8 @@ async function loadSessionUserById(userId: string): Promise<SessionUser> {
     email: u.email,
     fullName: u.full_name,
     phone: u.phone ?? null,
+    jobTitle: u.job_title ?? null,
+    avatarUrl: avatarUrlOf(u.id, u.avatar_updated_at),
     roles,
     permissions: permissionsForRoles(roles),
     property: {
@@ -279,6 +284,104 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
       summary: 'Disabled TOTP two-factor authentication',
     });
     return ok({ enabled: false });
+  });
+
+  /* ───────────── My profile: name, job title, phone, photo, devices ───────────── */
+
+  app.patch('/profile', { preHandler: requireAuth }, async (request) => {
+    const user = sessionOf(request);
+    const input = parse(profileUpdateSchema, request.body);
+    const phone = input.phone ? input.phone : null;
+    const jobTitle = input.jobTitle ? input.jobTitle : null;
+    await query(`UPDATE users SET full_name = $2, phone = $3, job_title = $4, updated_at = now() WHERE id = $1`, [user.id, input.fullName, phone, jobTitle]);
+    await writeAudit(getPool(), {
+      ...actorFromRequest(request),
+      propertyId: user.property.id,
+      action: 'user.profile_updated',
+      entityType: 'user',
+      entityId: user.id,
+      summary: 'Updated own profile',
+    });
+    return ok({ user: await loadSessionUserById(user.id) });
+  });
+
+  app.put('/avatar', { preHandler: requireAuth, bodyLimit: 1_000_000 }, async (request) => {
+    const user = sessionOf(request);
+    const input = parse(avatarUploadSchema, request.body);
+    const [, type, b64] = /^data:(image\/(?:png|jpeg|webp));base64,(.+)$/.exec(input.image) ?? [];
+    const bytes = Buffer.from(b64 ?? '', 'base64');
+    // Trust the bytes, not the label: check the file signature.
+    const isPng = bytes.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
+    const isJpeg = bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+    const isWebp = bytes.subarray(0, 4).toString('latin1') === 'RIFF' && bytes.subarray(8, 12).toString('latin1') === 'WEBP';
+    const real = isPng ? 'image/png' : isJpeg ? 'image/jpeg' : isWebp ? 'image/webp' : null;
+    if (!real || real !== type || bytes.length < 100 || bytes.length > 600_000) {
+      throw Errors.badRequest('The photo must be a PNG, JPEG or WebP image under 600 KB', undefined, 'INVALID_IMAGE');
+    }
+    await query(`UPDATE users SET avatar = $2, avatar_type = $3, avatar_updated_at = now(), updated_at = now() WHERE id = $1`, [user.id, bytes, real]);
+    await writeAudit(getPool(), {
+      ...actorFromRequest(request),
+      propertyId: user.property.id,
+      action: 'user.avatar_updated',
+      entityType: 'user',
+      entityId: user.id,
+      summary: 'Changed profile photo',
+    });
+    return ok({ user: await loadSessionUserById(user.id) });
+  });
+
+  app.delete('/avatar', { preHandler: requireAuth }, async (request) => {
+    const user = sessionOf(request);
+    await query(`UPDATE users SET avatar = NULL, avatar_type = NULL, avatar_updated_at = NULL, updated_at = now() WHERE id = $1`, [user.id]);
+    return ok({ user: await loadSessionUserById(user.id) });
+  });
+
+  app.get('/sessions', { preHandler: requireAuth }, async (request) => {
+    const user = sessionOf(request);
+    const mine = request.cookies?.[SESSION_COOKIE] ? sha256(request.cookies[SESSION_COOKIE]) : '';
+    const res = await query(
+      `SELECT id, token_hash, user_agent, ip, created_at, last_used_at
+         FROM sessions
+        WHERE user_id = $1 AND revoked_at IS NULL AND expires_at > now()
+        ORDER BY (token_hash = $2) DESC, last_used_at DESC
+        LIMIT 20`,
+      [user.id, mine],
+    );
+    const sessions: UserSession[] = res.rows.map((r) => ({
+      id: r.id as string,
+      current: r.token_hash === mine,
+      userAgent: (r.user_agent as string | null) ?? null,
+      ip: (r.ip as string | null) ?? null,
+      createdAt: new Date(r.created_at as string).toISOString(),
+      lastUsedAt: new Date(r.last_used_at as string).toISOString(),
+    }));
+    return ok({ sessions });
+  });
+
+  /* Sign out one of my devices, or every device except this one (id = "others"). */
+  app.delete('/sessions/:id', { preHandler: requireAuth }, async (request) => {
+    const user = sessionOf(request);
+    const { id } = request.params as { id: string };
+    const mine = request.cookies?.[SESSION_COOKIE] ? sha256(request.cookies[SESSION_COOKIE]) : '';
+    let count = 0;
+    if (id === 'others') {
+      const r = await query(`UPDATE sessions SET revoked_at = now() WHERE user_id = $1 AND revoked_at IS NULL AND token_hash <> $2`, [user.id, mine]);
+      count = r.rowCount ?? 0;
+    } else {
+      if (!/^[0-9a-f-]{36}$/i.test(id)) throw Errors.notFound('Session');
+      const r = await query(`UPDATE sessions SET revoked_at = now() WHERE id = $1 AND user_id = $2 AND revoked_at IS NULL AND token_hash <> $3`, [id, user.id, mine]);
+      count = r.rowCount ?? 0;
+      if (!count) throw Errors.notFound('Session');
+    }
+    await writeAudit(getPool(), {
+      ...actorFromRequest(request),
+      propertyId: user.property.id,
+      action: 'auth.sessions_revoked',
+      entityType: 'user',
+      entityId: user.id,
+      summary: `Signed out ${count} other device(s)`,
+    });
+    return ok({ revoked: count });
   });
 
   app.post('/password', { preHandler: requireAuth }, async (request) => {

@@ -256,11 +256,13 @@ function SidebarFoot({ onNavigate }: { onNavigate?: () => void }) {
         </button>
       </div>
       <div className="flex items-center gap-3 border-t border-ink-100 px-1 pt-4">
-        <Avatar name={user.fullName} />
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-[15px] font-medium text-ink-900">{user.fullName}</span>
-          <span className="block truncate text-[14px] text-ink-500">{user.roles.map(roleLabel).join(', ')}</span>
-        </span>
+        <Link to="/settings?tab=security" onClick={() => onNavigate?.()} title="Mon profil" className="flex min-w-0 flex-1 items-center gap-3 rounded-xl hover:opacity-80">
+          <Avatar name={user.fullName} src={user.avatarUrl} />
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-[15px] font-medium text-ink-900">{user.fullName}</span>
+            <span className="block truncate text-[14px] text-ink-500">{user.jobTitle || user.roles.map(roleLabel).join(', ')}</span>
+          </span>
+        </Link>
         <button
           type="button"
           onClick={async () => {
@@ -448,7 +450,7 @@ function UserMenu() {
           open && 'border-ink-200 bg-white',
         )}
       >
-        <Avatar name={user.fullName} size="sm" />
+        <Avatar name={user.fullName} src={user.avatarUrl} size="sm" />
         <span className="hidden min-w-0 text-left md:block">
           <span className="block max-w-[140px] truncate text-xs leading-tight font-medium text-ink-900">{user.fullName}</span>
           <span className="block max-w-[140px] truncate text-[13px] leading-tight font-medium text-ink-500">{user.roles.map(roleLabel).join(', ')}</span>
@@ -477,7 +479,7 @@ function UserMenu() {
               }}
               className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[15px] font-medium text-ink-700 hover:bg-ink-100"
             >
-              <ShieldCheck size={15} className="text-ink-400" aria-hidden /> Ma sécurité
+              <User size={15} className="text-ink-400" aria-hidden /> Mon profil et mes réglages
             </button>
             <button
               type="button"
@@ -486,7 +488,7 @@ function UserMenu() {
               onClick={() => void handleLogout()}
               className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[15px] font-medium text-danger-700 hover:bg-danger-100/60 disabled:opacity-60"
             >
-              {busy ? <Spinner size={14} /> : <LogOut size={15} aria-hidden />} Sign out
+              {busy ? <Spinner size={14} /> : <LogOut size={15} aria-hidden />} Se déconnecter
             </button>
           </div>
         </div>

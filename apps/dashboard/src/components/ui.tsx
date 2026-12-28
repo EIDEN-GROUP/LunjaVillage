@@ -738,7 +738,11 @@ export function Pagination({
 
 /* ───────────────────────── Misc ───────────────────────── */
 
-export function Avatar({ name, size = 'md', className }: { name: string; size?: 'sm' | 'md' | 'lg'; className?: string }) {
+export function Avatar({ name, src, size = 'md', className }: { name: string; src?: string | null; size?: 'sm' | 'md' | 'lg' | 'xl'; className?: string }) {
+  const box = size === 'sm' ? 'h-9 w-9 text-[13px]' : size === 'lg' ? 'h-14 w-14 text-[18px]' : size === 'xl' ? 'h-24 w-24 text-[28px]' : 'h-11 w-11 text-[15px]';
+  if (src) {
+    return <img src={src} alt="" aria-hidden className={cn('shrink-0 rounded-full bg-[#EEE9FD] object-cover', box, className)} />;
+  }
   const text = name
     .split(/\s+/)
     .filter(Boolean)
@@ -750,7 +754,7 @@ export function Avatar({ name, size = 'md', className }: { name: string; size?: 
     <span
       className={cn(
         'inline-flex shrink-0 items-center justify-center rounded-full bg-[#EEE9FD] font-medium text-[#4B33B8]',
-        size === 'sm' ? 'h-9 w-9 text-[13px]' : size === 'lg' ? 'h-14 w-14 text-[18px]' : 'h-11 w-11 text-[15px]',
+        box,
         className,
       )}
       aria-hidden
