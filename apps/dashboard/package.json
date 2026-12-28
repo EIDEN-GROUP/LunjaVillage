@@ -17,6 +17,8 @@
     "@fontsource/league-gothic": "^5.3.1",
     "@lunja/contracts": "workspace:*",
     "@phosphor-icons/react": "^2.1.10",
+    "html-to-image": "^2.3.31",
+    "jspdf": "^4.2.1",
     "lucide-react": "1.95.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",

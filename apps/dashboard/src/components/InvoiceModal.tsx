@@ -1,5 +1,6 @@
-import { useEffect } from 'react';
-import { Ban, CircleCheck, Printer } from './icons';
+import { useEffect, useRef, useState } from 'react';
+import { Ban, CircleCheck, Download, FileText, Printer } from './icons';
+import { useToast } from './overlays';
 import type { InvoiceSummary } from '@lunja/contracts';
 import { formatMoney } from '../lib/format';
 import { Modal } from './overlays';
@@ -20,6 +21,36 @@ const day = (iso: string, year = false) =>
 /* Read the invoice lines the way a guest thinks: one stay, then the extras. Night lines
    ("Night of 2027-01-14 — …") become a single "Hébergement" row; VAT, tourist tax and discounts
    go in the totals, where the invoice already carries them. */
+/* Draw the invoice as a sharp picture, always at A4 width, whatever the screen. */
+async function invoicePicture(node: HTMLElement): Promise<{ dataUrl: string; width: number; height: number }> {
+  const { toPng } = await import('html-to-image');
+  const width = 794; // A4 at 96 dpi
+  const clone = node.cloneNode(true) as HTMLElement;
+  const holder = document.createElement('div');
+  holder.style.cssText = `position:fixed;left:-10000px;top:0;width:${width}px;background:#fff;`;
+  clone.style.width = `${width}px`;
+  clone.style.border = 'none';
+  holder.appendChild(clone);
+  document.body.appendChild(holder);
+  try {
+    await document.fonts.ready;
+    const height = clone.offsetHeight;
+    const dataUrl = await toPng(clone, { pixelRatio: 2.5, backgroundColor: '#ffffff', width, height, cacheBust: true });
+    return { dataUrl, width, height };
+  } finally {
+    holder.remove();
+  }
+}
+
+function save(href: string, name: string) {
+  const a = document.createElement('a');
+  a.href = href;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+
 function readLines(inv: InvoiceSummary) {
   const nights: string[] = [];
   const extras: { label: string; amountMinor: number }[] = [];
@@ -52,6 +83,9 @@ export function InvoiceModal({
   timezone?: string;
   onCancel?: (invoice: InvoiceSummary) => void;
 }) {
+  const paper = useRef<HTMLElement>(null);
+  const [busy, setBusy] = useState<'pdf' | 'png' | null>(null);
+  const toast = useToast();
   useEffect(() => {
     if (!open) return;
     document.body.classList.add('printing-invoice');
@@ -66,6 +100,32 @@ export function InvoiceModal({
   const left = Math.max(0, invoice.totalMinor - invoice.paidMinor);
   const issued = new Date(invoice.issuedAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
   const nightsText = nights ? `${nights} nuit${nights > 1 ? 's' : ''}` : '';
+  const fileName = `Facture-${invoice.invoiceNumber}`;
+
+  const download = async (kind: 'pdf' | 'png') => {
+    if (!paper.current) return;
+    setBusy(kind);
+    try {
+      const pic = await invoicePicture(paper.current);
+      if (kind === 'png') {
+        save(pic.dataUrl, `${fileName}.png`);
+      } else {
+        const { jsPDF } = await import('jspdf');
+        const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
+        const margin = 8;
+        let w = 210 - margin * 2;
+        let h = (pic.height / pic.width) * w;
+        if (h > 297 - margin * 2) { h = 297 - margin * 2; w = (pic.width / pic.height) * h; }
+        pdf.addImage(pic.dataUrl, 'PNG', (210 - w) / 2, margin, w, h);
+        pdf.setProperties({ title: `Facture ${invoice.invoiceNumber}`, author: 'Lunja Village' });
+        pdf.save(`${fileName}.pdf`);
+      }
+    } catch (err) {
+      toast.error('Le fichier n’a pas pu être créé', err instanceof Error ? err.message : 'Essayez « Imprimer ».');
+    } finally {
+      setBusy(null);
+    }
+  };
 
   return (
     <Modal
@@ -73,18 +133,19 @@ export function InvoiceModal({
       onClose={onClose}
       size="lg"
       title={`Facture ${invoice.invoiceNumber}`}
-      description={invoice.status === 'cancelled' ? 'Cette facture est annulée et conservée.' : 'Imprimez-la ou enregistrez-la en PDF pour le client.'}
+      description={invoice.status === 'cancelled' ? 'Cette facture est annulée et conservée.' : 'Téléchargez-la en PDF ou en image pour l’envoyer au client, ou imprimez-la.'}
       footer={
         <>
           {onCancel && invoice.status === 'issued' ? (
             <Button variant="dangerSoft" icon={Ban} onClick={() => onCancel(invoice)} className="mr-auto">Annuler la facture</Button>
           ) : null}
-          <Button variant="secondary" onClick={onClose}>Fermer</Button>
-          <Button variant="primary" icon={Printer} onClick={() => window.print()}>Imprimer ou PDF</Button>
+          <Button variant="secondary" icon={Printer} onClick={() => window.print()}>Imprimer</Button>
+          <Button variant="secondary" icon={FileText} loading={busy === 'png'} disabled={busy !== null} onClick={() => void download('png')}>Image</Button>
+          <Button variant="primary" icon={Download} loading={busy === 'pdf'} disabled={busy !== null} onClick={() => void download('pdf')}>Télécharger le PDF</Button>
         </>
       }
     >
-      <article className="print-area border border-ink-200 bg-white px-7 py-8 text-[#173D68] sm:px-10">
+      <article ref={paper} className="print-area border border-ink-200 bg-white px-7 py-8 text-[#173D68] sm:px-10">
         {/* Letterhead */}
         <header className="flex flex-wrap items-end justify-between gap-4 border-b-[3px] border-double border-[#173D68] pb-4">
           <img src={logoNavy} alt="Lunja Village" className="h-11 w-auto" />
