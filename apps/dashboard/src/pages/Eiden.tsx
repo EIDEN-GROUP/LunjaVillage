@@ -212,7 +212,7 @@ function EidenLayout() {
 
   return (
     <div className="min-h-screen bg-canvas">
-      <header className="mx-auto max-w-[1440px] px-4 pt-4 sm:px-8 sm:pt-6">
+      <header className="w-full px-4 pt-4 sm:px-8 sm:pt-6 2xl:px-12">
         <div className="flex items-center gap-4">
           <Link to={`/eiden${week.search}`} className="shrink-0">
             <span className="font-display text-[2.1rem] leading-none tracking-wide text-ink-900 uppercase">Eiden Group</span>
@@ -263,7 +263,7 @@ function EidenLayout() {
         </nav>
       </header>
 
-      <main className="mx-auto max-w-[1440px] px-4 pt-6 pb-12 sm:px-8 sm:pt-8">
+      <main className="w-full px-4 pt-6 pb-12 sm:px-8 sm:pt-8 2xl:px-12">
         <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
           <div className="min-w-0">
             <h1 className="font-sans text-[clamp(2rem,3.4vw,2.9rem)] leading-tight font-semibold tracking-tight text-ink-900 normal-case">
