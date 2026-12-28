@@ -20,178 +20,18 @@ import {
   type SupOverview,
   type SupPerson,
 } from '../lib/supervision';
-import { BookingLogo, ExpediaLogo } from '../components/ChannelLogos';
-import { ChevronLeft, ChevronRight, Download, Globe, LogOut, Monitor, Search, ShieldAlert, Smartphone, Workflow } from '../components/icons';
-import { ConfirmDialog, useToast } from '../components/overlays';
-import { Avatar, Button, ErrorState, Input, Select, Skeleton, Tabs } from '../components/ui';
-import { WeeklyReport, buildReportPdf } from '../components/WeeklyReport';
-import NotFoundPage from './NotFound';
+import { BookingLogo, ExpediaLogo } from './ChannelLogos';
+import { ChevronLeft, ChevronRight, Download, Globe, LogOut, Monitor, Search, ShieldAlert, Smartphone, Workflow } from './icons';
+import { ConfirmDialog, useToast } from './overlays';
+import { Avatar, Button, ErrorState, Input, Select, Skeleton, Tabs } from './ui';
+import { WeeklyReport, buildReportPdf } from './WeeklyReport';
+import NotFoundPage from '../pages/NotFound';
 
-type View = 'apercu' | 'journal' | 'equipe' | 'securite';
-const VIEWS: View[] = ['apercu', 'journal', 'equipe', 'securite'];
+export type View = 'apercu' | 'journal' | 'equipe' | 'securite';
 
 const roleName = (r: string | null) => (r ? (ROLE_LABELS as Record<string, string>)[r] ?? r : '');
 
-export default function SupervisionPage() {
-  const user = useSessionUser();
-  if (!user.supervisor) return <NotFoundPage />;
-  return (
-    <EidenFrame>
-      <Supervision />
-    </EidenFrame>
-  );
-}
-
-/* The Eiden Group workspace has its own frame: no hotel menu, its own name at the top. */
-function EidenFrame({ children }: { children: React.ReactNode }) {
-  const { user, logout } = useAuth();
-  const navigate = useNavigate();
-  useEffect(() => {
-    const prev = document.title;
-    document.title = 'Eiden Group · Supervision';
-    return () => {
-      document.title = prev;
-    };
-  }, []);
-  if (!user) return null;
-  return (
-    <div className="min-h-screen bg-canvas">
-      <header className="sticky top-0 z-30 border-b border-ink-200 bg-white/95 backdrop-blur">
-        <div className="mx-auto flex h-[72px] max-w-[1400px] items-center gap-3 px-4 sm:px-8">
-          <Link to="/eiden" className="flex items-baseline gap-3">
-            <span className="font-display text-[2rem] leading-none tracking-wide text-ink-900 uppercase">Eiden Group</span>
-            <span className="hidden text-[15px] text-ink-500 sm:inline">Supervision</span>
-          </Link>
-          <div className="ml-auto flex items-center gap-2">
-            <Link to="/" className="hidden h-11 items-center rounded-full bg-canvas px-4 text-[15px] font-medium text-ink-900 hover:bg-ink-100 md:inline-flex">
-              Ouvrir le système de l’hôtel
-            </Link>
-            <span className="hidden items-center gap-2.5 pl-2 lg:flex">
-              <Avatar name={user.fullName} src={user.avatarUrl} size="sm" />
-              <span className="text-[15px] text-ink-900">{user.fullName}</span>
-            </span>
-            <button
-              type="button"
-              onClick={() => void logout().then(() => navigate('/login'))}
-              aria-label="Se déconnecter"
-              title="Se déconnecter"
-              className="grid h-11 w-11 place-items-center rounded-full hover:bg-canvas"
-            >
-              <LogOut size={20} aria-hidden />
-            </button>
-          </div>
-        </div>
-      </header>
-      <main className="mx-auto max-w-[1400px] px-4 py-6 sm:px-8 sm:py-8">{children}</main>
-      <footer className="mx-auto max-w-[1400px] px-4 pb-8 text-[14px] text-ink-500 sm:px-8">
-        Espace réservé à Eiden Group. L’équipe de l’hôtel ne le voit pas. <Link to="/" className="underline underline-offset-4 md:hidden">Système de l’hôtel</Link>
-      </footer>
-    </div>
-  );
-}
-
-function Supervision() {
-  const user = useSessionUser();
-  const tz = user.property.timezone;
-  const today = todayInTz(tz);
-  const [params, setParams] = useSearchParams();
-  const weekStart = mondayOf(/^\d{4}-\d{2}-\d{2}$/.test(params.get('semaine') ?? '') ? (params.get('semaine') as string) : today);
-  const from = weekStart;
-  const to = addDays(weekStart, 6);
-  const view = (VIEWS.includes(params.get('vue') as View) ? params.get('vue') : 'apercu') as View;
-  const set = (patch: Record<string, string | null>) => {
-    const next = new URLSearchParams(params);
-    for (const [k, v] of Object.entries(patch)) (v === null ? next.delete(k) : next.set(k, v));
-    setParams(next, { replace: true });
-  };
-  const isThisWeek = weekStart === mondayOf(today);
-
-  const overview = useAsync(() => api<SupOverview>('/supervision/overview', { query: { from, to } }), [from, to]);
-  const ov = overview.data;
-  const dangers = ov?.alerts.filter((a) => a.level === 'danger').length ?? 0;
-
-  const [reporting, setReporting] = useState<null | { ov: SupOverview; events: SupEvent[] }>(null);
-  const toast = useToast();
-  const makeReport = async () => {
-    try {
-      const [o, j] = await Promise.all([
-        ov ? Promise.resolve(ov) : api<SupOverview>('/supervision/overview', { query: { from, to } }),
-        apiList<SupEvent[]>('/supervision/journal', { query: { from, to, pageSize: 300 } }),
-      ]);
-      setReporting({ ov: o, events: j.data });
-    } catch (err) {
-      toast.error('Le rapport n’a pas pu être préparé', err instanceof Error ? err.message : undefined);
-    }
-  };
-
-  return (
-    <div>
-      {/* Header: the week being read, and the report */}
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-        <div className="min-w-0">
-          <p className="text-[16px] text-ink-500">Établissement suivi</p>
-          <h1 className="font-display text-[clamp(2.6rem,5vw,4rem)] leading-[0.95] text-ink-900 uppercase">{user.property.name}</h1>
-          <div className="mt-3 flex max-w-full flex-nowrap items-center gap-2">
-            <button type="button" onClick={() => set({ semaine: addDays(weekStart, -7) })} aria-label="Semaine précédente" className="grid h-11 w-11 place-items-center rounded-full bg-white hover:bg-ink-100">
-              <ChevronLeft size={20} />
-            </button>
-            <span className="min-w-0 truncate rounded-full bg-white px-4 py-2.5 text-[16px] text-ink-900"><span className="hidden sm:inline">Semaine </span>{weekTitle(from, to)}</span>
-            <button type="button" onClick={() => set({ semaine: addDays(weekStart, 7) })} disabled={isThisWeek} aria-label="Semaine suivante" className="grid h-11 w-11 place-items-center rounded-full bg-white hover:bg-ink-100 disabled:opacity-40">
-              <ChevronRight size={20} />
-            </button>
-            {!isThisWeek ? (
-              <button type="button" onClick={() => set({ semaine: null })} className="h-11 rounded-full px-4 text-[15px] font-medium text-ink-700 hover:bg-white">Cette semaine</button>
-            ) : null}
-          </div>
-        </div>
-        <Button variant="primary" icon={Download} loading={!!reporting} onClick={() => void makeReport()}>Rapport PDF de la semaine</Button>
-      </div>
-
-      <Tabs
-        className="mb-5"
-        value={view}
-        onChange={(v) => set({ vue: v === 'apercu' ? null : v })}
-        tabs={[
-          { id: 'apercu', label: 'Vue d’ensemble' },
-          { id: 'journal', label: 'Journal' },
-          { id: 'equipe', label: 'Équipe', count: ov?.people.length },
-          { id: 'securite', label: 'Sécurité', count: dangers || undefined },
-        ]}
-      />
-
-      {overview.error ? (
-        <ErrorState error={overview.error} onRetry={overview.reload} />
-      ) : view === 'journal' ? (
-        <Journal from={from} to={to} tz={tz} people={ov?.people ?? []} userId={params.get('personne')} onUser={(id) => set({ personne: id })} />
-      ) : !ov ? (
-        <div className="grid gap-4 md:grid-cols-4">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-48 rounded-[28px]" />)}</div>
-      ) : view === 'apercu' ? (
-        <Overview ov={ov} from={from} today={today} tz={tz} onTab={(v) => set({ vue: v })} />
-      ) : view === 'equipe' ? (
-        <Team ov={ov} tz={tz} onChanged={overview.reload} onJournal={(id) => set({ vue: 'journal', personne: id })} />
-      ) : (
-        <Security ov={ov} from={from} to={to} tz={tz} />
-      )}
-
-      {reporting ? (
-        <ReportRunner
-          data={reporting}
-          from={from}
-          to={to}
-          tz={tz}
-          propertyName={user.property.name}
-          onDone={(err) => {
-            setReporting(null);
-            if (err) toast.error('Le PDF n’a pas pu être créé', err);
-            else toast.success('Rapport téléchargé', `Semaine ${weekTitle(from, to)}`);
-          }}
-        />
-      ) : null}
-    </div>
-  );
-}
-
-function ReportRunner({ data, from, to, tz, propertyName, onDone }: { data: { ov: SupOverview; events: SupEvent[] }; from: string; to: string; tz: string; propertyName: string; onDone: (err?: string) => void }) {
+export function ReportRunner({ data, from, to, tz, propertyName, onDone }: { data: { ov: SupOverview; events: SupEvent[] }; from: string; to: string; tz: string; propertyName: string; onDone: (err?: string) => void }) {
   const [node, setNode] = useState<HTMLDivElement | null>(null);
   useEffect(() => {
     if (!node) return;
@@ -215,7 +55,7 @@ function ReportRunner({ data, from, to, tz, propertyName, onDone }: { data: { ov
 
 /* ───────────────────────── Vue d’ensemble ───────────────────────── */
 
-function ChannelMark({ code, size = 28 }: { code: string; size?: number }) {
+export function ChannelMark({ code, size = 28 }: { code: string; size?: number }) {
   if (code === 'booking_com') return <BookingLogo size={size} />;
   if (code === 'expedia') return <ExpediaLogo size={size} />;
   return (
@@ -225,7 +65,7 @@ function ChannelMark({ code, size = 28 }: { code: string; size?: number }) {
   );
 }
 
-function Overview({ ov, from, today, tz, onTab }: { ov: SupOverview; from: string; today: string; tz: string; onTab: (v: View) => void }) {
+export function Overview({ ov, from, today, tz, onTab }: { ov: SupOverview; from: string; today: string; tz: string; onTab: (v: View) => void }) {
   const money = (m: number) => formatMoney(m, ov.currency, { decimals: 'auto' });
   const rows = CHANNELS.map((c) => ({ ...c, ...(ov.channels.find((x) => x.code === c.code) ?? { bookings: 0, cancelled: 0, nights: 0, revenueMinor: 0 }) }));
   const total = rows.reduce((a, r) => a + r.bookings, 0);
@@ -238,48 +78,7 @@ function Overview({ ov, from, today, tz, onTab }: { ov: SupOverview; from: strin
 
   return (
     <div className="space-y-5">
-      {/* Sales by channel */}
-      <section className="rounded-[28px] bg-white p-5 sm:p-6">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h2 className="text-[22px] font-semibold text-ink-900">Réservations prises cette semaine</h2>
-            <p className="text-[15px] text-ink-500">Comptées le jour où le client a réservé, annulations à part.</p>
-          </div>
-          <p className="text-right">
-            <span className="font-display text-[3.2rem] leading-none text-ink-900">{total}</span>
-            <span className="ml-2 text-[16px] text-ink-600">{total > 1 ? 'réservations' : 'réservation'} · {nights} nuits · {money(revenue)}</span>
-          </p>
-        </div>
-
-        {/* Share bar */}
-        <div className="mt-5 flex h-4 overflow-hidden rounded-full bg-canvas" role="img" aria-label="Part de chaque canal">
-          {total > 0
-            ? rows.filter((r) => r.bookings > 0).map((r) => <span key={r.code} style={{ width: `${(r.bookings / total) * 100}%`, background: r.bg }} />)
-            : null}
-        </div>
-
-        <div className="mt-5 grid gap-3 md:grid-cols-3">
-          {rows.map((r) => (
-            <div key={r.code} className="rounded-[22px] p-5" style={{ background: r.bg, color: r.ink }}>
-              <div className="flex items-center gap-2.5">
-                <ChannelMark code={r.code} />
-                <span className="text-[17px] font-semibold">{r.label}</span>
-                <span className="ml-auto text-[15px] opacity-85">{total ? Math.round((r.bookings / total) * 100) : 0} %</span>
-              </div>
-              <p className="mt-4 font-display text-[4.2rem] leading-[0.85]">{r.bookings}</p>
-              <p className="text-[16px] opacity-90">{r.bookings > 1 ? 'réservations' : 'réservation'}</p>
-              <dl className="mt-4 grid grid-cols-2 gap-y-1 text-[15px]">
-                <dt className="opacity-80">Nuits</dt>
-                <dd className="text-right font-semibold tabular-nums">{r.nights}</dd>
-                <dt className="opacity-80">Montant</dt>
-                <dd className="text-right font-semibold tabular-nums">{money(r.revenueMinor)}</dd>
-                <dt className="opacity-80">Annulées</dt>
-                <dd className="text-right font-semibold tabular-nums">{r.cancelled}</dd>
-              </dl>
-            </div>
-          ))}
-        </div>
-      </section>
+      <ChannelCards ov={ov} />
 
       <div className="grid gap-5 lg:grid-cols-[1.25fr_1fr]">
         <Origins ov={ov} />
@@ -358,7 +157,59 @@ function Overview({ ov, from, today, tz, onTab }: { ov: SupOverview; from: strin
   );
 }
 
-function Origins({ ov }: { ov: SupOverview }) {
+export function ChannelCards({ ov }: { ov: SupOverview }) {
+  const money = (m: number) => formatMoney(m, ov.currency, { decimals: 'auto' });
+  const rows = CHANNELS.map((c) => ({ ...c, ...(ov.channels.find((x) => x.code === c.code) ?? { bookings: 0, cancelled: 0, nights: 0, revenueMinor: 0 }) }));
+  const total = rows.reduce((a, r) => a + r.bookings, 0);
+  const revenue = rows.reduce((a, r) => a + r.revenueMinor, 0);
+  const nights = rows.reduce((a, r) => a + r.nights, 0);
+  return (
+      <section className="rounded-[28px] bg-white p-5 sm:p-6">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 className="text-[22px] font-semibold text-ink-900">Réservations prises cette semaine</h2>
+            <p className="text-[15px] text-ink-500">Comptées le jour où le client a réservé, annulations à part.</p>
+          </div>
+          <p className="text-right">
+            <span className="font-display text-[3.2rem] leading-none text-ink-900">{total}</span>
+            <span className="ml-2 text-[16px] text-ink-600">{total > 1 ? 'réservations' : 'réservation'} · {nights} nuits · {money(revenue)}</span>
+          </p>
+        </div>
+
+        {/* Share bar */}
+        <div className="mt-5 flex h-4 overflow-hidden rounded-full bg-canvas" role="img" aria-label="Part de chaque canal">
+          {total > 0
+            ? rows.filter((r) => r.bookings > 0).map((r) => <span key={r.code} style={{ width: `${(r.bookings / total) * 100}%`, background: r.bg }} />)
+            : null}
+        </div>
+
+        <div className="mt-5 grid gap-3 md:grid-cols-3">
+          {rows.map((r) => (
+            <div key={r.code} className="rounded-[22px] p-5" style={{ background: r.bg, color: r.ink }}>
+              <div className="flex items-center gap-2.5">
+                <ChannelMark code={r.code} />
+                <span className="text-[17px] font-semibold">{r.label}</span>
+                <span className="ml-auto text-[15px] opacity-85">{total ? Math.round((r.bookings / total) * 100) : 0} %</span>
+              </div>
+              <p className="mt-4 font-display text-[4.2rem] leading-[0.85]">{r.bookings}</p>
+              <p className="text-[16px] opacity-90">{r.bookings > 1 ? 'réservations' : 'réservation'}</p>
+              <dl className="mt-4 grid grid-cols-2 gap-y-1 text-[15px]">
+                <dt className="opacity-80">Nuits</dt>
+                <dd className="text-right font-semibold tabular-nums">{r.nights}</dd>
+                <dt className="opacity-80">Montant</dt>
+                <dd className="text-right font-semibold tabular-nums">{money(r.revenueMinor)}</dd>
+                <dt className="opacity-80">Annulées</dt>
+                <dd className="text-right font-semibold tabular-nums">{r.cancelled}</dd>
+              </dl>
+            </div>
+          ))}
+        </div>
+      </section>
+
+  );
+}
+
+export function Origins({ ov }: { ov: SupOverview }) {
   const money = (m: number) => formatMoney(m, ov.currency, { decimals: 'auto' });
   const rows = ov.origins;
   const max = Math.max(1, ...rows.map((r) => r.bookings));
@@ -402,7 +253,7 @@ function Origins({ ov }: { ov: SupOverview }) {
   );
 }
 
-function AlertRow({ a, tz }: { a: SupOverview['alerts'][number]; tz: string }) {
+export function AlertRow({ a, tz }: { a: SupOverview['alerts'][number]; tz: string }) {
   const color = a.level === 'danger' ? 'bg-[#F9D3CB] text-[#6E1A10]' : a.level === 'warn' ? 'bg-[#FCF1D2] text-[#5A4100]' : 'bg-canvas text-ink-800';
   return (
     <li className={`flex items-start gap-3 rounded-[18px] px-4 py-3 ${color}`}>
@@ -419,7 +270,7 @@ function AlertRow({ a, tz }: { a: SupOverview['alerts'][number]; tz: string }) {
 
 /* ───────────────────────── Journal ───────────────────────── */
 
-function Journal({ from, to, tz, people, userId, onUser, fixedKind }: { from: string; to: string; tz: string; people: SupPerson[]; userId: string | null; onUser: (id: string | null) => void; fixedKind?: Kind }) {
+export function Journal({ from, to, tz, people, userId, onUser, fixedKind }: { from: string; to: string; tz: string; people: SupPerson[]; userId: string | null; onUser: (id: string | null) => void; fixedKind?: Kind }) {
   const [kind, setKind] = useState<Kind>(fixedKind ?? 'all');
   const [search, setSearch] = useState('');
   const q = useDebounced(search, 300);
@@ -500,7 +351,7 @@ function Journal({ from, to, tz, people, userId, onUser, fixedKind }: { from: st
   );
 }
 
-function EventRow({ e, tz }: { e: SupEvent; tz: string }) {
+export function EventRow({ e, tz }: { e: SupEvent; tz: string }) {
   const t = tone(e);
   const dot = t === 'danger' ? 'bg-[#B42318]' : t === 'warn' ? 'bg-[#E8B800]' : t === 'ok' ? 'bg-[#5E9E2E]' : 'bg-ink-300';
   const alone = standalone(e);
@@ -545,7 +396,7 @@ function EventRow({ e, tz }: { e: SupEvent; tz: string }) {
 
 /* ───────────────────────── Équipe ───────────────────────── */
 
-function Team({ ov, tz, onChanged, onJournal }: { ov: SupOverview; tz: string; onChanged: () => void; onJournal: (id: string) => void }) {
+export function Team({ ov, tz, onChanged, onJournal }: { ov: SupOverview; tz: string; onChanged: () => void; onJournal: (id: string) => void }) {
   const toast = useToast();
   const [target, setTarget] = useState<SupPerson | null>(null);
   const [busy, setBusy] = useState(false);
@@ -642,7 +493,7 @@ function Team({ ov, tz, onChanged, onJournal }: { ov: SupOverview; tz: string; o
 
 /* ───────────────────────── Sécurité ───────────────────────── */
 
-function Security({ ov, from, to, tz }: { ov: SupOverview; from: string; to: string; tz: string }) {
+export function Security({ ov, from, to, tz }: { ov: SupOverview; from: string; to: string; tz: string }) {
   const t = ov.totals;
   const tiles = [
     { k: 'Connexions réussies', v: t.logins, bg: 'bg-[#E2F0CC] text-[#1F3D0C]' },

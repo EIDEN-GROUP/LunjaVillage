@@ -12,7 +12,7 @@ import {
 import type { Db, QueryRow } from '../../db/pool.js';
 import { getPool, isUniqueViolation, tx } from '../../db/pool.js';
 import { actorFromRequest, diffOf, writeAudit } from '../../lib/audit.js';
-import { avatarUrlOf, requireAuth, requirePermission, revokeAllUserSessions, sessionOf } from '../../lib/auth.js';
+import { avatarUrlOf, notSupervisorSql, requireAuth, requirePermission, revokeAllUserSessions, sessionOf } from '../../lib/auth.js';
 import { hashPassword } from '../../lib/crypto.js';
 import { Errors } from '../../lib/errors.js';
 import { ok, parse } from '../../lib/http.js';
@@ -25,7 +25,7 @@ const USER_SELECT = `
            '{}'::text[]
          ) AS roles
     FROM users u
-    JOIN user_property_roles upr ON upr.user_id = u.id AND upr.property_id = $1
+    JOIN user_property_roles upr ON upr.user_id = u.id AND upr.property_id = $1 AND ${notSupervisorSql('u.email')}
     JOIN roles r ON r.id = upr.role_id`;
 
 function mapUserRow(r: QueryRow): UserAdmin {
@@ -139,6 +139,7 @@ export async function usersRoutes(app: FastifyInstance): Promise<void> {
         `SELECT u.id, u.email, u.full_name, u.phone, u.status
            FROM users u
           WHERE u.id = $1
+            AND ${notSupervisorSql('u.email')}
             AND EXISTS (
               SELECT 1 FROM user_property_roles upr WHERE upr.user_id = u.id AND upr.property_id = $2
             )

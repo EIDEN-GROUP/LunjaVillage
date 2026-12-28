@@ -282,6 +282,40 @@ export async function supervisionRoutes(app: FastifyInstance): Promise<void> {
     });
   });
 
+  /* Bookings made in the period, with their channel and website origin. */
+  app.get('/supervision/bookings', pre, async (request) => {
+    const me = sessionOf(request);
+    const q = parse(rangeSchema, request.query ?? {});
+    const { start, end } = bounds(q.from, q.to, me.property.timezone);
+    const rows = await getPool().query(
+      `SELECT r.id, r.reference, r.channel_code, r.status, r.check_in, r.check_out, r.nights, r.total_minor, r.created_at, r.attribution,
+              g.first_name, g.last_name, ut.name_fr AS unit_name
+         FROM reservations r
+         JOIN guests g ON g.id = r.guest_id
+         JOIN unit_types ut ON ut.id = r.unit_type_id
+        WHERE r.property_id = $1 AND r.created_at >= $2::timestamptz AND r.created_at < $3::timestamptz
+        ORDER BY r.created_at DESC
+        LIMIT 300`,
+      [me.property.id, start, end],
+    );
+    return ok(
+      rows.rows.map((r) => ({
+        id: r.id as string,
+        reference: r.reference as string,
+        channelCode: r.channel_code as string,
+        status: r.status as string,
+        checkIn: String(r.check_in instanceof Date ? r.check_in.toISOString().slice(0, 10) : r.check_in).slice(0, 10),
+        checkOut: String(r.check_out instanceof Date ? r.check_out.toISOString().slice(0, 10) : r.check_out).slice(0, 10),
+        nights: Number(r.nights),
+        totalMinor: Number(r.total_minor),
+        createdAt: new Date(r.created_at).toISOString(),
+        guestName: `${r.first_name ?? ''} ${r.last_name ?? ''}`.trim(),
+        unitName: (r.unit_name as string | null) ?? '',
+        attribution: (r.attribution as Record<string, string> | null) ?? null,
+      })),
+    );
+  });
+
   /* Sign a person out of every device (lost phone, someone leaving). */
   app.post('/supervision/users/:id/logout', pre, async (request) => {
     const me = sessionOf(request);

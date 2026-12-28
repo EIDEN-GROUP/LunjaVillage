@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import {
-  ArrowRight,
   GraduationCap,
   Plus,
   Bell,
@@ -223,11 +222,6 @@ function SidebarFoot({ onNavigate }: { onNavigate?: () => void }) {
           Aide
         </button>
       </div>
-      {user.supervisor ? (
-        <Link to="/eiden" onClick={() => onNavigate?.()} className="flex h-11 items-center justify-between rounded-full bg-ink-900 px-4 text-[15px] font-medium text-white hover:bg-ink-800">
-          Espace Eiden Group <ArrowRight size={16} aria-hidden />
-        </Link>
-      ) : null}
       <div className="flex items-center gap-3 border-t border-ink-100 px-1 pt-4">
         <Link to="/settings?tab=security" onClick={() => onNavigate?.()} title="Mon profil" className="flex min-w-0 flex-1 items-center gap-3 rounded-xl hover:opacity-80">
           <Avatar name={user.fullName} src={user.avatarUrl} />

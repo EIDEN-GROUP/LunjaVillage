@@ -8,7 +8,7 @@ import villagePhoto from '../assets/login-village.jpg';
 import { goAfterLogin, isLoginPortalHost } from '../lib/authUrls';
 import { Button, Field, Input } from '../components/ui';
 
-function loginErrorText(err: unknown): { title: string; body: string } {
+export function loginErrorText(err: unknown): { title: string; body: string } {
   if (err instanceof ApiError) {
     switch (err.code) {
       case 'INVALID_CREDENTIALS':

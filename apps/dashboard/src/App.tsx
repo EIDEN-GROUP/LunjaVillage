@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from './auth/AuthContext';
 import { ToastProvider } from './components/overlays';
@@ -13,7 +14,21 @@ import OverviewPage from './pages/Overview';
 import ReservationDetailPage from './pages/ReservationDetail';
 import ReservationsPage from './pages/Reservations';
 import SettingsPage from './pages/Settings';
-import SupervisionPage from './pages/Supervision';
+
+const lazyPart = <K extends string>(name: K) =>
+  lazy(() => import('./pages/Eiden').then((m) => ({ default: (m as unknown as Record<K, React.ComponentType>)[name] })));
+const Eiden = {
+  EidenLogin: lazyPart('EidenLogin'),
+  EidenGate: lazyPart('EidenGate'),
+  EidenDashboard: lazyPart('EidenDashboard'),
+  EidenSales: lazyPart('EidenSales'),
+  EidenJournal: lazyPart('EidenJournal'),
+  EidenTeam: lazyPart('EidenTeam'),
+  EidenPerson: lazyPart('EidenPerson'),
+  EidenSecurity: lazyPart('EidenSecurity'),
+  EidenReports: lazyPart('EidenReports'),
+  EidenNotFound: lazyPart('EidenNotFound'),
+};
 
 export default function App() {
   return (
@@ -22,9 +37,19 @@ export default function App() {
         <AuthProvider>
           <Routes>
             <Route path="/login" element={<LoginPage />} />
+            {/* Eiden Group workspace: private, its own login and pages, loaded only when opened */}
+            <Route path="/eiden/login" element={<Suspense fallback={<div className="min-h-screen bg-white" />}><Eiden.EidenLogin /></Suspense>} />
+            <Route path="/eiden" element={<Suspense fallback={<div className="min-h-screen bg-canvas" />}><Eiden.EidenGate /></Suspense>}>
+              <Route index element={<Eiden.EidenDashboard />} />
+              <Route path="ventes" element={<Eiden.EidenSales />} />
+              <Route path="journal" element={<Eiden.EidenJournal />} />
+              <Route path="equipe" element={<Eiden.EidenTeam />} />
+              <Route path="equipe/:id" element={<Eiden.EidenPerson />} />
+              <Route path="securite" element={<Eiden.EidenSecurity />} />
+              <Route path="rapports" element={<Eiden.EidenReports />} />
+              <Route path="*" element={<Eiden.EidenNotFound />} />
+            </Route>
             <Route element={<RequireAuth />}>
-              {/* Eiden Group workspace: its own page, outside the hotel system */}
-              <Route path="/eiden" element={<SupervisionPage />} />
               <Route element={<Shell />}>
                 <Route
                   index

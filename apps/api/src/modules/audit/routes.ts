@@ -2,7 +2,7 @@ import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { isoDate, type AuditEvent } from '@lunja/contracts';
 import { getPool } from '../../db/pool.js';
-import { requireAuth, requirePermission, sessionOf } from '../../lib/auth.js';
+import { requireAuth, requirePermission, sessionOf, notSupervisorSql } from '../../lib/auth.js';
 import { ok, parse } from '../../lib/http.js';
 import { addDays, zonedMidnightToUtc } from '../../lib/time.js';
 import { likePattern, mapAuditRow } from '../operations-shared.js';
@@ -26,7 +26,7 @@ export async function auditRoutes(app: FastifyInstance): Promise<void> {
     const q = parse(querySchema, request.query ?? {});
     const { page, pageSize, offset } = pageParams(q);
 
-    const where: string[] = ['property_id = $1'];
+    const where: string[] = ['property_id = $1', notSupervisorSql('actor_email')];
     const params: unknown[] = [propertyId];
 
     if (q.action) {

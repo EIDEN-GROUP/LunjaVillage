@@ -130,11 +130,25 @@ export async function loadSessionUser(db: Db, token: string | undefined | null):
         defaultLocale: p.default_locale as Locale,
       },
       mfaEnabled: Boolean(row.totp_enabled),
-      supervisor: isSupervisorEmail(row.email),
+      // Only present on Eiden Group accounts: hotel accounts never see the word.
+      ...(isSupervisorEmail(row.email) ? { supervisor: true } : {}),
     };
   } catch {
     return null;
   }
+}
+
+/**
+ * SQL condition that leaves Eiden Group accounts out, so the hotel never sees them
+ * (team list, history). Built from server config only, never from a request.
+ */
+export function notSupervisorSql(col: string): string {
+  const pats = env.supervisors.map((x) => {
+    const esc = x.replace(/[\\%_]/g, (m) => `\\${m}`).replace(/'/g, "''");
+    return `'${x.startsWith('@') ? `%${esc}` : esc}'`;
+  });
+  if (!pats.length) return 'TRUE';
+  return `NOT (lower(COALESCE(${col}, '')) LIKE ANY (ARRAY[${pats.join(', ')}]::text[]))`;
 }
 
 /** Eiden Group accounts (env SUPERVISORS: emails or '@domain'). */
