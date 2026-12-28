@@ -33,10 +33,11 @@ interface ToastApi {
 
 const ToastContext = createContext<ToastApi | null>(null);
 
-const TOAST_STYLES: Record<ToastKind, { icon: typeof CheckCircle2; ring: string; iconColor: string }> = {
-  success: { icon: CheckCircle2, ring: 'border-success-500/30', iconColor: 'text-success-700 bg-success-100' },
-  error: { icon: AlertTriangle, ring: 'border-danger-600/30', iconColor: 'text-danger-700 bg-danger-100' },
-  info: { icon: Info, ring: 'border-info-700/20', iconColor: 'text-info-700 bg-info-100' },
+/* Alerts take the system's own tile colours: green when it worked, lilac to inform, soft red when it failed. */
+const TOAST_STYLES: Record<ToastKind, { icon: typeof CheckCircle2; card: string; iconColor: string; sub: string; close: string }> = {
+  success: { icon: CheckCircle2, card: 'bg-[#E2F0CC] text-[#1F3D0C]', iconColor: 'text-[#2F6B12]', sub: 'text-[#1F3D0C]/80', close: 'hover:bg-[#1F3D0C]/10' },
+  error: { icon: AlertTriangle, card: 'bg-[#F9D3CB] text-[#6E1A10]', iconColor: 'text-[#B42318]', sub: 'text-[#6E1A10]/85', close: 'hover:bg-[#6E1A10]/10' },
+  info: { icon: Info, card: 'bg-[#C9BBF7] text-[#2A1C6B]', iconColor: 'text-[#4B33B8]', sub: 'text-[#2A1C6B]/85', close: 'hover:bg-[#2A1C6B]/10' },
 };
 
 export function ToastProvider({ children }: { children: ReactNode }) {
@@ -90,17 +91,17 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               <div
                 key={t.id}
                 role={t.kind === 'error' ? 'alert' : 'status'}
-                className={cn('animate-toast pointer-events-auto flex items-start gap-2.5 rounded-xl border bg-white p-3 shadow-lg shadow-ink-950/10', s.ring)}
+                className={cn('animate-toast pointer-events-auto flex items-center gap-3 rounded-[22px] py-3 pr-2.5 pl-3 shadow-lg shadow-ink-950/10', s.card)}
               >
-                <span className={cn('mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full', s.iconColor)}>
-                  <Icon size={14} aria-hidden />
+                <span className={cn('flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white', s.iconColor)}>
+                  <Icon size={20} aria-hidden />
                 </span>
-                <div className="min-w-0 flex-1 pt-0.5">
-                  <p className="text-[15px] leading-snug font-medium text-ink-900">{t.message}</p>
-                  {t.description ? <p className="mt-0.5 text-xs leading-snug break-words text-ink-500">{t.description}</p> : null}
+                <div className="min-w-0 flex-1">
+                  <p className="text-[15px] leading-snug font-semibold">{t.message}</p>
+                  {t.description ? <p className={cn('mt-0.5 text-[14px] leading-snug break-words', s.sub)}>{t.description}</p> : null}
                 </div>
-                <button type="button" onClick={() => dismiss(t.id)} className="rounded-md p-1 text-ink-400 hover:bg-ink-100 hover:text-ink-700" aria-label="Fermer l'alerte">
-                  <X size={14} aria-hidden />
+                <button type="button" onClick={() => dismiss(t.id)} className={cn('grid h-9 w-9 shrink-0 place-items-center rounded-full', s.close)} aria-label="Fermer l'alerte">
+                  <X size={16} aria-hidden />
                 </button>
               </div>
             );
