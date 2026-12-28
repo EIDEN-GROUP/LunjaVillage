@@ -40,19 +40,6 @@ import logoNavy from '../assets/wordmark-navy.svg';
 import { useAsync, useClickOutside, useDebounced } from '../lib/hooks';
 import { Avatar, Badge, Button, EmptyState, NoAccess, ReservationStatusBadge, Spinner } from './ui';
 
-/* ───────────────────────── Brand mark ───────────────────────── */
-
-export function LunjaMark({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 32 32" className={cn('h-8 w-8', className)} aria-hidden>
-      <rect width="32" height="32" rx="9" fill="#0f6b78" />
-      <circle cx="21.5" cy="10.5" r="4" fill="#f0b27a" />
-      <path d="M6 19c3.3-2.6 6.7-2.6 10 0s6.7 2.6 10 0" stroke="#fff" strokeWidth="2.4" fill="none" strokeLinecap="round" />
-      <path d="M6 24.5c3.3-2.6 6.7-2.6 10 0s6.7 2.6 10 0" stroke="#fff" strokeWidth="2.4" fill="none" strokeLinecap="round" opacity=".6" />
-    </svg>
-  );
-}
-
 /* ───────────────────────── Navigation model ───────────────────────── */
 
 interface NavItem {
@@ -141,16 +128,8 @@ export function resolvePage(pathname: string): { group: string; title: string; p
 export function RequireAuth() {
   const { user, loading } = useAuth();
   const location = useLocation();
-  if (loading) {
-    return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-canvas">
-        <LunjaMark className="h-11 w-11" />
-        <div className="flex items-center gap-2 text-[15px] font-medium text-ink-500">
-          <Spinner /> Chargement…
-        </div>
-      </div>
-    );
-  }
+  /* No loading screen: the account check takes a split second, the page simply appears. */
+  if (loading) return <div className="min-h-screen bg-canvas" />;
   if (!user) {
     const current = `${location.pathname}${location.search}`;
     if (shouldUseLoginPortal()) return <LoginPortalRedirect returnTo={current} />;
@@ -165,10 +144,7 @@ function LoginPortalRedirect({ returnTo }: { returnTo: string }) {
     window.location.replace(loginPortalHref(new URL(returnTo, window.location.origin).toString()));
   }, [returnTo]);
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-canvas">
-      <LunjaMark className="h-11 w-11" />
-      <div className="text-[15px] font-medium text-ink-500">Redirection vers la connexion…</div>
-    </div>
+    <div className="min-h-screen bg-canvas" />
   );
 }
 
