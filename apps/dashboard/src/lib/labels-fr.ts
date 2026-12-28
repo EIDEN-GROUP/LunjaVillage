@@ -69,10 +69,9 @@ export const ROLE_LABELS: Record<RoleCode, string> = {
 /* The four roles offered when creating or editing an account. The other role codes still exist
    (housekeeping, maintenance, finance…) and come back when their screens return to the menu. */
 export const OFFERED_ROLES: { code: RoleCode; label: string; text: string }[] = [
-  { code: 'general_manager', label: 'Direction', text: 'Tout : réservations, prix, disponibilités, canaux, équipe et réglages.' },
-  { code: 'reservations_manager', label: 'Réservations', text: 'Réservations, prix, disponibilités et canaux Booking.com et Expedia.' },
-  { code: 'front_desk', label: 'Réception', text: 'Arrivées et départs du jour, réservations et fiches clients.' },
-  { code: 'owner', label: 'Propriétaire', text: 'Voit tout, ne modifie rien.' },
+  { code: 'general_manager', label: 'Direction', text: 'Tout : réservations, disponibilités, canaux, équipe et réglages.' },
+  { code: 'reservations_manager', label: 'Réservations', text: 'Réservations, disponibilités et canaux Booking.com et Expedia. Pas l’équipe ni les réglages.' },
+  { code: 'front_desk', label: 'Réception', text: 'Arrivées et départs du jour, et les réservations.' },
 ];
 
 export const TASK_TYPE_LABELS: Record<TaskType, string> = {
