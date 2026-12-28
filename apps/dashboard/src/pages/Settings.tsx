@@ -24,7 +24,7 @@ import {
 } from '../components/icons';
 import type { AuditEvent, Permission, PropertySettingsAdmin, SessionUser, UserAdmin, UserSession } from '@lunja/contracts';
 import { type RoleCode } from '@lunja/contracts';
-import { ROLE_LABELS } from '../lib/labels-fr';
+import { OFFERED_ROLES, ROLE_LABELS } from '../lib/labels-fr';
 import { useAuth, useSessionUser } from '../auth/AuthContext';
 import { api, apiList, errorMessage, validationErrors } from '../lib/api';
 import { cn } from '../lib/cn';
@@ -261,23 +261,13 @@ function PropertyTab() {
 
 /* ───────────────────────── Users & roles ───────────────────────── */
 
-interface RoleRow {
-  code: RoleCode;
-  name: string;
-  description: string | null;
-  permissions: Permission[];
-  usersCount: number;
-}
-
 function UsersTab() {
   const toast = useToast();
   const { user: me, refresh } = useAuth();
   const users = useAsync(() => api<UserAdmin[]>('/users'), []);
-  const roles = useAsync(() => api<RoleRow[]>('/roles'), []);
   const [modal, setModal] = useState<{ open: boolean; row: UserAdmin | null }>({ open: false, row: null });
 
   const list = users.data ?? [];
-  const roleList = roles.data ?? [];
 
   return (
     <>
@@ -317,9 +307,9 @@ function UsersTab() {
                       </div>
                     </td>
                     <td className="td"><div className="flex flex-wrap gap-1">{u.roles.map((r) => <Badge key={r} tone={r === 'general_manager' ? 'primary' : 'neutral'}>{ROLE_LABELS[r] ?? r}</Badge>)}</div></td>
-                    <td className="td"><Badge tone={u.status === 'active' ? 'success' : 'danger'}>{u.status === 'active' ? 'Active' : 'Disabled'}</Badge></td>
+                    <td className="td"><Badge tone={u.status === 'active' ? 'success' : 'danger'}>{u.status === 'active' ? 'Actif' : 'Désactivé'}</Badge></td>
                     <td className="td">{u.mfaEnabled ? <Badge tone="success" icon={ShieldCheck}>Activée</Badge> : <Badge tone="neutral" icon={ShieldOff}>Non activée</Badge>}</td>
-                    <td className="td text-xs text-ink-600">{u.lastLoginAt ? relativeTime(u.lastLoginAt) : 'Never'}</td>
+                    <td className="td text-xs text-ink-600">{u.lastLoginAt ? relativeTime(u.lastLoginAt) : 'Jamais'}</td>
                     <td className="td text-right"><Button size="sm" icon={Pencil} onClick={() => setModal({ open: true, row: u })}>Modifier</Button></td>
                   </tr>
                 ))}
@@ -333,13 +323,11 @@ function UsersTab() {
       {modal.open ? (
         <UserModal
           row={modal.row}
-          roles={roleList}
           isSelf={modal.row?.id === me?.id}
           onClose={() => setModal({ open: false, row: null })}
           onSaved={async (wasSelf) => {
             setModal({ open: false, row: null });
             users.reload();
-            roles.reload();
             if (wasSelf) await refresh();
           }}
         />
@@ -348,7 +336,7 @@ function UsersTab() {
   );
 }
 
-function UserModal({ row, roles, isSelf, onClose, onSaved }: { row: UserAdmin | null; roles: RoleRow[]; isSelf: boolean; onClose: () => void; onSaved: (wasSelf: boolean) => void }) {
+function UserModal({ row, isSelf, onClose, onSaved }: { row: UserAdmin | null; isSelf: boolean; onClose: () => void; onSaved: (wasSelf: boolean) => void }) {
   const toast = useToast();
   const [form, setForm] = useState({
     fullName: row?.fullName ?? '',
@@ -357,17 +345,18 @@ function UserModal({ row, roles, isSelf, onClose, onSaved }: { row: UserAdmin | 
     password: '',
     newPassword: '',
     status: row?.status ?? 'active',
-    roleCodes: row?.roles ?? (['front_desk'] as RoleCode[]),
+    roleCodes: (row?.roles ?? ['front_desk'] as RoleCode[]).filter((c) => OFFERED_ROLES.some((o) => o.code === c)).slice(0, 1) as RoleCode[],
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
 
-  const toggleRole = (code: RoleCode) => {
-    setForm((f) => ({ ...f, roleCodes: f.roleCodes.includes(code) ? f.roleCodes.filter((c) => c !== code) : [...f.roleCodes, code] }));
-  };
+  /* One role per person: simpler to understand, and the four roles already nest. */
+  const pickRole = (code: RoleCode) => setForm((f) => ({ ...f, roleCodes: [code] }));
+  const oldRoles = (row?.roles ?? []).filter((c) => !OFFERED_ROLES.some((o) => o.code === c));
 
   const submit = async (e?: FormEvent) => {
     e?.preventDefault();
+    if (!isSelf && form.roleCodes.length === 0) { setErrors({ roleCodes: 'Choisissez un rôle' }); return; }
     setSaving(true);
     setErrors({});
     try {
@@ -376,8 +365,9 @@ function UserModal({ row, roles, isSelf, onClose, onSaved }: { row: UserAdmin | 
           fullName: form.fullName.trim(),
           phone: form.phone.trim() || null,
           status: form.status,
-          roleCodes: form.roleCodes,
         };
+        // Your own role is never sent: it cannot be changed from your own account.
+        if (!isSelf) body.roleCodes = form.roleCodes;
         if (form.newPassword.trim()) body.newPassword = form.newPassword.trim();
         await api(`/users/${row.id}`, { method: 'PATCH', body });
         toast.success('Utilisateur modifié', form.fullName.trim());
@@ -386,7 +376,7 @@ function UserModal({ row, roles, isSelf, onClose, onSaved }: { row: UserAdmin | 
           method: 'POST',
           body: { email: form.email.trim().toLowerCase(), fullName: form.fullName.trim(), phone: form.phone.trim() || null, password: form.password, roleCodes: form.roleCodes, status: form.status },
         });
-        toast.success('Utilisateur créé', `${form.fullName.trim()} can now sign in`);
+        toast.success('Compte créé', `${form.fullName.trim()} peut maintenant se connecter`);
       }
       onSaved(isSelf);
     } catch (err) {
@@ -401,14 +391,14 @@ function UserModal({ row, roles, isSelf, onClose, onSaved }: { row: UserAdmin | 
     <Modal
       open
       onClose={() => !saving && onClose()}
-      title={row ? `Edit user — ${row.fullName}` : 'Nouvel utilisateur'}
+      title={row ? `Modifier · ${row.fullName}` : 'Nouveau compte'}
       description={isSelf ? 'Vous ne pouvez pas désactiver votre propre compte.' : '10 caractères minimum. Ne partagez jamais un compte.'}
       size="lg"
       busy={saving}
       footer={
         <>
           <Button variant="secondary" onClick={onClose} disabled={saving}>Annuler</Button>
-          <Button variant="primary" icon={Save} onClick={() => void submit()} loading={saving}>{row ? 'Save changes' : 'Créer'}</Button>
+          <Button variant="primary" icon={Save} onClick={() => void submit()} loading={saving}>{row ? 'Enregistrer' : 'Créer le compte'}</Button>
         </>
       }
     >
@@ -424,7 +414,7 @@ function UserModal({ row, roles, isSelf, onClose, onSaved }: { row: UserAdmin | 
         </Field>
         <Field label="Statut" error={errors.status}>
           <Select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value as 'active' | 'disabled' })} disabled={isSelf}>
-            <option value="active">Active</option>
+            <option value="active">Actif</option>
             <option value="disabled">Désactivé</option>
           </Select>
         </Field>
@@ -437,14 +427,20 @@ function UserModal({ row, roles, isSelf, onClose, onSaved }: { row: UserAdmin | 
             <Input type="password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} autoComplete="new-password" />
           </Field>
         )}
-        <Field label="Rôles" required error={errors.roleCodes} className="sm:col-span-2" hint={isSelf ? 'Vous ne pouvez pas changer vos propres rôles.' : 'Les accès cumulent les rôles choisis.'}>
-          <div className={cn('grid grid-cols-1 gap-1.5 rounded-lg border border-ink-200 p-3 sm:grid-cols-2', isSelf && 'opacity-60')}>
-            {(roles.length ? roles : Object.keys(ROLE_LABELS).map((code) => ({ code: code as RoleCode, name: ROLE_LABELS[code as RoleCode] }))).map((r) => (
-              <label key={r.code} className="flex cursor-pointer items-start gap-2 text-[14px]">
-                <input type="checkbox" className="mt-0.5 accent-[#0f6b78]" checked={form.roleCodes.includes(r.code)} disabled={isSelf} onChange={() => toggleRole(r.code)} />
-                <span><strong className="text-ink-800">{ROLE_LABELS[r.code] ?? r.name}</strong><span className="block font-mono text-[13px] text-ink-400">{r.code}</span></span>
-              </label>
-            ))}
+        <Field label="Rôle" required error={errors.roleCodes} className="sm:col-span-2" hint={isSelf ? 'Vous ne pouvez pas changer votre propre rôle.' : oldRoles.length ? `Ancien rôle : ${oldRoles.map((c) => ROLE_LABELS[c] ?? c).join(', ')}. Choisissez un des quatre rôles.` : undefined}>
+          <div role="radiogroup" aria-label="Rôle" className={cn('grid grid-cols-1 gap-2 sm:grid-cols-2', isSelf && 'opacity-60')}>
+            {OFFERED_ROLES.map((r) => {
+              const on = form.roleCodes[0] === r.code;
+              return (
+                <label key={r.code} className={cn('flex cursor-pointer items-start gap-3 rounded-2xl border p-3.5 transition-colors', on ? 'border-ink-900 bg-[#EEE9FD]' : 'border-ink-200 hover:bg-canvas', isSelf && 'cursor-not-allowed')}>
+                  <input type="radio" name="role" className="mt-1 accent-[#173D68]" checked={on} disabled={isSelf} onChange={() => pickRole(r.code)} />
+                  <span>
+                    <strong className="block text-[15px] font-semibold text-ink-900">{r.label}</strong>
+                    <span className="block text-[14px] text-ink-600">{r.text}</span>
+                  </span>
+                </label>
+              );
+            })}
           </div>
         </Field>
         <button type="submit" className="hidden" aria-hidden tabIndex={-1} />

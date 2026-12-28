@@ -54,8 +54,8 @@ export const MEAL_PLAN_LABELS: Record<MealPlan, string> = {
 };
 
 export const ROLE_LABELS: Record<RoleCode, string> = {
-  general_manager: 'Directeur général',
-  reservations_manager: 'Responsable réservations',
+  general_manager: 'Direction',
+  reservations_manager: 'Réservations',
   front_desk: 'Réception',
   housekeeping_supervisor: 'Gouvernante',
   housekeeper: 'Femme / valet de chambre',
@@ -65,6 +65,15 @@ export const ROLE_LABELS: Record<RoleCode, string> = {
   auditor: 'Auditeur',
   owner: 'Propriétaire',
 } as Record<RoleCode, string>;
+
+/* The four roles offered when creating or editing an account. The other role codes still exist
+   (housekeeping, maintenance, finance…) and come back when their screens return to the menu. */
+export const OFFERED_ROLES: { code: RoleCode; label: string; text: string }[] = [
+  { code: 'general_manager', label: 'Direction', text: 'Tout : réservations, prix, disponibilités, canaux, équipe et réglages.' },
+  { code: 'reservations_manager', label: 'Réservations', text: 'Réservations, prix, disponibilités et canaux Booking.com et Expedia.' },
+  { code: 'front_desk', label: 'Réception', text: 'Arrivées et départs du jour, réservations et fiches clients.' },
+  { code: 'owner', label: 'Propriétaire', text: 'Voit tout, ne modifie rien.' },
+];
 
 export const TASK_TYPE_LABELS: Record<TaskType, string> = {
   departure_clean: 'Ménage de départ',
