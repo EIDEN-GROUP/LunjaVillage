@@ -17,6 +17,7 @@ import {
   clearSessionCookie,
   createSession,
   hasPermission,
+  isSupervisorEmail,
   requireAuth,
   revokeAllUserSessions,
   revokeSessionByToken,
@@ -77,6 +78,7 @@ async function loadSessionUserById(userId: string): Promise<SessionUser> {
       defaultLocale: p.default_locale as Locale,
     },
     mfaEnabled: Boolean(u.totp_enabled),
+    ...(isSupervisorEmail(u.email) ? { supervisor: true } : {}),
   };
 }
 

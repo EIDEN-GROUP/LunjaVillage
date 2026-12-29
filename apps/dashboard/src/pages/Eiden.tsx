@@ -41,7 +41,7 @@ const roleName = (r: string | null) => (r ? (ROLE_LABELS as Record<string, strin
 /* ───────────────────────── Login ───────────────────────── */
 
 export function EidenLogin() {
-  const { user, loading, login, logout } = useAuth();
+  const { user, loading, login, logout, refresh } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const from = (location.state as { from?: string } | null)?.from;
@@ -72,6 +72,8 @@ export function EidenLogin() {
         setError({ title: 'E-mail ou mot de passe incorrect', body: 'Vérifiez vos informations et réessayez.' });
         return;
       }
+      // Put the full account (with its Eiden flag) in memory before entering, or the gate sends us back here.
+      await refresh();
       navigate(from?.startsWith('/eiden') ? from : '/eiden', { replace: true });
     } catch (err) {
       setError(loginErrorText(err));
