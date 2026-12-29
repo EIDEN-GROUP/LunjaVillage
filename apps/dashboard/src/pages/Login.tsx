@@ -133,7 +133,7 @@ export default function LoginPage() {
       {/* form */}
       <main className="flex min-h-[calc(100vh-1.5rem)] flex-col rounded-[32px] bg-white sm:min-h-[calc(100vh-2.5rem)]">
         <div className="px-7 pt-8 sm:px-10 sm:pt-10">
-          <img src={logoNavy} alt="Lunja Village" className="h-9 w-auto" />
+          <img src={logoNavy} alt="Lunja Village" className="h-12 w-auto" />
         </div>
 
         <div className="flex flex-1 items-center justify-center px-7 py-10 sm:px-10">

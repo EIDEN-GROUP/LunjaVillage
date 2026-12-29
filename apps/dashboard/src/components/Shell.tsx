@@ -166,7 +166,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col">
       <div className="px-5 pt-7 pb-5 max-md:pt-4">
-        <img src={logoNavy} alt="Lunja Village" className="h-7 w-auto" />
+        <img src={logoNavy} alt="Lunja Village" className="h-11 w-auto" />
       </div>
       <nav className="scroll-thin min-h-0 flex-1 space-y-5 overflow-y-auto px-3 pt-2 pb-4" aria-label="Menu principal">
         {groups.map((group) => (

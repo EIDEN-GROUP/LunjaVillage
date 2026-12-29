@@ -43,7 +43,7 @@ export function WeeklyReport({ ov, events, from, to, tz, propertyName }: { ov: S
     <div>
       <Page n={1} of={2}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', borderBottom: `3px double ${INK}`, paddingBottom: 16 }}>
-          <img src={logoNavy} alt="" style={{ height: 44 }} />
+          <img src={logoNavy} alt="" style={{ height: 56 }} />
           <div style={{ textAlign: 'right', fontSize: 14, color: '#5B6B82' }}>
             <div>{propertyName}</div>
             <div>Préparé le {made}</div>

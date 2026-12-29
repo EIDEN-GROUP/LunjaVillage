@@ -148,7 +148,7 @@ export function InvoiceModal({
       <article ref={paper} className="print-area border border-ink-200 bg-white px-7 py-8 text-[#173D68] sm:px-10">
         {/* Letterhead */}
         <header className="flex flex-wrap items-end justify-between gap-4 border-b-[3px] border-double border-[#173D68] pb-4">
-          <img src={logoNavy} alt="Lunja Village" className="h-11 w-auto" />
+          <img src={logoNavy} alt="Lunja Village" className="h-14 w-auto" />
           <p className="text-[14px] leading-snug sm:text-right">Imi Ouaddar, Agadir, Maroc<br />+212 644 96 78 58</p>
         </header>
 
